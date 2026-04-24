@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Sparkles, Upload, User } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,6 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export const Route = createFileRoute("/auth")({
   component: AuthPage,
@@ -21,6 +28,10 @@ const signInSchema = z.object({
 
 const signUpSchema = signInSchema.extend({
   fullName: z.string().trim().min(1, { message: "Name is required" }).max(100),
+  businessName: z.string().trim().min(1, { message: "Business name is required" }).max(100),
+  gender: z.enum(["male", "female", "other", "prefer_not"], {
+    message: "Please select an option",
+  }),
 });
 
 function AuthPage() {
@@ -28,10 +39,29 @@ function AuthPage() {
   const { user, loading } = useAuth();
   const [submitting, setSubmitting] = useState(false);
   const [tab, setTab] = useState<"signin" | "signup">("signin");
+  const [gender, setGender] = useState<string>("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard" });
   }, [user, loading, navigate]);
+
+  const onPickAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Photo must be smaller than 5MB");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please choose an image file");
+      return;
+    }
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+  };
 
   const onSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -61,26 +91,50 @@ function AuthPage() {
       email: fd.get("email"),
       password: fd.get("password"),
       fullName: fd.get("fullName"),
+      businessName: fd.get("businessName"),
+      gender,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
       return;
     }
     setSubmitting(true);
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
       options: {
         emailRedirectTo: `${window.location.origin}/dashboard`,
-        data: { full_name: parsed.data.fullName },
+        data: {
+          full_name: parsed.data.fullName,
+          business_name: parsed.data.businessName,
+          gender: parsed.data.gender,
+        },
       },
     });
-    setSubmitting(false);
     if (error) {
+      setSubmitting(false);
       toast.error(error.message);
-    } else {
-      toast.success("Account created! You're signed in.");
+      return;
     }
+
+    // Upload avatar if provided
+    if (avatarFile && data.user) {
+      const ext = avatarFile.name.split(".").pop() || "jpg";
+      const path = `${data.user.id}/avatar.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("avatars")
+        .upload(path, avatarFile, { upsert: true, contentType: avatarFile.type });
+      if (!upErr) {
+        const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
+        await supabase
+          .from("profiles")
+          .update({ avatar_url: pub.publicUrl })
+          .eq("id", data.user.id);
+      }
+    }
+
+    setSubmitting(false);
+    toast.success("Account created! You're signed in.");
   };
 
   return (
@@ -96,7 +150,7 @@ function AuthPage() {
             <Sparkles className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-semibold">Welcome to PulseCRM</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Manage your business with AI insights</p>
+          <p className="mt-1 text-sm text-muted-foreground">Run your business with simple tools and smart insights</p>
         </div>
 
         <div className="rounded-2xl border bg-card p-6 shadow-sm">
@@ -124,9 +178,52 @@ function AuthPage() {
 
             <TabsContent value="signup" className="mt-6">
               <form onSubmit={onSignUp} className="space-y-4">
+                {/* Avatar upload */}
+                <div className="flex flex-col items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border bg-muted/40 transition-colors hover:border-primary"
+                    aria-label="Upload profile photo"
+                  >
+                    {avatarPreview ? (
+                      <img src={avatarPreview} alt="Profile preview" className="h-full w-full object-cover" />
+                    ) : (
+                      <User className="h-7 w-7 text-muted-foreground" />
+                    )}
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
+                      <Upload className="h-5 w-5 text-white" />
+                    </span>
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={onPickAvatar}
+                  />
+                  <span className="text-xs text-muted-foreground">Add a profile photo (optional)</span>
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Full name</Label>
-                  <Input id="signup-name" name="fullName" required maxLength={100} />
+                  <Input id="signup-name" name="fullName" required maxLength={100} placeholder="Jane Doe" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="signup-business">Business name</Label>
+                  <Input id="signup-business" name="businessName" required maxLength={100} placeholder="Jane's Bakery" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Gender</Label>
+                  <Select value={gender} onValueChange={setGender}>
+                    <SelectTrigger><SelectValue placeholder="Select…" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="prefer_not">Prefer not to say</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
