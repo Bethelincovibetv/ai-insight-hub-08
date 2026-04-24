@@ -1,1 +1,4 @@
 project_id = "uupzpaickhsukkjolewd"
+
+[functions.business-insights]
+verify_jwt = true
