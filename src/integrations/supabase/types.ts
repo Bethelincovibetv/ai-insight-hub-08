@@ -101,6 +101,7 @@ export type Database = {
           business_name: string | null
           created_at: string
           full_name: string | null
+          gender: string | null
           id: string
           updated_at: string
         }
@@ -109,6 +110,7 @@ export type Database = {
           business_name?: string | null
           created_at?: string
           full_name?: string | null
+          gender?: string | null
           id: string
           updated_at?: string
         }
@@ -117,6 +119,7 @@ export type Database = {
           business_name?: string | null
           created_at?: string
           full_name?: string | null
+          gender?: string | null
           id?: string
           updated_at?: string
         }
