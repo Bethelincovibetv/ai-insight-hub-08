@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Plus, Trash2, Check, ChevronsUpDown, Search } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +24,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sales")({
   component: () => (
@@ -49,6 +59,8 @@ interface Product {
   name: string;
   price: number;
   stock: number;
+  category: string | null;
+  sku: string | null;
 }
 interface Customer {
   id: string;
@@ -68,6 +80,7 @@ function Sales() {
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [open, setOpen] = useState(false);
+  const [productPickerOpen, setProductPickerOpen] = useState(false);
   const [productId, setProductId] = useState<string>("");
   const [customerId, setCustomerId] = useState<string>("none");
   const [unitPrice, setUnitPrice] = useState<number>(0);
@@ -80,7 +93,11 @@ function Sales() {
         .select("id, quantity, unit_price, total, sold_at, status, customers(name), products(name)")
         .eq("user_id", user.id)
         .order("sold_at", { ascending: false }),
-      supabase.from("products").select("id, name, price, stock").eq("user_id", user.id).order("name"),
+      supabase
+        .from("products")
+        .select("id, name, price, stock, category, sku")
+        .eq("user_id", user.id)
+        .order("name"),
       supabase.from("customers").select("id, name").eq("user_id", user.id).order("name"),
     ]);
     if (s.error) toast.error(s.error.message);
@@ -97,6 +114,18 @@ function Sales() {
     const prod = products.find((p) => p.id === productId);
     if (prod) setUnitPrice(Number(prod.price));
   }, [productId, products]);
+
+  const productsByCategory = useMemo(() => {
+    const groups = new Map<string, Product[]>();
+    for (const p of products) {
+      const cat = p.category?.trim() || "Uncategorized";
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat)!.push(p);
+    }
+    return [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  }, [products]);
+
+  const selectedProduct = products.find((p) => p.id === productId);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -172,16 +201,72 @@ function Sales() {
             <form onSubmit={onSubmit} className="space-y-3">
               <div>
                 <Label>Product *</Label>
-                <Select value={productId} onValueChange={setProductId}>
-                  <SelectTrigger><SelectValue placeholder="Choose a product" /></SelectTrigger>
-                  <SelectContent>
-                    {products.map((p) => (
-                      <SelectItem key={p.id} value={p.id}>
-                        {p.name} (stock: {p.stock})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover open={productPickerOpen} onOpenChange={setProductPickerOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={productPickerOpen}
+                      className="w-full justify-between font-normal"
+                    >
+                      {selectedProduct ? (
+                        <span className="flex items-center gap-2 truncate">
+                          <span className="truncate">{selectedProduct.name}</span>
+                          {selectedProduct.category && (
+                            <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                              {selectedProduct.category}
+                            </span>
+                          )}
+                        </span>
+                      ) : (
+                        <span className="flex items-center gap-2 text-muted-foreground">
+                          <Search className="h-4 w-4" />
+                          Search product by name or category…
+                        </span>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                    <Command
+                      filter={(value, search) => {
+                        // value is what we set on each CommandItem (name + category + sku)
+                        return value.toLowerCase().includes(search.toLowerCase()) ? 1 : 0;
+                      }}
+                    >
+                      <CommandInput placeholder="Type a product or category…" />
+                      <CommandList>
+                        <CommandEmpty>No products match your search.</CommandEmpty>
+                        {productsByCategory.map(([category, list]) => (
+                          <CommandGroup key={category} heading={category}>
+                            {list.map((p) => (
+                              <CommandItem
+                                key={p.id}
+                                value={`${p.name} ${category} ${p.sku ?? ""}`}
+                                onSelect={() => {
+                                  setProductId(p.id);
+                                  setProductPickerOpen(false);
+                                }}
+                              >
+                                <Check
+                                  className={cn(
+                                    "mr-2 h-4 w-4",
+                                    productId === p.id ? "opacity-100" : "opacity-0",
+                                  )}
+                                />
+                                <span className="flex-1 truncate">{p.name}</span>
+                                <span className="ml-2 text-xs text-muted-foreground">
+                                  stock: {p.stock}
+                                </span>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        ))}
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
               <div>
                 <Label>Customer</Label>
