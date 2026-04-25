@@ -69,7 +69,7 @@ function Landing() {
               </span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              PulseCRM keeps your customers, products, and sales in one easy place.
+              Insightful AI keeps your customers, products, and sales in one easy place.
               An AI helper tells you what's working — in simple words anyone can understand.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -84,7 +84,7 @@ function Landing() {
           <div className="relative">
             <img
               src={heroImage}
-              alt="PulseCRM business dashboard preview"
+              alt="Insightful AI business dashboard preview"
               width={1536}
               height={1024}
               className="rounded-2xl border shadow-2xl"
@@ -157,7 +157,7 @@ function Landing() {
               Built so anyone can use it
             </h2>
             <p className="mt-4 text-muted-foreground">
-              No tech skills needed. If you can use a phone, you can run your business with PulseCRM.
+              No tech skills needed. If you can use a phone, you can run your business with Insightful AI.
               The buttons are big, the words are plain, and help is always one tap away.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
@@ -195,7 +195,7 @@ function Landing() {
         <div className="mx-auto max-w-3xl rounded-3xl border bg-card p-10 text-center shadow-lg">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Ready to take control?</h2>
           <p className="mt-3 text-muted-foreground">
-            Join other small business owners using PulseCRM to grow with confidence.
+            Join other small business owners using Insightful AI to grow with confidence.
           </p>
           <Button asChild size="lg" className="mt-6 shadow-lg">
             <Link to="/auth">
@@ -206,7 +206,7 @@ function Landing() {
       </section>
 
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} PulseCRM
+        © {new Date().getFullYear()} Insightful AI
       </footer>
     </div>
   );
