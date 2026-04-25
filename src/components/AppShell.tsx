@@ -1,6 +1,15 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { LayoutDashboard, Users, Package, TrendingUp, Sparkles, LogOut, Menu } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Package,
+  TrendingUp,
+  Sparkles,
+  LogOut,
+  Menu,
+  Receipt,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
