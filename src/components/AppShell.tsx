@@ -14,6 +14,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -76,13 +77,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r bg-sidebar md:flex md:flex-col">
         <div className="flex h-16 items-center gap-2 border-b px-6">
-          <div
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-foreground"
-            style={{ background: "var(--gradient-primary)" }}
-          >
-            <Sparkles className="h-4 w-4" />
-          </div>
-          <span className="text-lg font-semibold">PulseCRM</span>
+          <img src={logo} alt="Insightful AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+          <span className="text-lg font-semibold">Insightful AI</span>
         </div>
         <div className="flex-1 overflow-auto">
           <NavLinks />
@@ -107,18 +103,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" className="w-64 p-0">
                 <div className="flex h-16 items-center gap-2 border-b px-6">
-                  <div
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-foreground"
-                    style={{ background: "var(--gradient-primary)" }}
-                  >
-                    <Sparkles className="h-4 w-4" />
-                  </div>
-                  <span className="text-lg font-semibold">PulseCRM</span>
+                  <img src={logo} alt="Insightful AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+                  <span className="text-lg font-semibold">Insightful AI</span>
                 </div>
                 <NavLinks />
               </SheetContent>
             </Sheet>
-            <span className="font-semibold">PulseCRM</span>
+            <span className="font-semibold">Insightful AI</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <Button variant="ghost" size="sm" onClick={signOut} className="md:hidden">
