@@ -1,6 +1,15 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { LayoutDashboard, Users, Package, TrendingUp, Sparkles, LogOut, Menu } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Package,
+  TrendingUp,
+  Sparkles,
+  LogOut,
+  Menu,
+  Receipt,
+} from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -11,6 +20,7 @@ const nav = [
   { to: "/customers", label: "Customers", icon: Users },
   { to: "/products", label: "Products", icon: Package },
   { to: "/sales", label: "Sales", icon: TrendingUp },
+  { to: "/expenses", label: "Expenses", icon: Receipt },
   { to: "/insights", label: "AI Insights", icon: Sparkles },
 ] as const;
 
