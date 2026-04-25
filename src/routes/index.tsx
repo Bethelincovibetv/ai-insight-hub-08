@@ -7,6 +7,7 @@ import heroImage from "@/assets/hero-dashboard.jpg";
 import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
 import aiImage from "@/assets/feature-ai.jpg";
+import logo from "@/assets/logo.png";
 
 export const Route = createFileRoute("/")({
   component: Landing,
@@ -42,13 +43,8 @@ function Landing() {
       <header className="border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg text-primary-foreground"
-              style={{ background: "var(--gradient-primary)" }}
-            >
-              <Sparkles className="h-4 w-4" />
-            </div>
-            <span className="text-lg font-semibold">PulseCRM</span>
+            <img src={logo} alt="Insightful AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+            <span className="text-lg font-semibold">Insightful AI</span>
           </div>
           <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
