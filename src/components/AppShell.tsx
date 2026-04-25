@@ -20,6 +20,7 @@ const nav = [
   { to: "/customers", label: "Customers", icon: Users },
   { to: "/products", label: "Products", icon: Package },
   { to: "/sales", label: "Sales", icon: TrendingUp },
+  { to: "/expenses", label: "Expenses", icon: Receipt },
   { to: "/insights", label: "AI Insights", icon: Sparkles },
 ] as const;
 
