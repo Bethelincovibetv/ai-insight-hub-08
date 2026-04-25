@@ -149,7 +149,7 @@ function AuthPage() {
           >
             <Sparkles className="h-6 w-6" />
           </div>
-          <h1 className="text-2xl font-semibold">Welcome to PulseCRM</h1>
+          <h1 className="text-2xl font-semibold">Welcome to Insightful AI</h1>
           <p className="mt-1 text-sm text-muted-foreground">Run your business with simple tools and smart insights</p>
         </div>
 
