@@ -1,6 +1,8 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/hooks/useAuth";
 import { Toaster } from "@/components/ui/sonner";
+import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
+import { PWARegister } from "@/components/PWARegister";
 
 import appCss from "../styles.css?url";
 
@@ -30,21 +32,31 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PulseCRM — AI-powered CRM for small business" },
-      { name: "description", content: "Manage customers, products, and stock with AI-powered business insights." },
-      { name: "author", content: "PulseCRM" },
-      { property: "og:title", content: "PulseCRM — AI-powered CRM" },
-      { property: "og:description", content: "Customers, inventory, and AI insights for growing businesses." },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { name: "theme-color", content: "#2563eb" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "default" },
+      { name: "apple-mobile-web-app-title", content: "Insightful AI" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { title: "Insightful AI — Smart CRM Platform" },
+      { name: "description", content: "AI-powered CRM to understand your customers, automate workflows, and close more deals." },
+      { name: "author", content: "Insightful AI" },
+      { property: "og:title", content: "Insightful AI — Smart CRM Platform" },
+      { property: "og:description", content: "Smarter Insights. Stronger Relationships. Better Growth." },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
+      { property: "og:image", content: "/og-image.png" },
+      { property: "og:image:width", content: "1536" },
+      { property: "og:image:height", content: "1024" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Insightful AI — Smart CRM Platform" },
+      { name: "twitter:description", content: "Smarter Insights. Stronger Relationships. Better Growth." },
+      { name: "twitter:image", content: "/og-image.png" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -71,6 +83,8 @@ function RootComponent() {
     <AuthProvider>
       <Outlet />
       <Toaster richColors position="top-right" />
+      <PWAInstallPrompt />
+      <PWARegister />
     </AuthProvider>
   );
 }
