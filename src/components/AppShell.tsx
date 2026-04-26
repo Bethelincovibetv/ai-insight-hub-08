@@ -10,6 +10,11 @@ import {
   Menu,
   Receipt,
   Shield,
+  FileText,
+  BarChart3,
+  UserCog,
+  Bell,
+  Settings as SettingsIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -17,6 +22,7 @@ import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
+import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
@@ -26,7 +32,12 @@ const nav = [
   { to: "/products", label: "Products", icon: Package, key: "products" },
   { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
   { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
+  { to: "/invoices", label: "Invoices", icon: FileText, key: "invoices" },
+  { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
+  { to: "/team", label: "Team", icon: UserCog, key: "team" },
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
+  { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
+  { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -135,6 +146,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="font-semibold">Insightful AI</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <NotificationBell />
             <CurrencySwitcher />
             <Button variant="ghost" size="sm" onClick={signOut} className="md:hidden">
               <LogOut className="h-4 w-4" />

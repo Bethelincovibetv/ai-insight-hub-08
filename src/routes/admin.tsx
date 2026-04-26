@@ -10,8 +10,10 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Shield, Users as UsersIcon, ShoppingBag, Package, Receipt } from "lucide-react";
+import { Shield, Users as UsersIcon, ShoppingBag, Package, Receipt, Search } from "lucide-react";
 import { toast } from "sonner";
+import { Input } from "@/components/ui/input";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin")({
   component: AdminPage,
@@ -38,6 +40,7 @@ function AdminPage() {
   const { format } = useCurrency();
   const [users, setUsers] = useState<UserRow[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     if (!adminLoading && !isAdmin) {
@@ -153,7 +156,16 @@ function AdminPage() {
         <Card>
           <CardHeader>
             <CardTitle>All Users</CardTitle>
-            <CardDescription>Full business and activity overview.</CardDescription>
+            <CardDescription>Click a row to open their profile. Search by name, business, or gender.</CardDescription>
+            <div className="relative mt-2">
+              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search users..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-8"
+              />
+            </div>
           </CardHeader>
           <CardContent>
             {loadingUsers ? (
@@ -176,9 +188,24 @@ function AdminPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {users.map((u) => (
-                      <TableRow key={u.id}>
-                        <TableCell className="font-medium">{u.full_name ?? "—"}</TableCell>
+                    {users
+                      .filter((u) => {
+                        if (!search.trim()) return true;
+                        const q = search.toLowerCase();
+                        return (
+                          (u.full_name ?? "").toLowerCase().includes(q) ||
+                          (u.business_name ?? "").toLowerCase().includes(q) ||
+                          (u.gender ?? "").toLowerCase().includes(q) ||
+                          (u.role ?? "").toLowerCase().includes(q)
+                        );
+                      })
+                      .map((u) => (
+                      <TableRow key={u.id} className="cursor-pointer hover:bg-accent/50">
+                        <TableCell className="font-medium">
+                          <Link to="/profile/$userId" params={{ userId: u.id }} className="hover:underline">
+                            {u.full_name ?? "—"}
+                          </Link>
+                        </TableCell>
                         <TableCell>{u.business_name ?? "—"}</TableCell>
                         <TableCell>
                           <Badge variant={u.role === "admin" ? "default" : "secondary"}>{u.role}</Badge>

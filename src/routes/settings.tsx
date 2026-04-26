@@ -1,0 +1,137 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CurrencySwitcher } from "@/components/CurrencySwitcher";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
+
+export const Route = createFileRoute("/settings")({
+  component: () => (
+    <AppShell>
+      <Settings />
+    </AppShell>
+  ),
+});
+
+function Settings() {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState({
+    full_name: "",
+    business_name: "",
+    phone: "",
+    address: "",
+    bio: "",
+    job_title: "",
+    avatar_url: "",
+  });
+  const [settings, setSettings] = useState({
+    email_notifications: true,
+    push_notifications: true,
+    timezone: "Africa/Lagos",
+  });
+
+  useEffect(() => {
+    if (!user) return;
+    (async () => {
+      const [{ data: p }, { data: s }] = await Promise.all([
+        supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("user_settings").select("*").eq("user_id", user.id).maybeSingle(),
+      ]);
+      if (p) setProfile({
+        full_name: p.full_name ?? "",
+        business_name: p.business_name ?? "",
+        phone: p.phone ?? "",
+        address: p.address ?? "",
+        bio: p.bio ?? "",
+        job_title: p.job_title ?? "",
+        avatar_url: p.avatar_url ?? "",
+      });
+      if (s) setSettings({
+        email_notifications: s.email_notifications,
+        push_notifications: s.push_notifications,
+        timezone: s.timezone,
+      });
+    })();
+  }, [user]);
+
+  const saveProfile = async () => {
+    if (!user) return;
+    const { error } = await supabase.from("profiles").update(profile).eq("id", user.id);
+    if (error) return toast.error(error.message);
+    toast.success("Profile updated");
+  };
+
+  const saveSettings = async () => {
+    if (!user) return;
+    const { error } = await supabase.from("user_settings").upsert({ user_id: user.id, ...settings });
+    if (error) return toast.error(error.message);
+    toast.success("Settings saved");
+  };
+
+  const onAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    const path = `${user.id}/${Date.now()}-${file.name}`;
+    const { error } = await supabase.storage.from("avatars").upload(path, file, { upsert: true });
+    if (error) return toast.error(error.message);
+    const { data } = supabase.storage.from("avatars").getPublicUrl(path);
+    setProfile((p) => ({ ...p, avatar_url: data.publicUrl }));
+    await supabase.from("profiles").update({ avatar_url: data.publicUrl }).eq("id", user.id);
+    toast.success("Avatar updated");
+  };
+
+  return (
+    <div className="space-y-6 max-w-3xl">
+      <h1 className="text-2xl font-bold">Account Settings</h1>
+
+      <Card className="p-5 space-y-4">
+        <h2 className="font-semibold">Profile</h2>
+        <div className="flex items-center gap-4">
+          <Avatar className="h-20 w-20">
+            <AvatarImage src={profile.avatar_url} />
+            <AvatarFallback>{profile.full_name?.[0]?.toUpperCase() ?? "U"}</AvatarFallback>
+          </Avatar>
+          <div>
+            <Label htmlFor="avatar" className="cursor-pointer text-sm text-primary underline">Change photo</Label>
+            <Input id="avatar" type="file" accept="image/*" className="hidden" onChange={onAvatarUpload} />
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div><Label>Full name</Label><Input value={profile.full_name} onChange={(e) => setProfile({ ...profile, full_name: e.target.value })} /></div>
+          <div><Label>Business name</Label><Input value={profile.business_name} onChange={(e) => setProfile({ ...profile, business_name: e.target.value })} /></div>
+          <div><Label>Job title</Label><Input value={profile.job_title} onChange={(e) => setProfile({ ...profile, job_title: e.target.value })} /></div>
+          <div><Label>Phone</Label><Input value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} /></div>
+          <div className="sm:col-span-2"><Label>Address</Label><Input value={profile.address} onChange={(e) => setProfile({ ...profile, address: e.target.value })} /></div>
+          <div className="sm:col-span-2"><Label>Bio</Label><Textarea value={profile.bio} onChange={(e) => setProfile({ ...profile, bio: e.target.value })} /></div>
+        </div>
+        <Button onClick={saveProfile}>Save profile</Button>
+      </Card>
+
+      <Card className="p-5 space-y-4">
+        <h2 className="font-semibold">Preferences</h2>
+        <div>
+          <Label>Currency</Label>
+          <div className="mt-1"><CurrencySwitcher /></div>
+        </div>
+        <div className="flex items-center justify-between">
+          <div><Label>Email notifications</Label><p className="text-xs text-muted-foreground">Receive updates by email.</p></div>
+          <Switch checked={settings.email_notifications} onCheckedChange={(v) => setSettings({ ...settings, email_notifications: v })} />
+        </div>
+        <div className="flex items-center justify-between">
+          <div><Label>Push notifications</Label><p className="text-xs text-muted-foreground">In-app notifications.</p></div>
+          <Switch checked={settings.push_notifications} onCheckedChange={(v) => setSettings({ ...settings, push_notifications: v })} />
+        </div>
+        <div><Label>Timezone</Label><Input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} /></div>
+        <Button onClick={saveSettings}>Save preferences</Button>
+      </Card>
+    </div>
+  );
+}
