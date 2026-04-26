@@ -1,5 +1,7 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/hooks/useAuth";
+import { CurrencyProvider } from "@/lib/currency";
+import { PlatformSettingsProvider } from "@/hooks/usePlatformSettings";
 import { Toaster } from "@/components/ui/sonner";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { PWARegister } from "@/components/PWARegister";
@@ -81,10 +83,14 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <AuthProvider>
-      <Outlet />
-      <Toaster richColors position="top-right" />
-      <PWAInstallPrompt />
-      <PWARegister />
+      <CurrencyProvider>
+        <PlatformSettingsProvider>
+          <Outlet />
+          <Toaster richColors position="top-right" />
+          <PWAInstallPrompt />
+          <PWARegister />
+        </PlatformSettingsProvider>
+      </CurrencyProvider>
     </AuthProvider>
   );
 }
