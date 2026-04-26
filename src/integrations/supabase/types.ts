@@ -89,6 +89,33 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_settings: {
+        Row: {
+          description: string | null
+          enabled: boolean
+          feature_key: string
+          label: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          description?: string | null
+          enabled?: boolean
+          feature_key: string
+          label: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          description?: string | null
+          enabled?: boolean
+          feature_key?: string
+          label?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           category: string | null
@@ -136,6 +163,7 @@ export type Database = {
           avatar_url: string | null
           business_name: string | null
           created_at: string
+          currency: string
           full_name: string | null
           gender: string | null
           id: string
@@ -145,6 +173,7 @@ export type Database = {
           avatar_url?: string | null
           business_name?: string | null
           created_at?: string
+          currency?: string
           full_name?: string | null
           gender?: string | null
           id: string
@@ -154,6 +183,7 @@ export type Database = {
           avatar_url?: string | null
           business_name?: string | null
           created_at?: string
+          currency?: string
           full_name?: string | null
           gender?: string | null
           id?: string
