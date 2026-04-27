@@ -1,0 +1,134 @@
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, type ReactNode } from "react";
+import {
+  Shield,
+  LayoutDashboard,
+  Users,
+  Package,
+  TrendingUp,
+  Receipt,
+  FileText,
+  MessageSquare,
+  Bell,
+  Settings as SettingsIcon,
+  LogOut,
+  Menu,
+  ArrowLeft,
+} from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useAdmin";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { CurrencySwitcher } from "@/components/CurrencySwitcher";
+import { NotificationBell } from "@/components/NotificationBell";
+import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
+
+const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
+  { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/admin/users", label: "Users & Businesses", icon: Users },
+  { to: "/admin/products", label: "Products", icon: Package },
+  { to: "/admin/sales", label: "Sales", icon: TrendingUp },
+  { to: "/admin/expenses", label: "Expenses", icon: Receipt },
+  { to: "/admin/invoices", label: "Invoices", icon: FileText },
+  { to: "/admin/feedback", label: "Feedback & Support", icon: MessageSquare },
+  { to: "/admin/notifications", label: "Notifications", icon: Bell },
+  { to: "/admin/settings", label: "Platform Settings", icon: SettingsIcon },
+];
+
+function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  const location = useLocation();
+  return (
+    <nav className="flex flex-col gap-1 p-3">
+      {adminNav.map(({ to, label, icon: Icon, exact }) => {
+        const active = exact ? location.pathname === to : location.pathname === to || location.pathname.startsWith(to + "/");
+        return (
+          <Link
+            key={to}
+            to={to as "/admin"}
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+            )}
+          >
+            <Icon className="h-4 w-4" />
+            {label}
+          </Link>
+        );
+      })}
+      <Link
+        to="/dashboard"
+        onClick={onNavigate}
+        className="mt-3 flex items-center gap-3 rounded-lg border-t pt-4 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="h-4 w-4" /> Back to my business
+      </Link>
+    </nav>
+  );
+}
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const { user, loading, signOut } = useAuth();
+  const { isAdmin, loading: roleLoading } = useIsAdmin();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!loading && !user) navigate({ to: "/auth" });
+    else if (!loading && !roleLoading && user && !isAdmin) navigate({ to: "/dashboard" });
+  }, [user, loading, roleLoading, isAdmin, navigate]);
+
+  if (loading || roleLoading || !user || !isAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen bg-background">
+      <aside className="hidden w-64 shrink-0 border-r bg-sidebar md:flex md:flex-col">
+        <div className="flex h-16 items-center gap-2 border-b px-6">
+          <Shield className="h-6 w-6 text-primary" />
+          <div className="flex flex-col">
+            <span className="text-sm font-semibold leading-tight">Admin Portal</span>
+            <span className="text-[10px] text-muted-foreground">Track Sales AI</span>
+          </div>
+        </div>
+        <div className="flex-1 overflow-auto"><NavLinks /></div>
+        <div className="border-t p-3">
+          <div className="mb-2 truncate px-3 text-xs text-muted-foreground">{user.email}</div>
+          <Button variant="ghost" size="sm" className="w-full justify-start" onClick={signOut}>
+            <LogOut className="mr-2 h-4 w-4" /> Sign out
+          </Button>
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
+          <div className="flex items-center gap-2 md:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-64 p-0">
+                <div className="flex h-16 items-center gap-2 border-b px-6">
+                  <Shield className="h-6 w-6 text-primary" />
+                  <span className="text-sm font-semibold">Admin Portal</span>
+                </div>
+                <NavLinks />
+              </SheetContent>
+            </Sheet>
+            <span className="font-semibold">Admin</span>
+          </div>
+          <div className="ml-auto flex items-center gap-2">
+            <NotificationBell />
+            <CurrencySwitcher />
+          </div>
+        </header>
+        <main className="flex-1 overflow-auto p-4 md:p-8">{children}</main>
+      </div>
+    </div>
+  );
+}

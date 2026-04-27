@@ -47,8 +47,9 @@ export function useNotifications() {
   useEffect(() => {
     load();
     if (!user) return;
-    const channel = supabase
-      .channel("notif-bell")
+    const channelName = `notif-bell-${user.id}-${Math.random().toString(36).slice(2, 8)}`;
+    const channel = supabase.channel(channelName);
+    channel
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications" }, () => load())
       .subscribe();
     return () => {
