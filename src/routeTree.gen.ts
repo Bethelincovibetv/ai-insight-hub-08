@@ -17,10 +17,12 @@ import { Route as ProductsRouteImport } from './routes/products'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as InsightsRouteImport } from './routes/insights'
+import { Route as HelpRouteImport } from './routes/help'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as ChatRouteImport } from './routes/chat'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
@@ -74,6 +76,11 @@ const InsightsRoute = InsightsRouteImport.update({
   path: '/insights',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedbackRoute = FeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
@@ -92,6 +99,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const CustomersRoute = CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChatRoute = ChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -159,10 +171,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/chat': typeof ChatRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
   '/feedback': typeof FeedbackRoute
+  '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRoute
@@ -185,10 +199,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/chat': typeof ChatRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
   '/feedback': typeof FeedbackRoute
+  '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRoute
@@ -212,10 +228,12 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/chat': typeof ChatRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
   '/feedback': typeof FeedbackRoute
+  '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRoute
@@ -240,10 +258,12 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/chat'
     | '/customers'
     | '/dashboard'
     | '/expenses'
     | '/feedback'
+    | '/help'
     | '/insights'
     | '/invoices'
     | '/notifications'
@@ -266,10 +286,12 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/chat'
     | '/customers'
     | '/dashboard'
     | '/expenses'
     | '/feedback'
+    | '/help'
     | '/insights'
     | '/invoices'
     | '/notifications'
@@ -292,10 +314,12 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/chat'
     | '/customers'
     | '/dashboard'
     | '/expenses'
     | '/feedback'
+    | '/help'
     | '/insights'
     | '/invoices'
     | '/notifications'
@@ -319,10 +343,12 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ChatRoute: typeof ChatRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
   ExpensesRoute: typeof ExpensesRoute
   FeedbackRoute: typeof FeedbackRoute
+  HelpRoute: typeof HelpRoute
   InsightsRoute: typeof InsightsRoute
   InvoicesRoute: typeof InvoicesRoute
   NotificationsRoute: typeof NotificationsRoute
@@ -392,6 +418,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InsightsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feedback': {
       id: '/feedback'
       path: '/feedback'
@@ -418,6 +451,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chat': {
+      id: '/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof ChatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -535,10 +575,12 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  ChatRoute: ChatRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
   ExpensesRoute: ExpensesRoute,
   FeedbackRoute: FeedbackRoute,
+  HelpRoute: HelpRoute,
   InsightsRoute: InsightsRoute,
   InvoicesRoute: InvoicesRoute,
   NotificationsRoute: NotificationsRoute,

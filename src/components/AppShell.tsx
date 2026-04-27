@@ -16,6 +16,8 @@ import {
   Bell,
   Settings as SettingsIcon,
   MessageSquare,
+  MessageCircle,
+  BookOpen,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -39,6 +41,8 @@ const nav = [
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
   { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
+  { to: "/chat", label: "Team Chat", icon: MessageCircle, key: "chat" },
+  { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
 
