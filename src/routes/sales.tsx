@@ -288,7 +288,7 @@ function Sales() {
                   <Input id="quantity" name="quantity" type="number" min={1} defaultValue={1} required />
                 </div>
                 <div>
-                  <Label htmlFor="unit_price">Unit price ($)</Label>
+                  <Label htmlFor="unit_price">Unit price ({useCurrency().symbol})</Label>
                   <Input
                     id="unit_price"
                     name="unit_price"
