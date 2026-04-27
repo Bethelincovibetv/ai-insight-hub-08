@@ -338,7 +338,7 @@ function Sales() {
                     <td className="px-4 py-3 text-muted-foreground">{s.customers?.name ?? "—"}</td>
                     <td className="px-4 py-3 text-right">{s.quantity}</td>
                     <td className="px-4 py-3 text-right font-semibold">
-                      ${Number(s.total).toFixed(2)}
+                      {format(Number(s.total))}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <Button variant="ghost" size="sm" onClick={() => onDelete(s.id)}>

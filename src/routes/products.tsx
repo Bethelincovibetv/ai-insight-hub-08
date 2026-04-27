@@ -212,7 +212,7 @@ function Products() {
                         {p.category && <div className="text-xs text-muted-foreground">{p.category}</div>}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{p.sku ?? "—"}</td>
-                      <td className="px-4 py-3 text-right">${Number(p.price).toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right">{format(Number(p.price))}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-2">
                           {low && (

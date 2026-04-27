@@ -261,13 +261,13 @@ function Expenses() {
           <div className="text-xs uppercase tracking-wide text-muted-foreground">
             Total recorded
           </div>
-          <div className="mt-1 text-2xl font-semibold">${total.toFixed(2)}</div>
+          <div className="mt-1 text-2xl font-semibold">{format(total)}</div>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="text-xs uppercase tracking-wide text-muted-foreground">
             Spent this month
           </div>
-          <div className="mt-1 text-2xl font-semibold">${thisMonth.toFixed(2)}</div>
+          <div className="mt-1 text-2xl font-semibold">{format(thisMonth)}</div>
         </div>
       </div>
 
@@ -301,7 +301,7 @@ function Expenses() {
                     {e.category ? <Badge variant="secondary">{e.category}</Badge> : "—"}
                   </TableCell>
                   <TableCell className="text-right font-semibold">
-                    ${Number(e.amount).toFixed(2)}
+                    {format(Number(e.amount))}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
