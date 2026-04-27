@@ -18,20 +18,30 @@ export function useNotifications() {
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
-    if (!user) return;
-    const { data: notifs } = await supabase
-      .from("notifications")
-      .select("*")
-      .or(`audience.eq.all,recipient_user_id.eq.${user.id}`)
-      .order("created_at", { ascending: false })
-      .limit(50);
-    const { data: reads } = await supabase
-      .from("notification_reads")
-      .select("notification_id")
-      .eq("user_id", user.id);
-    const readSet = new Set((reads ?? []).map((r) => r.notification_id));
-    setItems((notifs ?? []).map((n) => ({ ...n, read: readSet.has(n.id) })));
-    setLoading(false);
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const { data: notifs, error } = await supabase
+        .from("notifications")
+        .select("*")
+        .or(`audience.eq.all,recipient_user_id.eq.${user.id}`)
+        .order("created_at", { ascending: false })
+        .limit(50);
+      if (error) throw error;
+      const { data: reads } = await supabase
+        .from("notification_reads")
+        .select("notification_id")
+        .eq("user_id", user.id);
+      const readSet = new Set((reads ?? []).map((r) => r.notification_id));
+      setItems((notifs ?? []).map((n) => ({ ...n, read: readSet.has(n.id) })));
+    } catch (e) {
+      console.error("Failed to load notifications", e);
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {

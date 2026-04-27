@@ -20,6 +20,14 @@ export const Route = createFileRoute("/notifications")({
       <NotificationsPage />
     </AppShell>
   ),
+  errorComponent: ({ error }) => (
+    <AppShell>
+      <div className="rounded-lg border bg-card p-6">
+        <h2 className="font-semibold">Couldn't load notifications</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+      </div>
+    </AppShell>
+  ),
 });
 
 function NotificationsPage() {
