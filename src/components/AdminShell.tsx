@@ -24,7 +24,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
-const adminNav = [
+const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/users", label: "Users & Businesses", icon: Users },
   { to: "/admin/products", label: "Products", icon: Package },
@@ -34,7 +34,7 @@ const adminNav = [
   { to: "/admin/feedback", label: "Feedback & Support", icon: MessageSquare },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
   { to: "/admin/settings", label: "Platform Settings", icon: SettingsIcon },
-] as const;
+];
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
@@ -45,7 +45,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         return (
           <Link
             key={to}
-            to={to}
+            to={to as "/admin"}
             onClick={onNavigate}
             className={cn(
               "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
