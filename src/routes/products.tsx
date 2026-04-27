@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -50,6 +51,7 @@ const schema = z.object({
 
 function Products() {
   const { user } = useAuth();
+  const { format } = useCurrency();
   const [items, setItems] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -212,7 +214,7 @@ function Products() {
                         {p.category && <div className="text-xs text-muted-foreground">{p.category}</div>}
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{p.sku ?? "—"}</td>
-                      <td className="px-4 py-3 text-right">${Number(p.price).toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right">{format(Number(p.price))}</td>
                       <td className="px-4 py-3 text-right">
                         <div className="inline-flex items-center gap-2">
                           {low && (

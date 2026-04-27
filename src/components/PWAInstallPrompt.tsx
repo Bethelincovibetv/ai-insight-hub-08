@@ -112,7 +112,7 @@ export function PWAInstallPrompt() {
             <Download className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold">Install Insightful AI</p>
+            <p className="text-sm font-semibold">Install Track Sales AI</p>
             {iosHint ? (
               <p className="mt-1 text-xs text-muted-foreground">
                 Tap <Share className="inline h-3 w-3 align-text-bottom" /> Share, then{" "}

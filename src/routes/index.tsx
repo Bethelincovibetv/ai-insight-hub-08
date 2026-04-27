@@ -43,8 +43,8 @@ function Landing() {
       <header className="border-b">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <img src={logo} alt="Insightful AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-            <span className="text-lg font-semibold">Insightful AI</span>
+            <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+            <span className="text-lg font-semibold">Track Sales AI</span>
           </div>
           <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
@@ -69,7 +69,7 @@ function Landing() {
               </span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              Insightful AI keeps your customers, products, and sales in one easy place.
+              Track Sales AI keeps your customers, products, and sales in one easy place.
               An AI helper tells you what's working — in simple words anyone can understand.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -84,7 +84,7 @@ function Landing() {
           <div className="relative">
             <img
               src={heroImage}
-              alt="Insightful AI business dashboard preview"
+              alt="Track Sales AI business dashboard preview"
               width={1536}
               height={1024}
               className="rounded-2xl border shadow-2xl"
@@ -157,7 +157,7 @@ function Landing() {
               Built so anyone can use it
             </h2>
             <p className="mt-4 text-muted-foreground">
-              No tech skills needed. If you can use a phone, you can run your business with Insightful AI.
+              No tech skills needed. If you can use a phone, you can run your business with Track Sales AI.
               The buttons are big, the words are plain, and help is always one tap away.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
@@ -195,7 +195,7 @@ function Landing() {
         <div className="mx-auto max-w-3xl rounded-3xl border bg-card p-10 text-center shadow-lg">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Ready to take control?</h2>
           <p className="mt-3 text-muted-foreground">
-            Join other small business owners using Insightful AI to grow with confidence.
+            Join other small business owners using Track Sales AI to grow with confidence.
           </p>
           <Button asChild size="lg" className="mt-6 shadow-lg">
             <Link to="/auth">
@@ -206,7 +206,7 @@ function Landing() {
       </section>
 
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-        © {new Date().getFullYear()} Insightful AI
+        © {new Date().getFullYear()} Track Sales AI
       </footer>
     </div>
   );

@@ -4,6 +4,8 @@ import { DollarSign, Users, Package, AlertTriangle, TrendingUp } from "lucide-re
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useCurrency } from "@/lib/currency";
+import { OnlineBusinesses } from "@/components/OnlineBusinesses";
 
 export const Route = createFileRoute("/dashboard")({
   component: () => (
@@ -24,6 +26,7 @@ interface Stats {
 
 function Dashboard() {
   const { user } = useAuth();
+  const { format } = useCurrency();
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -59,7 +62,7 @@ function Dashboard() {
   }, [user]);
 
   const cards = [
-    { label: "Revenue", value: `$${(stats?.revenue ?? 0).toFixed(2)}`, icon: DollarSign, tone: "primary" },
+    { label: "Revenue", value: format(stats?.revenue ?? 0), icon: DollarSign, tone: "primary" },
     { label: "Customers", value: stats?.customers ?? 0, icon: Users, tone: "accent" },
     { label: "Products", value: stats?.products ?? 0, icon: Package, tone: "accent" },
     { label: "Sales", value: stats?.salesCount ?? 0, icon: TrendingUp, tone: "accent" },
@@ -67,9 +70,12 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Dashboard</h1>
-        <p className="text-sm text-muted-foreground">A snapshot of your business.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Dashboard</h1>
+          <p className="text-sm text-muted-foreground">A snapshot of your business.</p>
+        </div>
+        <OnlineBusinesses />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -107,7 +113,7 @@ function Dashboard() {
                       <span className="font-medium">
                         {idx + 1}. {p.name}
                       </span>
-                      <span className="text-muted-foreground">${p.total.toFixed(2)}</span>
+                      <span className="text-muted-foreground">{format(p.total)}</span>
                     </div>
                     <div className="mt-1 h-2 overflow-hidden rounded-full bg-muted">
                       <div

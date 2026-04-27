@@ -15,6 +15,7 @@ import {
   UserCog,
   Bell,
   Settings as SettingsIcon,
+  MessageSquare,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -37,6 +38,7 @@ const nav = [
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
+  { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
 
@@ -111,8 +113,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r bg-sidebar md:flex md:flex-col">
         <div className="flex h-16 items-center gap-2 border-b px-6">
-          <img src={logo} alt="Insightful AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-          <span className="text-lg font-semibold">Insightful AI</span>
+          <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+          <span className="text-lg font-semibold">Track Sales AI</span>
         </div>
         <div className="flex-1 overflow-auto">
           <NavLinks />
@@ -137,13 +139,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" className="w-64 p-0">
                 <div className="flex h-16 items-center gap-2 border-b px-6">
-                  <img src={logo} alt="Insightful AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-                  <span className="text-lg font-semibold">Insightful AI</span>
+                  <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+                  <span className="text-lg font-semibold">Track Sales AI</span>
                 </div>
                 <NavLinks />
               </SheetContent>
             </Sheet>
-            <span className="font-semibold">Insightful AI</span>
+            <span className="font-semibold">Track Sales AI</span>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />

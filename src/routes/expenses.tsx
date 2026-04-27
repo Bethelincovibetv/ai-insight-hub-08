@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,7 +39,7 @@ import {
 export const Route = createFileRoute("/expenses")({
   head: () => ({
     meta: [
-      { title: "Expenses — Insightful AI" },
+      { title: "Expenses — Track Sales AI" },
       { name: "description", content: "Record and track your business expenses." },
     ],
   }),
@@ -85,6 +86,7 @@ function todayLocalDate() {
 
 function Expenses() {
   const { user } = useAuth();
+  const { format } = useCurrency();
   const [items, setItems] = useState<Expense[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
@@ -261,13 +263,13 @@ function Expenses() {
           <div className="text-xs uppercase tracking-wide text-muted-foreground">
             Total recorded
           </div>
-          <div className="mt-1 text-2xl font-semibold">${total.toFixed(2)}</div>
+          <div className="mt-1 text-2xl font-semibold">{format(total)}</div>
         </div>
         <div className="rounded-lg border bg-card p-4">
           <div className="text-xs uppercase tracking-wide text-muted-foreground">
             Spent this month
           </div>
-          <div className="mt-1 text-2xl font-semibold">${thisMonth.toFixed(2)}</div>
+          <div className="mt-1 text-2xl font-semibold">{format(thisMonth)}</div>
         </div>
       </div>
 
@@ -301,7 +303,7 @@ function Expenses() {
                     {e.category ? <Badge variant="secondary">{e.category}</Badge> : "—"}
                   </TableCell>
                   <TableCell className="text-right font-semibold">
-                    ${Number(e.amount).toFixed(2)}
+                    {format(Number(e.amount))}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
