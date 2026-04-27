@@ -51,7 +51,7 @@ const schema = z.object({
 
 function Products() {
   const { user } = useAuth();
-  const { format } = useCurrency();
+  const { format, symbol } = useCurrency();
   const [items, setItems] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
@@ -161,11 +161,11 @@ function Products() {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label htmlFor="price">Price ({useCurrency().symbol})</Label>
+                  <Label htmlFor="price">Price ({symbol})</Label>
                   <Input id="price" name="price" type="number" step="0.01" defaultValue={editing?.price ?? 0} required />
                 </div>
                 <div>
-                  <Label htmlFor="cost">Cost ({useCurrency().symbol})</Label>
+                  <Label htmlFor="cost">Cost ({symbol})</Label>
                   <Input id="cost" name="cost" type="number" step="0.01" defaultValue={editing?.cost ?? 0} required />
                 </div>
               </div>

@@ -77,7 +77,7 @@ const schema = z.object({
 
 function Sales() {
   const { user } = useAuth();
-  const { format } = useCurrency();
+  const { format, symbol } = useCurrency();
   const [items, setItems] = useState<Sale[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -288,7 +288,7 @@ function Sales() {
                   <Input id="quantity" name="quantity" type="number" min={1} defaultValue={1} required />
                 </div>
                 <div>
-                  <Label htmlFor="unit_price">Unit price ({useCurrency().symbol})</Label>
+                  <Label htmlFor="unit_price">Unit price ({symbol})</Label>
                   <Input
                     id="unit_price"
                     name="unit_price"
