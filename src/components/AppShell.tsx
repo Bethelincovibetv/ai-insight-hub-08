@@ -15,6 +15,7 @@ import {
   UserCog,
   Bell,
   Settings as SettingsIcon,
+  MessageSquare,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -37,6 +38,7 @@ const nav = [
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
+  { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
 
