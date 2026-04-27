@@ -39,7 +39,7 @@ import {
 export const Route = createFileRoute("/expenses")({
   head: () => ({
     meta: [
-      { title: "Expenses — Insightful AI" },
+      { title: "Expenses — Track Sales AI" },
       { name: "description", content: "Record and track your business expenses." },
     ],
   }),
