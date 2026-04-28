@@ -44,7 +44,6 @@ const schema = z.object({
   sku: z.string().trim().max(50).optional().or(z.literal("")),
   category: z.string().trim().max(50).optional().or(z.literal("")),
   price: z.coerce.number().min(0).max(1_000_000),
-  cost: z.coerce.number().min(0).max(1_000_000),
   stock: z.coerce.number().int().min(0).max(1_000_000),
   low_stock_threshold: z.coerce.number().int().min(0).max(1_000_000),
 });
@@ -80,7 +79,6 @@ function Products() {
       sku: fd.get("sku") || "",
       category: fd.get("category") || "",
       price: fd.get("price"),
-      cost: fd.get("cost"),
       stock: fd.get("stock"),
       low_stock_threshold: fd.get("low_stock_threshold"),
     });
@@ -94,7 +92,7 @@ function Products() {
       sku: parsed.data.sku || null,
       category: parsed.data.category || null,
       price: parsed.data.price,
-      cost: parsed.data.cost,
+      cost: 0,
       stock: parsed.data.stock,
       low_stock_threshold: parsed.data.low_stock_threshold,
     };
@@ -159,15 +157,9 @@ function Products() {
                   <Input id="category" name="category" defaultValue={editing?.category ?? ""} maxLength={50} />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <Label htmlFor="price">Price ({symbol})</Label>
-                  <Input id="price" name="price" type="number" step="0.01" defaultValue={editing?.price ?? 0} required />
-                </div>
-                <div>
-                  <Label htmlFor="cost">Cost ({symbol})</Label>
-                  <Input id="cost" name="cost" type="number" step="0.01" defaultValue={editing?.cost ?? 0} required />
-                </div>
+              <div>
+                <Label htmlFor="price">Price ({symbol})</Label>
+                <Input id="price" name="price" type="number" step="0.01" defaultValue={editing?.price ?? 0} required />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>

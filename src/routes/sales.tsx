@@ -86,6 +86,7 @@ function Sales() {
   const [productId, setProductId] = useState<string>("");
   const [customerId, setCustomerId] = useState<string>("none");
   const [unitPrice, setUnitPrice] = useState<number>(0);
+  const [soldAt, setSoldAt] = useState<string>("");
 
   const load = async () => {
     if (!user) return;
@@ -144,7 +145,7 @@ function Sales() {
       return;
     }
     const total = parsed.data.quantity * parsed.data.unit_price;
-    const { error } = await supabase.from("sales").insert({
+    const insertPayload = {
       user_id: user.id,
       customer_id: parsed.data.customer_id,
       product_id: parsed.data.product_id,
@@ -152,7 +153,11 @@ function Sales() {
       unit_price: parsed.data.unit_price,
       total,
       status: "completed",
-    });
+      ...(soldAt
+        ? { sold_at: new Date(`${soldAt}T12:00:00`).toISOString() }
+        : {}),
+    };
+    const { error } = await supabase.from("sales").insert(insertPayload);
     if (error) {
       toast.error(error.message);
       return;
@@ -170,6 +175,7 @@ function Sales() {
     setProductId("");
     setCustomerId("none");
     setUnitPrice(0);
+    setSoldAt("");
     load();
   };
 
@@ -299,6 +305,20 @@ function Sales() {
                     required
                   />
                 </div>
+              </div>
+              <div>
+                <Label htmlFor="sold_at">Sale date (optional)</Label>
+                <Input
+                  id="sold_at"
+                  name="sold_at"
+                  type="date"
+                  value={soldAt}
+                  max={new Date().toISOString().slice(0, 10)}
+                  onChange={(e) => setSoldAt(e.target.value)}
+                />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Leave empty to use today. Pick a past date to backdate a sale.
+                </p>
               </div>
               <DialogFooter>
                 <Button type="submit">Record sale</Button>
