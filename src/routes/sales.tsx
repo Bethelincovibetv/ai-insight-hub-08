@@ -145,7 +145,7 @@ function Sales() {
       return;
     }
     const total = parsed.data.quantity * parsed.data.unit_price;
-    const insertPayload: Record<string, unknown> = {
+    const insertPayload = {
       user_id: user.id,
       customer_id: parsed.data.customer_id,
       product_id: parsed.data.product_id,
@@ -153,11 +153,10 @@ function Sales() {
       unit_price: parsed.data.unit_price,
       total,
       status: "completed",
+      ...(soldAt
+        ? { sold_at: new Date(`${soldAt}T12:00:00`).toISOString() }
+        : {}),
     };
-    if (soldAt) {
-      // Preserve the time-of-day at noon to avoid timezone shifting the date
-      insertPayload.sold_at = new Date(`${soldAt}T12:00:00`).toISOString();
-    }
     const { error } = await supabase.from("sales").insert(insertPayload);
     if (error) {
       toast.error(error.message);
