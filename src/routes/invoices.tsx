@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Download, Pencil } from "lucide-react";
+import { Plus, Trash2, Download, Check, ChevronsUpDown } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,12 +10,15 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/lib/currency";
 import { toast } from "sonner";
 import { generateInvoicePdf } from "@/lib/invoicePdf";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/invoices")({
   component: () => (
@@ -61,6 +64,7 @@ function Invoices() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Item[]>([{ description: "", quantity: 1, unit_price: 0, total: 0 }]);
   const [customerId, setCustomerId] = useState("");
+  const [custOpen, setCustOpen] = useState(false);
   const [tax, setTax] = useState(0);
   const [discount, setDiscount] = useState(0);
   const [dueDate, setDueDate] = useState("");
