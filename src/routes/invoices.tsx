@@ -164,9 +164,9 @@ function Invoices() {
       inv.customer_id
         ? supabase.from("customers").select("name,email,phone,company").eq("id", inv.customer_id).maybeSingle()
         : Promise.resolve({ data: null }),
-      supabase.from("profiles").select("business_name,phone,address").eq("id", inv.user_id).maybeSingle(),
+      supabase.from("profiles").select("business_name,phone,address,avatar_url").eq("id", inv.user_id).maybeSingle(),
     ]);
-    generateInvoicePdf({
+    await generateInvoicePdf({
       invoiceNumber: inv.invoice_number,
       issueDate: inv.issue_date,
       dueDate: inv.due_date,
@@ -176,6 +176,7 @@ function Invoices() {
         email: user?.email ?? null,
         phone: profile?.phone ?? null,
         address: profile?.address ?? null,
+        logoUrl: profile?.avatar_url ?? null,
       },
       customer: cust ?? { name: "Customer" },
       items: its ?? [],
@@ -205,14 +206,37 @@ function Invoices() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <Label>Customer</Label>
-                  <Select value={customerId} onValueChange={setCustomerId}>
-                    <SelectTrigger><SelectValue placeholder="Select customer" /></SelectTrigger>
-                    <SelectContent>
-                      {customers.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Popover open={custOpen} onOpenChange={setCustOpen}>
+                    <PopoverTrigger asChild>
+                      <Button type="button" variant="outline" role="combobox" className={cn("w-full justify-between", !customerId && "text-muted-foreground")}>
+                        {customerId ? customers.find((c) => c.id === customerId)?.name : "Search customer…"}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="p-0 w-[--radix-popover-trigger-width]" align="start">
+                      <Command>
+                        <CommandInput placeholder="Search by name, email, company…" />
+                        <CommandList>
+                          <CommandEmpty>No customer found.</CommandEmpty>
+                          <CommandGroup>
+                            {customers.map((c) => (
+                              <CommandItem
+                                key={c.id}
+                                value={`${c.name} ${c.email ?? ""} ${c.company ?? ""} ${c.phone ?? ""}`}
+                                onSelect={() => { setCustomerId(c.id); setCustOpen(false); }}
+                              >
+                                <Check className={cn("mr-2 h-4 w-4", customerId === c.id ? "opacity-100" : "opacity-0")} />
+                                <div className="flex flex-col">
+                                  <span>{c.name}</span>
+                                  {(c.email || c.company) && <span className="text-xs text-muted-foreground">{c.company ?? c.email}</span>}
+                                </div>
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
                 <div>
                   <Label>Status</Label>
