@@ -277,6 +277,7 @@ function Products() {
                   <th className="px-4 py-3 font-medium">SKU</th>
                   <th className="px-4 py-3 font-medium text-right">Price</th>
                   <th className="px-4 py-3 font-medium text-right">Stock</th>
+                  <th className="px-4 py-3 font-medium">Last restocked</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -301,7 +302,13 @@ function Products() {
                           <span className="font-medium">{p.stock}</span>
                         </div>
                       </td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">
+                        {p.last_restocked_at ? formatDate(new Date(p.last_restocked_at), "MMM d, yyyy") : "—"}
+                      </td>
                       <td className="px-4 py-3 text-right">
+                        <Button variant="ghost" size="sm" onClick={() => { setRestockOpen(p); setRestockDate(new Date().toISOString().slice(0, 10)); }} title="Restock">
+                          <PackagePlus className="h-4 w-4" />
+                        </Button>
                         <Button variant="ghost" size="sm" onClick={() => { setEditing(p); setOpen(true); }}>
                           <Pencil className="h-4 w-4" />
                         </Button>
