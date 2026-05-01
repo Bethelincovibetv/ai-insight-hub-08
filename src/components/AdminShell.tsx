@@ -31,7 +31,8 @@ const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact
   { to: "/admin/sales", label: "Sales", icon: TrendingUp },
   { to: "/admin/expenses", label: "Expenses", icon: Receipt },
   { to: "/admin/invoices", label: "Invoices", icon: FileText },
-  { to: "/admin/feedback", label: "Feedback & Support", icon: MessageSquare },
+  { to: "/admin/support", label: "Customer Support", icon: MessageSquare },
+  { to: "/admin/feedback", label: "Feedback", icon: MessageSquare },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
   { to: "/admin/settings", label: "Platform Settings", icon: SettingsIcon },
 ];

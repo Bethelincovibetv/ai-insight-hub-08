@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Pencil, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, Pencil, AlertTriangle, PackagePlus } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,6 +10,7 @@ import { useCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +20,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { format as formatDate } from "date-fns";
 
 export const Route = createFileRoute("/products")({
   component: () => (
@@ -37,6 +39,7 @@ interface Product {
   stock: number;
   low_stock_threshold: number;
   category: string | null;
+  last_restocked_at: string | null;
 }
 
 const schema = z.object({
@@ -54,6 +57,11 @@ function Products() {
   const [items, setItems] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [createdAt, setCreatedAt] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [restockOpen, setRestockOpen] = useState<Product | null>(null);
+  const [restockQty, setRestockQty] = useState<number>(0);
+  const [restockDate, setRestockDate] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [restockNotes, setRestockNotes] = useState<string>("");
 
   const load = async () => {
     if (!user) return;
@@ -86,6 +94,7 @@ function Products() {
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    const restockedAtIso = createdAt ? new Date(createdAt).toISOString() : new Date().toISOString();
     const payload = {
       user_id: user.id,
       name: parsed.data.name,
@@ -95,19 +104,56 @@ function Products() {
       cost: 0,
       stock: parsed.data.stock,
       low_stock_threshold: parsed.data.low_stock_threshold,
+      last_restocked_at: restockedAtIso,
     };
-    const { error } = editing
-      ? await supabase.from("products").update(payload).eq("id", editing.id)
-      : await supabase.from("products").insert(payload);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success(editing ? "Product updated" : "Product added");
-      setOpen(false);
-      setEditing(null);
-      load();
+    const { data: saved, error } = editing
+      ? await supabase.from("products").update(payload).eq("id", editing.id).select().single()
+      : await supabase.from("products").insert(payload).select().single();
+    if (error || !saved) {
+      toast.error(error?.message ?? "Failed");
+      return;
     }
+    if (!editing && parsed.data.stock > 0) {
+      await supabase.from("product_restock_logs").insert({
+        user_id: user.id,
+        product_id: saved.id,
+        quantity: parsed.data.stock,
+        restocked_at: restockedAtIso,
+        notes: "Initial stock",
+      });
+    }
+    toast.success(editing ? "Product updated" : "Product added");
+    setOpen(false);
+    setEditing(null);
+    setCreatedAt(new Date().toISOString().slice(0, 10));
+    load();
   };
+
+  const submitRestock = async () => {
+    if (!user || !restockOpen) return;
+    if (restockQty <= 0) return toast.error("Enter quantity");
+    const iso = new Date(restockDate).toISOString();
+    const { error: e1 } = await supabase.from("product_restock_logs").insert({
+      user_id: user.id,
+      product_id: restockOpen.id,
+      quantity: restockQty,
+      restocked_at: iso,
+      notes: restockNotes || null,
+    });
+    if (e1) return toast.error(e1.message);
+    const { error: e2 } = await supabase
+      .from("products")
+      .update({ stock: restockOpen.stock + restockQty, last_restocked_at: iso })
+      .eq("id", restockOpen.id);
+    if (e2) return toast.error(e2.message);
+    toast.success("Restock recorded");
+    setRestockOpen(null);
+    setRestockQty(0);
+    setRestockNotes("");
+    setRestockDate(new Date().toISOString().slice(0, 10));
+    load();
+  };
+
 
   const onDelete = async (id: string) => {
     if (!confirm("Delete this product?")) return;
@@ -171,6 +217,19 @@ function Products() {
                   <Input id="low_stock_threshold" name="low_stock_threshold" type="number" defaultValue={editing?.low_stock_threshold ?? 5} required />
                 </div>
               </div>
+              {!editing && (
+                <div>
+                  <Label htmlFor="restock_date">Stocked / received on</Label>
+                  <Input
+                    id="restock_date"
+                    type="date"
+                    value={createdAt}
+                    max={new Date().toISOString().slice(0, 10)}
+                    onChange={(e) => setCreatedAt(e.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">Optional. Defaults to today — set a past date to backdate when stock arrived.</p>
+                </div>
+              )}
               <DialogFooter>
                 <Button type="submit">{editing ? "Save" : "Create"}</Button>
               </DialogFooter>
@@ -178,6 +237,31 @@ function Products() {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Restock dialog */}
+      <Dialog open={!!restockOpen} onOpenChange={(o) => { if (!o) setRestockOpen(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Restock {restockOpen?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="rs_qty">Quantity added</Label>
+              <Input id="rs_qty" type="number" min={1} value={restockQty || ""} onChange={(e) => setRestockQty(Number(e.target.value))} />
+            </div>
+            <div>
+              <Label htmlFor="rs_date">Restock date</Label>
+              <Input id="rs_date" type="date" value={restockDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setRestockDate(e.target.value)} />
+              <p className="mt-1 text-xs text-muted-foreground">Pick a past date to record when the stock actually arrived.</p>
+            </div>
+            <div>
+              <Label htmlFor="rs_notes">Notes (optional)</Label>
+              <Textarea id="rs_notes" rows={2} value={restockNotes} onChange={(e) => setRestockNotes(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter><Button onClick={submitRestock}>Save restock</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed bg-card p-12 text-center">
@@ -193,6 +277,7 @@ function Products() {
                   <th className="px-4 py-3 font-medium">SKU</th>
                   <th className="px-4 py-3 font-medium text-right">Price</th>
                   <th className="px-4 py-3 font-medium text-right">Stock</th>
+                  <th className="px-4 py-3 font-medium">Last restocked</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
@@ -217,7 +302,13 @@ function Products() {
                           <span className="font-medium">{p.stock}</span>
                         </div>
                       </td>
+                      <td className="px-4 py-3 text-xs text-muted-foreground">
+                        {p.last_restocked_at ? formatDate(new Date(p.last_restocked_at), "MMM d, yyyy") : "—"}
+                      </td>
                       <td className="px-4 py-3 text-right">
+                        <Button variant="ghost" size="sm" onClick={() => { setRestockOpen(p); setRestockDate(new Date().toISOString().slice(0, 10)); }} title="Restock">
+                          <PackagePlus className="h-4 w-4" />
+                        </Button>
                         <Button variant="ghost" size="sm" onClick={() => { setEditing(p); setOpen(true); }}>
                           <Pencil className="h-4 w-4" />
                         </Button>

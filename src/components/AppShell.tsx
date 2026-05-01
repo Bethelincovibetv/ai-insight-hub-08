@@ -32,6 +32,7 @@ import logo from "@/assets/logo.png";
 const nav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
   { to: "/customers", label: "Customers", icon: Users, key: "customers" },
+  { to: "/groups", label: "Customer Groups", icon: Users, key: "customers" },
   { to: "/products", label: "Products", icon: Package, key: "products" },
   { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
   { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
@@ -41,7 +42,7 @@ const nav = [
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
   { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
-  { to: "/chat", label: "Team Chat", icon: MessageCircle, key: "chat" },
+  { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
   { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
