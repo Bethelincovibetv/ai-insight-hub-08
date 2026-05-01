@@ -57,6 +57,11 @@ function Products() {
   const [items, setItems] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [createdAt, setCreatedAt] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [restockOpen, setRestockOpen] = useState<Product | null>(null);
+  const [restockQty, setRestockQty] = useState<number>(0);
+  const [restockDate, setRestockDate] = useState<string>(new Date().toISOString().slice(0, 10));
+  const [restockNotes, setRestockNotes] = useState<string>("");
 
   const load = async () => {
     if (!user) return;
@@ -89,6 +94,7 @@ function Products() {
       toast.error(parsed.error.issues[0].message);
       return;
     }
+    const restockedAtIso = createdAt ? new Date(createdAt).toISOString() : new Date().toISOString();
     const payload = {
       user_id: user.id,
       name: parsed.data.name,
@@ -98,19 +104,56 @@ function Products() {
       cost: 0,
       stock: parsed.data.stock,
       low_stock_threshold: parsed.data.low_stock_threshold,
+      last_restocked_at: restockedAtIso,
     };
-    const { error } = editing
-      ? await supabase.from("products").update(payload).eq("id", editing.id)
-      : await supabase.from("products").insert(payload);
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success(editing ? "Product updated" : "Product added");
-      setOpen(false);
-      setEditing(null);
-      load();
+    const { data: saved, error } = editing
+      ? await supabase.from("products").update(payload).eq("id", editing.id).select().single()
+      : await supabase.from("products").insert(payload).select().single();
+    if (error || !saved) {
+      toast.error(error?.message ?? "Failed");
+      return;
     }
+    if (!editing && parsed.data.stock > 0) {
+      await supabase.from("product_restock_logs").insert({
+        user_id: user.id,
+        product_id: saved.id,
+        quantity: parsed.data.stock,
+        restocked_at: restockedAtIso,
+        notes: "Initial stock",
+      });
+    }
+    toast.success(editing ? "Product updated" : "Product added");
+    setOpen(false);
+    setEditing(null);
+    setCreatedAt(new Date().toISOString().slice(0, 10));
+    load();
   };
+
+  const submitRestock = async () => {
+    if (!user || !restockOpen) return;
+    if (restockQty <= 0) return toast.error("Enter quantity");
+    const iso = new Date(restockDate).toISOString();
+    const { error: e1 } = await supabase.from("product_restock_logs").insert({
+      user_id: user.id,
+      product_id: restockOpen.id,
+      quantity: restockQty,
+      restocked_at: iso,
+      notes: restockNotes || null,
+    });
+    if (e1) return toast.error(e1.message);
+    const { error: e2 } = await supabase
+      .from("products")
+      .update({ stock: restockOpen.stock + restockQty, last_restocked_at: iso })
+      .eq("id", restockOpen.id);
+    if (e2) return toast.error(e2.message);
+    toast.success("Restock recorded");
+    setRestockOpen(null);
+    setRestockQty(0);
+    setRestockNotes("");
+    setRestockDate(new Date().toISOString().slice(0, 10));
+    load();
+  };
+
 
   const onDelete = async (id: string) => {
     if (!confirm("Delete this product?")) return;
