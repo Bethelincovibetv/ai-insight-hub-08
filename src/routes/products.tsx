@@ -217,6 +217,19 @@ function Products() {
                   <Input id="low_stock_threshold" name="low_stock_threshold" type="number" defaultValue={editing?.low_stock_threshold ?? 5} required />
                 </div>
               </div>
+              {!editing && (
+                <div>
+                  <Label htmlFor="restock_date">Stocked / received on</Label>
+                  <Input
+                    id="restock_date"
+                    type="date"
+                    value={createdAt}
+                    max={new Date().toISOString().slice(0, 10)}
+                    onChange={(e) => setCreatedAt(e.target.value)}
+                  />
+                  <p className="mt-1 text-xs text-muted-foreground">Optional. Defaults to today — set a past date to backdate when stock arrived.</p>
+                </div>
+              )}
               <DialogFooter>
                 <Button type="submit">{editing ? "Save" : "Create"}</Button>
               </DialogFooter>
@@ -224,6 +237,31 @@ function Products() {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Restock dialog */}
+      <Dialog open={!!restockOpen} onOpenChange={(o) => { if (!o) setRestockOpen(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Restock {restockOpen?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="rs_qty">Quantity added</Label>
+              <Input id="rs_qty" type="number" min={1} value={restockQty || ""} onChange={(e) => setRestockQty(Number(e.target.value))} />
+            </div>
+            <div>
+              <Label htmlFor="rs_date">Restock date</Label>
+              <Input id="rs_date" type="date" value={restockDate} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setRestockDate(e.target.value)} />
+              <p className="mt-1 text-xs text-muted-foreground">Pick a past date to record when the stock actually arrived.</p>
+            </div>
+            <div>
+              <Label htmlFor="rs_notes">Notes (optional)</Label>
+              <Textarea id="rs_notes" rows={2} value={restockNotes} onChange={(e) => setRestockNotes(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter><Button onClick={submitRestock}>Save restock</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed bg-card p-12 text-center">
