@@ -18,6 +18,7 @@ import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as FeedbackRouteImport } from './routes/feedback'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -28,6 +29,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
+import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSalesRouteImport } from './routes/admin.sales'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
@@ -81,6 +83,11 @@ const HelpRoute = HelpRouteImport.update({
   path: '/help',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GroupsRoute = GroupsRouteImport.update({
+  id: '/groups',
+  path: '/groups',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FeedbackRoute = FeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
@@ -131,6 +138,11 @@ const AdminUsersRoute = AdminUsersRouteImport.update({
   path: '/users',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminSupportRoute = AdminSupportRouteImport.update({
+  id: '/support',
+  path: '/support',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsRoute = AdminSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -176,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
   '/feedback': typeof FeedbackRoute
+  '/groups': typeof GroupsRoute
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
@@ -192,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/admin/products': typeof AdminProductsRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/profile/$userId': typeof ProfileUserIdRoute
 }
@@ -204,6 +218,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
   '/feedback': typeof FeedbackRoute
+  '/groups': typeof GroupsRoute
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
@@ -220,6 +235,7 @@ export interface FileRoutesByTo {
   '/admin/products': typeof AdminProductsRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/profile/$userId': typeof ProfileUserIdRoute
 }
@@ -233,6 +249,7 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
   '/feedback': typeof FeedbackRoute
+  '/groups': typeof GroupsRoute
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
@@ -249,6 +266,7 @@ export interface FileRoutesById {
   '/admin/products': typeof AdminProductsRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/settings': typeof AdminSettingsRoute
+  '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/profile/$userId': typeof ProfileUserIdRoute
 }
@@ -263,6 +281,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/expenses'
     | '/feedback'
+    | '/groups'
     | '/help'
     | '/insights'
     | '/invoices'
@@ -279,6 +298,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/sales'
     | '/admin/settings'
+    | '/admin/support'
     | '/admin/users'
     | '/profile/$userId'
   fileRoutesByTo: FileRoutesByTo
@@ -291,6 +311,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/expenses'
     | '/feedback'
+    | '/groups'
     | '/help'
     | '/insights'
     | '/invoices'
@@ -307,6 +328,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/sales'
     | '/admin/settings'
+    | '/admin/support'
     | '/admin/users'
     | '/profile/$userId'
   id:
@@ -319,6 +341,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/expenses'
     | '/feedback'
+    | '/groups'
     | '/help'
     | '/insights'
     | '/invoices'
@@ -335,6 +358,7 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/sales'
     | '/admin/settings'
+    | '/admin/support'
     | '/admin/users'
     | '/profile/$userId'
   fileRoutesById: FileRoutesById
@@ -348,6 +372,7 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   ExpensesRoute: typeof ExpensesRoute
   FeedbackRoute: typeof FeedbackRoute
+  GroupsRoute: typeof GroupsRoute
   HelpRoute: typeof HelpRoute
   InsightsRoute: typeof InsightsRoute
   InvoicesRoute: typeof InvoicesRoute
@@ -425,6 +450,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/groups': {
+      id: '/groups'
+      path: '/groups'
+      fullPath: '/groups'
+      preLoaderRoute: typeof GroupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/feedback': {
       id: '/feedback'
       path: '/feedback'
@@ -495,6 +527,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/support': {
+      id: '/admin/support'
+      path: '/support'
+      fullPath: '/admin/support'
+      preLoaderRoute: typeof AdminSupportRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings': {
       id: '/admin/settings'
       path: '/settings'
@@ -555,6 +594,7 @@ interface AdminRouteChildren {
   AdminProductsRoute: typeof AdminProductsRoute
   AdminSalesRoute: typeof AdminSalesRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
+  AdminSupportRoute: typeof AdminSupportRoute
   AdminUsersRoute: typeof AdminUsersRoute
 }
 
@@ -566,6 +606,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminProductsRoute: AdminProductsRoute,
   AdminSalesRoute: AdminSalesRoute,
   AdminSettingsRoute: AdminSettingsRoute,
+  AdminSupportRoute: AdminSupportRoute,
   AdminUsersRoute: AdminUsersRoute,
 }
 
@@ -580,6 +621,7 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   ExpensesRoute: ExpensesRoute,
   FeedbackRoute: FeedbackRoute,
+  GroupsRoute: GroupsRoute,
   HelpRoute: HelpRoute,
   InsightsRoute: InsightsRoute,
   InvoicesRoute: InvoicesRoute,
