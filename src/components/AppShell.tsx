@@ -18,6 +18,7 @@ import {
   MessageSquare,
   MessageCircle,
   BookOpen,
+  CreditCard,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -44,6 +45,7 @@ const nav = [
   { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
   { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
   { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
+  { to: "/subscription", label: "Subscription", icon: CreditCard, key: null },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
 
