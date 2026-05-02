@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { useCurrency } from "@/lib/currency";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users as UsersIcon, ShoppingBag, Package, Receipt, MessageSquare, FileText } from "lucide-react";
+import { Users as UsersIcon, ShoppingBag, Package, Receipt, MessageSquare, FileText, CreditCard } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/admin")({
@@ -46,6 +46,7 @@ function AdminOverview() {
     { to: "/admin/expenses", label: "Total Expenses", icon: Receipt, value: format(stats.expenses) },
     { to: "/admin/invoices", label: "Invoices", icon: FileText, value: stats.invoices.toString() },
     { to: "/admin/feedback", label: "Feedback", icon: MessageSquare, value: stats.feedback.toString() },
+    { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard, value: "Manage" },
   ];
 
   return (
