@@ -398,6 +398,84 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_claims: {
+        Row: {
+          amount_paid: number | null
+          created_at: string
+          currency: string
+          id: string
+          note: string | null
+          payer_name: string | null
+          reference: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          amount_paid?: number | null
+          created_at?: string
+          currency?: string
+          id?: string
+          note?: string | null
+          payer_name?: string | null
+          reference?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_paid?: number | null
+          created_at?: string
+          currency?: string
+          id?: string
+          note?: string | null
+          payer_name?: string | null
+          reference?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payment_settings: {
+        Row: {
+          account_name: string | null
+          account_number: string | null
+          amount_ngn: number
+          amount_usd: number
+          bank_name: string | null
+          id: string
+          instructions: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          account_name?: string | null
+          account_number?: string | null
+          amount_ngn?: number
+          amount_usd?: number
+          bank_name?: string | null
+          id?: string
+          instructions?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          account_name?: string | null
+          account_number?: string | null
+          amount_ngn?: number
+          amount_usd?: number
+          bank_name?: string | null
+          id?: string
+          instructions?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       platform_settings: {
         Row: {
           description: string | null
@@ -606,6 +684,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      subscriptions: {
+        Row: {
+          activated_at: string | null
+          activated_by: string | null
+          active_until: string | null
+          amount_usd: number
+          created_at: string
+          id: string
+          plan: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          activated_by?: string | null
+          active_until?: string | null
+          amount_usd?: number
+          created_at?: string
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          activated_by?: string | null
+          active_until?: string | null
+          amount_usd?: number
+          created_at?: string
+          id?: string
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       support_messages: {
         Row: {
