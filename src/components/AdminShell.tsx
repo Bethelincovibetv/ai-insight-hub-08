@@ -14,6 +14,7 @@ import {
   LogOut,
   Menu,
   ArrowLeft,
+  CreditCard,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -32,6 +33,7 @@ const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact
   { to: "/admin/expenses", label: "Expenses", icon: Receipt },
   { to: "/admin/invoices", label: "Invoices", icon: FileText },
   { to: "/admin/support", label: "Customer Support", icon: MessageSquare },
+  { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
   { to: "/admin/feedback", label: "Feedback", icon: MessageSquare },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
   { to: "/admin/settings", label: "Platform Settings", icon: SettingsIcon },

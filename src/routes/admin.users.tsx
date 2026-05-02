@@ -8,6 +8,8 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/users")({
   component: AdminUsers,
@@ -27,37 +29,49 @@ interface Row {
   expenses_total: number;
 }
 
+const ROLES = ["member", "support_admin", "admin"] as const;
+
 function AdminUsers() {
   const { format } = useCurrency();
   const [rows, setRows] = useState<Row[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    (async () => {
-      const [{ data: profiles }, { data: roles }, { data: customers }, { data: products }, { data: sales }, { data: expenses }] = await Promise.all([
-        supabase.from("profiles").select("id, full_name, business_name, gender, currency, created_at"),
-        supabase.from("user_roles").select("user_id, role"),
-        supabase.from("customers").select("user_id"),
-        supabase.from("products").select("user_id"),
-        supabase.from("sales").select("user_id, total"),
-        supabase.from("expenses").select("user_id, amount"),
-      ]);
-      const rolesMap = new Map(roles?.map((r) => [r.user_id, r.role]) ?? []);
-      const count = (a: { user_id: string }[] | null, id: string) => a?.filter((x) => x.user_id === id).length ?? 0;
-      const sum = (a: { user_id: string; total?: number; amount?: number }[] | null, id: string, k: "total" | "amount") =>
-        a?.filter((x) => x.user_id === id).reduce((s, x) => s + Number(x[k] ?? 0), 0) ?? 0;
-      setRows((profiles ?? []).map((p) => ({
-        ...p,
-        role: rolesMap.get(p.id) ?? "member",
-        customers: count(customers, p.id),
-        products: count(products, p.id),
-        sales_total: sum(sales as never, p.id, "total"),
-        expenses_total: sum(expenses as never, p.id, "amount"),
-      })));
-      setLoading(false);
-    })();
-  }, []);
+  const load = async () => {
+    setLoading(true);
+    const [{ data: profiles }, { data: roles }, { data: customers }, { data: products }, { data: sales }, { data: expenses }] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, business_name, gender, currency, created_at"),
+      supabase.from("user_roles").select("user_id, role"),
+      supabase.from("customers").select("user_id"),
+      supabase.from("products").select("user_id"),
+      supabase.from("sales").select("user_id, total"),
+      supabase.from("expenses").select("user_id, amount"),
+    ]);
+    const rolesMap = new Map(roles?.map((r) => [r.user_id, r.role]) ?? []);
+    const count = (a: { user_id: string }[] | null, id: string) => a?.filter((x) => x.user_id === id).length ?? 0;
+    const sum = (a: { user_id: string; total?: number; amount?: number }[] | null, id: string, k: "total" | "amount") =>
+      a?.filter((x) => x.user_id === id).reduce((s, x) => s + Number(x[k] ?? 0), 0) ?? 0;
+    setRows((profiles ?? []).map((p) => ({
+      ...p,
+      role: rolesMap.get(p.id) ?? "member",
+      customers: count(customers, p.id),
+      products: count(products, p.id),
+      sales_total: sum(sales as never, p.id, "total"),
+      expenses_total: sum(expenses as never, p.id, "amount"),
+    })));
+    setLoading(false);
+  };
+  useEffect(() => { load(); }, []);
+
+  const changeRole = async (userId: string, role: string) => {
+    // Replace user's roles row with the chosen role
+    const { error: delErr } = await supabase.from("user_roles").delete().eq("user_id", userId);
+    if (delErr) { toast.error(delErr.message); return; }
+    const { error: insErr } = await supabase.from("user_roles").insert({ user_id: userId, role: role as "admin" | "member" | "support_admin" });
+    if (insErr) { toast.error(insErr.message); return; }
+    toast.success(`Role set to ${role}`);
+    setRows((rs) => rs.map((r) => r.id === userId ? { ...r, role } : r));
+  };
 
   const filtered = rows.filter((u) => {
     if (!search.trim()) return true;
@@ -73,7 +87,7 @@ function AdminUsers() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold">Users & Businesses</h1>
-          <p className="text-sm text-muted-foreground">Click a row to open the full business profile and manage their data.</p>
+          <p className="text-sm text-muted-foreground">Click a name to open the full business profile. Set role to make someone a customer support agent or admin.</p>
         </div>
         <div className="relative max-w-md">
           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -101,7 +115,17 @@ function AdminUsers() {
                       <Link to="/profile/$userId" params={{ userId: u.id }} className="hover:underline">{u.full_name ?? "—"}</Link>
                     </TableCell>
                     <TableCell>{u.business_name ?? "—"}</TableCell>
-                    <TableCell><Badge variant={u.role === "admin" ? "default" : "secondary"}>{u.role}</Badge></TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={u.role === "admin" ? "default" : "secondary"}>{u.role}</Badge>
+                        <Select value={u.role} onValueChange={(v) => changeRole(u.id, v)}>
+                          <SelectTrigger className="h-7 w-36 text-xs"><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            {ROLES.map((r) => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </TableCell>
                     <TableCell>{u.currency ?? "NGN"}</TableCell>
                     <TableCell className="text-right">{u.customers}</TableCell>
                     <TableCell className="text-right">{u.products}</TableCell>
