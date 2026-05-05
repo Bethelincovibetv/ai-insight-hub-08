@@ -16,10 +16,6 @@ function AdminOverview() {
   const { format } = useCurrency();
   const [stats, setStats] = useState({ users: 0, customers: 0, products: 0, sales: 0, expenses: 0, invoices: 0, feedback: 0 });
 
-  if (location.pathname !== "/admin") {
-    return <Outlet />;
-  }
-
   useEffect(() => {
     (async () => {
       const [u, c, p, s, e, i, f] = await Promise.all([
@@ -42,6 +38,10 @@ function AdminOverview() {
       });
     })();
   }, []);
+
+  if (location.pathname !== "/admin") {
+    return <Outlet />;
+  }
 
   const cards = [
     { to: "/admin/users", label: "Users", icon: UsersIcon, value: stats.users.toString() },
