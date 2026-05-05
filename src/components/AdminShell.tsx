@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Shield,
   LayoutDashboard,
@@ -71,6 +71,26 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function MobileNav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex items-center gap-2 md:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-64 p-0">
+          <div className="flex h-16 items-center gap-2 border-b px-6">
+            <Shield className="h-6 w-6 text-primary" />
+            <span className="text-sm font-semibold">Admin Portal</span>
+          </div>
+          <NavLinks onNavigate={() => setOpen(false)} />
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const { user, loading, signOut } = useAuth();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
@@ -110,21 +130,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
-          <div className="flex items-center gap-2 md:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-64 p-0">
-                <div className="flex h-16 items-center gap-2 border-b px-6">
-                  <Shield className="h-6 w-6 text-primary" />
-                  <span className="text-sm font-semibold">Admin Portal</span>
-                </div>
-                <NavLinks />
-              </SheetContent>
-            </Sheet>
-            <span className="font-semibold">Admin</span>
-          </div>
+          <MobileNav />
+          <span className="font-semibold md:hidden">Admin</span>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <CurrencySwitcher />
