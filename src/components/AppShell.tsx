@@ -122,23 +122,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
-          <div className="flex items-center gap-2 md:hidden">
-            <Sheet>
-              <SheetTrigger asChild>
-                <Button variant="ghost" size="icon">
-                  <Menu className="h-5 w-5" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-64 p-0">
-                <div className="flex h-16 items-center gap-2 border-b px-6">
-                  <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-                  <span className="text-lg font-semibold">Track Sales AI</span>
-                </div>
-                <NavLinks />
-              </SheetContent>
-            </Sheet>
-            <span className="font-semibold">Track Sales AI</span>
-          </div>
+          <MobileNav />
+          <span className="font-semibold md:hidden">Track Sales AI</span>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <CurrencySwitcher />
