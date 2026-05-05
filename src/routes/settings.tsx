@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useAdmin";
+import { Shield } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/settings")({
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/settings")({
 
 function Settings() {
   const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [profile, setProfile] = useState({
     full_name: "",
     business_name: "",
@@ -91,6 +94,19 @@ function Settings() {
   return (
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-bold">Account Settings</h1>
+
+      {isAdmin && (
+        <Card className="p-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Shield className="h-5 w-5 text-primary" />
+            <div>
+              <p className="font-semibold">Admin Portal</p>
+              <p className="text-xs text-muted-foreground">Manage users, subscriptions, support and platform settings.</p>
+            </div>
+          </div>
+          <Button asChild><Link to="/admin">Open Admin</Link></Button>
+        </Card>
+      )}
 
       <Card className="p-5 space-y-4">
         <h2 className="font-semibold">Profile</h2>
