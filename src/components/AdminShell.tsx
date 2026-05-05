@@ -71,6 +71,26 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
+function MobileNav() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex items-center gap-2 md:hidden">
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetTrigger asChild>
+          <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
+        </SheetTrigger>
+        <SheetContent side="left" className="w-64 p-0">
+          <div className="flex h-16 items-center gap-2 border-b px-6">
+            <Shield className="h-6 w-6 text-primary" />
+            <span className="text-sm font-semibold">Admin Portal</span>
+          </div>
+          <NavLinks onNavigate={() => setOpen(false)} />
+        </SheetContent>
+      </Sheet>
+    </div>
+  );
+}
+
 export function AdminShell({ children }: { children: ReactNode }) {
   const { user, loading, signOut } = useAuth();
   const { isAdmin, loading: roleLoading } = useIsAdmin();
