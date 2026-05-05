@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { useCurrency } from "@/lib/currency";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users as UsersIcon, ShoppingBag, Package, Receipt, MessageSquare, FileText, CreditCard } from "lucide-react";
+import { Users as UsersIcon, ShoppingBag, Package, Receipt, MessageSquare, FileText, CreditCard, Settings as SettingsIcon } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminOverview,
