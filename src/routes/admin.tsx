@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useCurrency } from "@/lib/currency";
@@ -12,8 +12,13 @@ export const Route = createFileRoute("/admin")({
 });
 
 function AdminOverview() {
+  const location = useLocation();
   const { format } = useCurrency();
   const [stats, setStats] = useState({ users: 0, customers: 0, products: 0, sales: 0, expenses: 0, invoices: 0, feedback: 0 });
+
+  if (location.pathname !== "/admin") {
+    return <Outlet />;
+  }
 
   useEffect(() => {
     (async () => {
