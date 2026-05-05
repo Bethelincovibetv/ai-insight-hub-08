@@ -95,6 +95,19 @@ function Settings() {
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-bold">Account Settings</h1>
 
+      {isAdmin && (
+        <Card className="p-5 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Shield className="h-5 w-5 text-primary" />
+            <div>
+              <p className="font-semibold">Admin Portal</p>
+              <p className="text-xs text-muted-foreground">Manage users, subscriptions, support and platform settings.</p>
+            </div>
+          </div>
+          <Button asChild><Link to="/admin">Open Admin</Link></Button>
+        </Card>
+      )}
+
       <Card className="p-5 space-y-4">
         <h2 className="font-semibold">Profile</h2>
         <div className="flex items-center gap-4">
