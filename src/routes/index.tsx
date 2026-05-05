@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import heroImage from "@/assets/hero-dashboard.jpg";
+import heroImage from "@/assets/hero.png";
 import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
 import aiImage from "@/assets/feature-ai.jpg";
