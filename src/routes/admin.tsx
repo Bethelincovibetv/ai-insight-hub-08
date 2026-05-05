@@ -16,6 +16,7 @@ function AdminOverview() {
   const [stats, setStats] = useState({ users: 0, customers: 0, products: 0, sales: 0, expenses: 0, invoices: 0, feedback: 0 });
 
   useEffect(() => {
+    if (location.pathname !== "/admin") return;
     (async () => {
       const [u, c, p, s, e, i, f] = await Promise.all([
         supabase.from("profiles").select("id", { count: "exact", head: true }),
@@ -36,7 +37,7 @@ function AdminOverview() {
         feedback: f.count ?? 0,
       });
     })();
-  }, []);
+  }, [location.pathname]);
 
   if (location.pathname !== "/admin") {
     return <Outlet />;
@@ -51,6 +52,14 @@ function AdminOverview() {
     { to: "/admin/invoices", label: "Invoices", icon: FileText, value: stats.invoices.toString() },
     { to: "/admin/feedback", label: "Feedback", icon: MessageSquare, value: stats.feedback.toString() },
     { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard, value: "Manage" },
+  ];
+  const managementCards = [
+    { to: "/admin/users", label: "Manage businesses & roles", description: "Open every business account and set admin or customer support roles.", icon: UsersIcon },
+    { to: "/admin/products", label: "Manage products & stock", description: "Review and edit stock across all businesses.", icon: Package },
+    { to: "/admin/support", label: "Manage customer support", description: "Assign support agents and handle user support requests.", icon: MessageSquare },
+    { to: "/admin/subscriptions", label: "Manage subscriptions", description: "Activate subscriptions and control paid access.", icon: CreditCard },
+    { to: "/admin/invoices", label: "Manage invoices", description: "View invoices created across the platform.", icon: FileText },
+    { to: "/admin/settings", label: "Manage platform features", description: "Turn platform features on or off for subscribed users.", icon: SettingsIcon },
   ];
 
   return (
@@ -71,6 +80,24 @@ function AdminOverview() {
               </Card>
             </Link>
           ))}
+        </div>
+        <div className="space-y-3">
+          <h2 className="text-lg font-semibold">Platform management</h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {managementCards.map((item) => (
+              <Link key={item.label} to={item.to as "/admin/users"}>
+                <Card className="h-full transition hover:shadow-md">
+                  <CardContent className="flex h-full gap-3 p-4">
+                    <item.icon className="mt-1 h-5 w-5 shrink-0 text-primary" />
+                    <div>
+                      <div className="font-semibold">{item.label}</div>
+                      <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </AdminShell>
