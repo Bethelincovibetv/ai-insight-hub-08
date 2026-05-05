@@ -25,6 +25,7 @@ export const Route = createFileRoute("/settings")({
 
 function Settings() {
   const { user } = useAuth();
+  const { isAdmin } = useIsAdmin();
   const [profile, setProfile] = useState({
     full_name: "",
     business_name: "",
