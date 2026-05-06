@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { DollarSign, Users, Package, AlertTriangle, TrendingUp } from "lucide-react";
+import { DollarSign, Users, Package, AlertTriangle, TrendingUp, HeartPulse } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -144,6 +144,41 @@ function Dashboard() {
           </a>
         </div>
       </div>
+
+      {/* Business Health */}
+      {stats && (() => {
+        const lowRatio = stats.products > 0 ? stats.lowStock / stats.products : 0;
+        let score = 100;
+        if (stats.salesCount === 0) score -= 30;
+        if (stats.products === 0) score -= 25;
+        if (stats.customers === 0) score -= 15;
+        score -= Math.round(lowRatio * 30);
+        score = Math.max(0, Math.min(100, score));
+        const tone = score >= 75 ? "text-success" : score >= 45 ? "text-warning" : "text-destructive";
+        const label = score >= 75 ? "Healthy" : score >= 45 ? "Needs attention" : "At risk";
+        const tips: string[] = [];
+        if (stats.salesCount === 0) tips.push("Record your first sale to start tracking revenue.");
+        if (stats.products === 0) tips.push("Add products to begin managing your stock.");
+        if (stats.customers === 0) tips.push("Add customers so you can track who buys what.");
+        if (stats.lowStock > 0) tips.push(`Restock ${stats.lowStock} item${stats.lowStock === 1 ? "" : "s"} running low.`);
+        if (tips.length === 0) tips.push("Great work — keep recording sales daily for the sharpest insights.");
+        return (
+          <div className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div className="flex items-center gap-2">
+              <HeartPulse className={`h-5 w-5 ${tone}`} />
+              <h3 className="font-semibold">Business Health</h3>
+              <span className={`ml-auto text-2xl font-bold ${tone}`}>{score}<span className="text-sm font-normal text-muted-foreground">/100</span></span>
+            </div>
+            <p className={`mt-1 text-sm font-medium ${tone}`}>{label}</p>
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-muted">
+              <div className="h-full rounded-full" style={{ width: `${score}%`, background: "var(--gradient-primary)" }} />
+            </div>
+            <ul className="mt-4 space-y-1.5 text-sm text-muted-foreground">
+              {tips.map((t, i) => <li key={i} className="flex gap-2"><span className="text-primary">•</span>{t}</li>)}
+            </ul>
+          </div>
+        );
+      })()}
     </div>
   );
 }
