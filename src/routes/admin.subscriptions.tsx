@@ -183,7 +183,7 @@ function AdminSubs() {
                         <TableCell><Badge variant={s.status === "active" ? "default" : "secondary"}>{s.status}</Badge></TableCell>
                         <TableCell>{s.active_until ? formatDate(new Date(s.active_until), "PP") : "—"}</TableCell>
                         <TableCell className="text-right">
-                          <Button size="sm" variant="outline" onClick={() => manualActivate(s.user_id)}>Extend 1 month</Button>
+                          <Button size="sm" variant="outline" onClick={() => manualActivate(s.user_id)}>Activate / Extend</Button>
                           <Button size="sm" variant="ghost" onClick={() => deactivate(s.user_id)}>Deactivate</Button>
                         </TableCell>
                       </TableRow>
