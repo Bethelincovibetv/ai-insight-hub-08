@@ -262,8 +262,27 @@ function Products() {
                   <p className="mt-1 text-xs text-muted-foreground">Optional. Defaults to today — set a past date to backdate when stock arrived.</p>
                 </div>
               )}
+              <div>
+                <Label>Product photo (optional)</Label>
+                <div className="mt-1 flex items-center gap-3">
+                  <div className="h-16 w-16 overflow-hidden rounded-lg border bg-muted flex items-center justify-center">
+                    {imagePreview ? (
+                      <img src={imagePreview} alt="Preview" className="h-full w-full object-cover" />
+                    ) : editing?.image_url ? (
+                      <img src={editing.image_url} alt="Current" className="h-full w-full object-cover" />
+                    ) : (
+                      <ImageIcon className="h-6 w-6 text-muted-foreground" />
+                    )}
+                  </div>
+                  <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm hover:bg-muted">
+                    <Upload className="h-4 w-4" />
+                    <span>Choose image</span>
+                    <input type="file" accept="image/*" className="hidden" onChange={(e) => onPickImage(e.target.files?.[0] ?? null)} />
+                  </label>
+                </div>
+              </div>
               <DialogFooter>
-                <Button type="submit">{editing ? "Save" : "Create"}</Button>
+                <Button type="submit" disabled={uploading}>{uploading ? "Saving..." : editing ? "Save" : "Create"}</Button>
               </DialogFooter>
             </form>
           </DialogContent>
@@ -319,8 +338,19 @@ function Products() {
                   return (
                     <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
                       <td className="px-4 py-3">
-                        <div className="font-medium">{p.name}</div>
-                        {p.category && <div className="text-xs text-muted-foreground">{p.category}</div>}
+                        <div className="flex items-center gap-3">
+                          {p.image_url ? (
+                            <img src={p.image_url} alt={p.name} className="h-10 w-10 rounded-md object-cover border" />
+                          ) : (
+                            <div className="h-10 w-10 rounded-md border bg-muted flex items-center justify-center">
+                              <ImageIcon className="h-4 w-4 text-muted-foreground" />
+                            </div>
+                          )}
+                          <div>
+                            <div className="font-medium">{p.name}</div>
+                            {p.category && <div className="text-xs text-muted-foreground">{p.category}</div>}
+                          </div>
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-muted-foreground">{p.sku ?? "—"}</td>
                       <td className="px-4 py-3 text-right">{format(Number(p.price))}</td>
