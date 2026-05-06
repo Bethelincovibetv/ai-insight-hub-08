@@ -55,26 +55,32 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   const { isEnabled } = usePlatformSettings();
   const { isAdmin } = useIsAdmin();
+  const { isActive } = useSubscription();
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
   return (
     <nav className="flex flex-col gap-1 p-3">
       {nav
         .filter((item) => isAdmin || !item.key || isEnabled(item.key))
         .map(({ to, label, icon: Icon }) => {
         const active = location.pathname === to || location.pathname.startsWith(to + "/");
+        const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
         return (
           <Link
             key={to}
-            to={to}
+            to={locked ? "/subscription" : to}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4" />
-            {label}
+            <span className="flex items-center gap-3">
+              <Icon className="h-4 w-4" />
+              {label}
+            </span>
+            {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
           </Link>
         );
       })}
