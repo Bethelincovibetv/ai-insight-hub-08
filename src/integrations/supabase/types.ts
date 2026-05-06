@@ -547,6 +547,7 @@ export type Database = {
           cost: number
           created_at: string
           id: string
+          image_url: string | null
           last_restocked_at: string | null
           low_stock_threshold: number
           name: string
@@ -561,6 +562,7 @@ export type Database = {
           cost?: number
           created_at?: string
           id?: string
+          image_url?: string | null
           last_restocked_at?: string | null
           low_stock_threshold?: number
           name: string
@@ -575,6 +577,7 @@ export type Database = {
           cost?: number
           created_at?: string
           id?: string
+          image_url?: string | null
           last_restocked_at?: string | null
           low_stock_threshold?: number
           name?: string

@@ -1,0 +1,21 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /settings
+Disallow: /chat
+Disallow: /customers
+Disallow: /products
+Disallow: /sales
+Disallow: /invoices
+Disallow: /expenses
+Disallow: /reports
+Disallow: /insights
+Disallow: /notifications
+Disallow: /team
+Disallow: /groups
+Disallow: /feedback
+Disallow: /subscription
+Disallow: /profile
+
+Sitemap: https://tracksalesai.com/sitemap.xml
