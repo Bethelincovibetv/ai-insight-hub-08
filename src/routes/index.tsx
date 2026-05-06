@@ -75,11 +75,25 @@ function Landing() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-lg">
                 <Link to="/auth">
-                  Get started free <ArrowRight className="ml-2 h-4 w-4" />
+                  Book a demo <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">No credit card. Free to start.</p>
+            <div className="mt-6 rounded-xl border bg-card p-5 text-sm">
+              <p className="font-semibold text-foreground">What to expect in the Demo session?</p>
+              <ol className="mt-3 space-y-3 text-muted-foreground list-decimal pl-5">
+                <li>
+                  You speak to a customer care support on a video call who would help you understand
+                  how TracksalesAI helps your business growth and expansion.
+                </li>
+                <li>
+                  You sign up and pay your $1 monthly fee or $12 yearly fee to begin.
+                </li>
+                <li>
+                  You start using TracksalesAI to grow your business.
+                </li>
+              </ol>
+            </div>
           </div>
           <div className="relative">
             <img
