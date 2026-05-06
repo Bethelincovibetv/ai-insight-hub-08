@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Pencil, AlertTriangle, PackagePlus } from "lucide-react";
+import { Plus, Trash2, Pencil, AlertTriangle, PackagePlus, ImageIcon, Upload } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -40,6 +40,7 @@ interface Product {
   low_stock_threshold: number;
   category: string | null;
   last_restocked_at: string | null;
+  image_url: string | null;
 }
 
 const schema = z.object({
@@ -62,6 +63,29 @@ function Products() {
   const [restockQty, setRestockQty] = useState<number>(0);
   const [restockDate, setRestockDate] = useState<string>(new Date().toISOString().slice(0, 10));
   const [restockNotes, setRestockNotes] = useState<string>("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const onPickImage = (f: File | null) => {
+    setImageFile(f);
+    setImagePreview(f ? URL.createObjectURL(f) : null);
+  };
+
+  const uploadImage = async (productId: string): Promise<string | null> => {
+    if (!imageFile || !user) return null;
+    setUploading(true);
+    try {
+      const ext = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
+      const path = `${user.id}/${productId}-${Date.now()}.${ext}`;
+      const { error } = await supabase.storage.from("product-images").upload(path, imageFile, {
+        cacheControl: "3600", upsert: true, contentType: imageFile.type,
+      });
+      if (error) { toast.error(error.message); return null; }
+      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+      return data.publicUrl;
+    } finally { setUploading(false); }
+  };
 
   const load = async () => {
     if (!user) return;
