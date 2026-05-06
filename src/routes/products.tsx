@@ -208,7 +208,7 @@ function Products() {
           open={open}
           onOpenChange={(o) => {
             setOpen(o);
-            if (!o) setEditing(null);
+            if (!o) { setEditing(null); setImageFile(null); setImagePreview(null); }
           }}
         >
           <DialogTrigger asChild>
