@@ -54,14 +54,21 @@ function AdminSubs() {
     else { toast.success("Payment settings saved"); load(); }
   };
 
+  const promptMonths = (defaultVal = 1) => {
+    const raw = window.prompt("How many months to activate?", String(defaultVal));
+    if (raw === null) return null;
+    const n = Math.max(1, Math.floor(Number(raw)));
+    if (!Number.isFinite(n) || n < 1) { toast.error("Enter a valid number of months"); return null; }
+    return n;
+  };
+
   const approveClaim = async (c: Claim) => {
     if (!user) return;
+    const months = promptMonths(1); if (!months) return;
     const now = new Date();
-    const until = new Date(now); until.setMonth(until.getMonth() + 1);
-    // Upsert subscription
     const { data: existing } = await supabase.from("subscriptions").select("id, active_until").eq("user_id", c.user_id).maybeSingle();
     const base = existing?.active_until && new Date(existing.active_until) > now ? new Date(existing.active_until) : now;
-    const newUntil = new Date(base); newUntil.setMonth(newUntil.getMonth() + 1);
+    const newUntil = new Date(base); newUntil.setMonth(newUntil.getMonth() + months);
     const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: "monthly", amount_usd: 1 };
     const { error: subErr } = existing
       ? await supabase.from("subscriptions").update(subPayload).eq("user_id", c.user_id)
@@ -69,7 +76,7 @@ function AdminSubs() {
     if (subErr) { toast.error(subErr.message); return; }
     const { error: clErr } = await supabase.from("payment_claims").update({ status: "approved", reviewed_by: user.id, reviewed_at: now.toISOString() }).eq("id", c.id);
     if (clErr) toast.error(clErr.message);
-    else { toast.success("Subscription activated"); load(); }
+    else { toast.success(`Subscription activated for ${months} month(s)`); load(); }
   };
 
   const rejectClaim = async (c: Claim) => {
@@ -81,14 +88,16 @@ function AdminSubs() {
 
   const manualActivate = async (userId: string) => {
     if (!user) return;
+    const months = promptMonths(1); if (!months) return;
     const now = new Date();
-    const until = new Date(now); until.setMonth(until.getMonth() + 1);
-    const { data: existing } = await supabase.from("subscriptions").select("id").eq("user_id", userId).maybeSingle();
+    const { data: existing } = await supabase.from("subscriptions").select("id, active_until").eq("user_id", userId).maybeSingle();
+    const base = existing?.active_until && new Date(existing.active_until) > now ? new Date(existing.active_until) : now;
+    const until = new Date(base); until.setMonth(until.getMonth() + months);
     const payload = { user_id: userId, status: "active", active_until: until.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: "monthly", amount_usd: 1 };
     const { error } = existing
       ? await supabase.from("subscriptions").update(payload).eq("user_id", userId)
       : await supabase.from("subscriptions").insert(payload);
-    if (error) toast.error(error.message); else { toast.success("Activated"); load(); }
+    if (error) toast.error(error.message); else { toast.success(`Activated for ${months} month(s)`); load(); }
   };
 
   const deactivate = async (userId: string) => {
