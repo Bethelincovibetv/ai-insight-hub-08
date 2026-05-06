@@ -10,6 +10,35 @@ import aiImage from "@/assets/feature-ai.jpg";
 import logo from "@/assets/logo.png";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Track Sales AI — AI CRM & Sales Tracker for Small Business" },
+      { name: "description", content: "Run your shop with clarity. Track Sales AI helps small businesses manage customers, products, stock and sales with AI-powered insights. Book a demo today." },
+      { property: "og:title", content: "Track Sales AI — AI CRM & Sales Tracker" },
+      { property: "og:description", content: "AI-powered CRM for small business. Manage customers, stock and sales in one simple app." },
+      { property: "og:image", content: "/og-image.png" },
+      { rel: "canonical", href: "https://tracksalesai.com/" } as never,
+    ],
+    links: [{ rel: "canonical", href: "https://tracksalesai.com/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          name: "Track Sales AI",
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web, iOS, Android",
+          description: "AI-powered CRM and sales tracker for small businesses.",
+          offers: [
+            { "@type": "Offer", price: "1", priceCurrency: "USD", name: "Monthly subscription" },
+            { "@type": "Offer", price: "12", priceCurrency: "USD", name: "Yearly subscription" },
+          ],
+          aggregateRating: { "@type": "AggregateRating", ratingValue: "4.9", reviewCount: "120" },
+        }),
+      },
+    ],
+  }),
   component: Landing,
 });
 
