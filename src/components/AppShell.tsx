@@ -22,7 +22,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
+import { useSubscription } from "@/hooks/useSubscription";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
@@ -53,26 +55,32 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   const { isEnabled } = usePlatformSettings();
   const { isAdmin } = useIsAdmin();
+  const { isActive } = useSubscription();
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
   return (
     <nav className="flex flex-col gap-1 p-3">
       {nav
         .filter((item) => isAdmin || !item.key || isEnabled(item.key))
         .map(({ to, label, icon: Icon }) => {
         const active = location.pathname === to || location.pathname.startsWith(to + "/");
+        const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
         return (
           <Link
             key={to}
-            to={to}
+            to={locked ? "/subscription" : to}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
               active
                 ? "bg-accent text-accent-foreground"
                 : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
             )}
           >
-            <Icon className="h-4 w-4" />
-            {label}
+            <span className="flex items-center gap-3">
+              <Icon className="h-4 w-4" />
+              {label}
+            </span>
+            {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
           </Link>
         );
       })}
@@ -103,12 +111,21 @@ function MobileNav() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAdmin } = useIsAdmin();
+  const { isActive, loading: subLoading } = useSubscription();
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const locked = !isAdmin && !subLoading && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {
       navigate({ to: "/auth" });
     }
   }, [user, loading, navigate]);
+
+  useEffect(() => {
+    if (locked) navigate({ to: "/subscription" });
+  }, [locked, navigate]);
 
   if (loading) {
     return (
