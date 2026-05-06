@@ -137,6 +137,12 @@ function Products() {
       toast.error(error?.message ?? "Failed");
       return;
     }
+    if (imageFile) {
+      const url = await uploadImage(saved.id);
+      if (url) {
+        await supabase.from("products").update({ image_url: url }).eq("id", saved.id);
+      }
+    }
     if (!editing && parsed.data.stock > 0) {
       await supabase.from("product_restock_logs").insert({
         user_id: user.id,
@@ -150,6 +156,8 @@ function Products() {
     setOpen(false);
     setEditing(null);
     setCreatedAt(new Date().toISOString().slice(0, 10));
+    setImageFile(null);
+    setImagePreview(null);
     load();
   };
 
