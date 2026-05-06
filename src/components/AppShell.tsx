@@ -111,12 +111,21 @@ function MobileNav() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const { isAdmin } = useIsAdmin();
+  const { isActive, loading: subLoading } = useSubscription();
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const locked = !isAdmin && !subLoading && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {
       navigate({ to: "/auth" });
     }
   }, [user, loading, navigate]);
+
+  useEffect(() => {
+    if (locked) navigate({ to: "/subscription" });
+  }, [locked, navigate]);
 
   if (loading) {
     return (
