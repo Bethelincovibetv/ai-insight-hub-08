@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.export-data]
 verify_jwt = true
+
+[functions.storefront-design]
+verify_jwt = true
