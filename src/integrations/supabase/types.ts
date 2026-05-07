@@ -398,6 +398,86 @@ export type Database = {
         }
         Relationships: []
       }
+      order_items: {
+        Row: {
+          id: string
+          name: string
+          order_id: string
+          product_id: string | null
+          quantity: number
+          total: number
+          unit_price: number
+        }
+        Insert: {
+          id?: string
+          name: string
+          order_id: string
+          product_id?: string | null
+          quantity?: number
+          total?: number
+          unit_price?: number
+        }
+        Update: {
+          id?: string
+          name?: string
+          order_id?: string
+          product_id?: string | null
+          quantity?: number
+          total?: number
+          unit_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "order_items_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          created_at: string
+          customer_address: string | null
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          notes: string | null
+          order_number: string
+          owner_id: string
+          status: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          customer_address?: string | null
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          notes?: string | null
+          order_number?: string
+          owner_id: string
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          customer_address?: string | null
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          notes?: string | null
+          order_number?: string
+          owner_id?: string
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_claims: {
         Row: {
           amount_paid: number | null
@@ -546,8 +626,10 @@ export type Database = {
           category: string | null
           cost: number
           created_at: string
+          description: string | null
           id: string
           image_url: string | null
+          is_available: boolean
           last_restocked_at: string | null
           low_stock_threshold: number
           name: string
@@ -561,8 +643,10 @@ export type Database = {
           category?: string | null
           cost?: number
           created_at?: string
+          description?: string | null
           id?: string
           image_url?: string | null
+          is_available?: boolean
           last_restocked_at?: string | null
           low_stock_threshold?: number
           name: string
@@ -576,8 +660,10 @@ export type Database = {
           category?: string | null
           cost?: number
           created_at?: string
+          description?: string | null
           id?: string
           image_url?: string | null
+          is_available?: boolean
           last_restocked_at?: string | null
           low_stock_threshold?: number
           name?: string
@@ -600,8 +686,11 @@ export type Database = {
           full_name: string | null
           gender: string | null
           id: string
+          industry: string | null
           job_title: string | null
           phone: string | null
+          storefront_slug: string | null
+          storefront_theme: Json | null
           updated_at: string
         }
         Insert: {
@@ -614,8 +703,11 @@ export type Database = {
           full_name?: string | null
           gender?: string | null
           id: string
+          industry?: string | null
           job_title?: string | null
           phone?: string | null
+          storefront_slug?: string | null
+          storefront_theme?: Json | null
           updated_at?: string
         }
         Update: {
@@ -628,8 +720,11 @@ export type Database = {
           full_name?: string | null
           gender?: string | null
           id?: string
+          industry?: string | null
           job_title?: string | null
           phone?: string | null
+          storefront_slug?: string | null
+          storefront_theme?: Json | null
           updated_at?: string
         }
         Relationships: []
@@ -869,7 +964,48 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      restaurant_storefronts: {
+        Row: {
+          address: string | null
+          avatar_url: string | null
+          bio: string | null
+          business_name: string | null
+          currency: string | null
+          full_name: string | null
+          id: string | null
+          industry: string | null
+          phone: string | null
+          storefront_slug: string | null
+          storefront_theme: Json | null
+        }
+        Insert: {
+          address?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          business_name?: string | null
+          currency?: string | null
+          full_name?: string | null
+          id?: string | null
+          industry?: string | null
+          phone?: string | null
+          storefront_slug?: string | null
+          storefront_theme?: Json | null
+        }
+        Update: {
+          address?: string | null
+          avatar_url?: string | null
+          bio?: string | null
+          business_name?: string | null
+          currency?: string | null
+          full_name?: string | null
+          id?: string | null
+          industry?: string | null
+          phone?: string | null
+          storefront_slug?: string | null
+          storefront_theme?: Json | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       business_owner_for: { Args: { _user_id: string }; Returns: string }
