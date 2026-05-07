@@ -35,7 +35,11 @@ function Settings() {
     bio: "",
     job_title: "",
     avatar_url: "",
+    industry: "",
+    storefront_slug: "",
   });
+  const [theme, setTheme] = useState<Record<string, string> | null>(null);
+  const [genLoading, setGenLoading] = useState(false);
   const [settings, setSettings] = useState({
     email_notifications: true,
     push_notifications: true,
@@ -49,15 +53,20 @@ function Settings() {
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
         supabase.from("user_settings").select("*").eq("user_id", user.id).maybeSingle(),
       ]);
-      if (p) setProfile({
-        full_name: p.full_name ?? "",
-        business_name: p.business_name ?? "",
-        phone: p.phone ?? "",
-        address: p.address ?? "",
-        bio: p.bio ?? "",
-        job_title: p.job_title ?? "",
-        avatar_url: p.avatar_url ?? "",
-      });
+      if (p) {
+        setProfile({
+          full_name: p.full_name ?? "",
+          business_name: p.business_name ?? "",
+          phone: p.phone ?? "",
+          address: p.address ?? "",
+          bio: p.bio ?? "",
+          job_title: p.job_title ?? "",
+          avatar_url: p.avatar_url ?? "",
+          industry: (p as { industry?: string }).industry ?? "",
+          storefront_slug: (p as { storefront_slug?: string }).storefront_slug ?? "",
+        });
+        setTheme(((p as { storefront_theme?: Record<string, string> }).storefront_theme) ?? null);
+      }
       if (s) setSettings({
         email_notifications: s.email_notifications,
         push_notifications: s.push_notifications,
@@ -65,6 +74,25 @@ function Settings() {
       });
     })();
   }, [user]);
+
+  const slugify = (s: string) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+
+  const generateDesign = async () => {
+    if (!user) return;
+    setGenLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("storefront-design", {
+        body: { businessName: profile.business_name, bio: profile.bio, address: profile.address, industry: profile.industry },
+      });
+      if (error) throw error;
+      const design = (data as { design: Record<string, string> }).design;
+      setTheme(design);
+      await supabase.from("profiles").update({ storefront_theme: design }).eq("id", user.id);
+      toast.success("Storefront design generated!");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Failed");
+    } finally { setGenLoading(false); }
+  };
 
   const saveProfile = async () => {
     if (!user) return;
