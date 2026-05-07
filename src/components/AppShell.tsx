@@ -59,12 +59,23 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isEnabled } = usePlatformSettings();
   const { isAdmin } = useIsAdmin();
   const { isActive } = useSubscription();
+  const { isRestaurant, profile } = useProfile();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const nav = [
+    ...baseNav.slice(0, 4),
+    ...(isRestaurant ? [
+      { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: null },
+      ...(profile?.storefront_slug ? [{ to: `/r/${profile.storefront_slug}` as const, label: "View Storefront", icon: Store, key: null, external: true as const }] : []),
+    ] : []),
+    ...baseNav.slice(4),
+  ];
   return (
     <nav className="flex flex-col gap-1 p-3">
       {nav
         .filter((item) => isAdmin || !item.key || isEnabled(item.key))
-        .map(({ to, label, icon: Icon }) => {
+        .map((item) => {
+        const { to, label, icon: Icon } = item;
+        const external = (item as { external?: boolean }).external;
         const active = location.pathname === to || location.pathname.startsWith(to + "/");
         const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
         return (
