@@ -161,6 +161,64 @@ function Settings() {
       </Card>
 
       <Card className="p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Store className="h-5 w-5 text-primary" />
+          <h2 className="font-semibold">Industry & Storefront</h2>
+        </div>
+        <div>
+          <Label>What kind of business do you run?</Label>
+          <Select value={profile.industry || ""} onValueChange={(v) => setProfile({ ...profile, industry: v })}>
+            <SelectTrigger className="mt-1"><SelectValue placeholder="Select industry" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="retail">Retail / Shop</SelectItem>
+              <SelectItem value="restaurant">Restaurant / Food</SelectItem>
+              <SelectItem value="services">Services</SelectItem>
+              <SelectItem value="other">Other</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        {profile.industry === "restaurant" && (
+          <div className="space-y-3 border-t pt-4">
+            <p className="text-sm text-muted-foreground">Get your own beautiful, AI-designed online storefront where customers can browse your menu and order directly. Share the link on WhatsApp, Instagram, or anywhere.</p>
+            <div>
+              <Label>Storefront link slug</Label>
+              <div className="flex gap-2 mt-1">
+                <span className="inline-flex items-center px-3 rounded-md border bg-muted text-xs text-muted-foreground">{typeof window !== "undefined" ? window.location.origin : ""}/r/</span>
+                <Input value={profile.storefront_slug} onChange={(e) => setProfile({ ...profile, storefront_slug: slugify(e.target.value) })} placeholder={slugify(profile.business_name) || "my-restaurant"} />
+              </div>
+            </div>
+            {profile.storefront_slug && (
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(`${window.location.origin}/r/${profile.storefront_slug}`); toast.success("Link copied!"); }}>
+                  <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy link
+                </Button>
+                <Button variant="outline" size="sm" asChild>
+                  <a href={`/r/${profile.storefront_slug}`} target="_blank" rel="noreferrer">
+                    <ExternalLink className="h-3.5 w-3.5 mr-1.5" /> Open storefront
+                  </a>
+                </Button>
+              </div>
+            )}
+            <Button onClick={generateDesign} disabled={genLoading} className="w-full sm:w-auto">
+              <Sparkles className="h-4 w-4 mr-2" /> {genLoading ? "Designing..." : theme ? "Regenerate AI design" : "Generate AI storefront design"}
+            </Button>
+            {theme && (
+              <div className="rounded-lg border p-3 bg-muted/30 text-xs space-y-1">
+                <div className="flex items-center gap-2"><span className="font-medium">Tagline:</span> <span>{theme.tagline}</span></div>
+                <div className="flex items-center gap-2"><span className="font-medium">Headline:</span> <span>{theme.heroHeadline}</span></div>
+                <div className="flex items-center gap-2 pt-1">
+                  {["primaryColor","accentColor","bgColor","textColor"].map(k => (
+                    <div key={k} className="h-6 w-6 rounded border" style={{ background: theme[k] }} title={`${k}: ${theme[k]}`} />
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Card>
+
+      <Card className="p-5 space-y-4">
         <h2 className="font-semibold">Preferences</h2>
         <div>
           <Label>Currency</Label>
