@@ -41,12 +41,15 @@ interface Product {
   category: string | null;
   last_restocked_at: string | null;
   image_url: string | null;
+  description: string | null;
+  is_available: boolean;
 }
 
 const schema = z.object({
   name: z.string().trim().min(1).max(100),
   sku: z.string().trim().max(50).optional().or(z.literal("")),
   category: z.string().trim().max(50).optional().or(z.literal("")),
+  description: z.string().trim().max(500).optional().or(z.literal("")),
   price: z.coerce.number().min(0).max(1_000_000),
   stock: z.coerce.number().int().min(0).max(1_000_000),
   low_stock_threshold: z.coerce.number().int().min(0).max(1_000_000),
@@ -110,6 +113,7 @@ function Products() {
       name: fd.get("name"),
       sku: fd.get("sku") || "",
       category: fd.get("category") || "",
+      description: fd.get("description") || "",
       price: fd.get("price"),
       stock: fd.get("stock"),
       low_stock_threshold: fd.get("low_stock_threshold"),
@@ -119,11 +123,14 @@ function Products() {
       return;
     }
     const restockedAtIso = createdAt ? new Date(createdAt).toISOString() : new Date().toISOString();
+    const isAvailable = fd.get("is_available") !== null;
     const payload = {
       user_id: user.id,
       name: parsed.data.name,
       sku: parsed.data.sku || null,
       category: parsed.data.category || null,
+      description: parsed.data.description || null,
+      is_available: isAvailable,
       price: parsed.data.price,
       cost: 0,
       stock: parsed.data.stock,
@@ -235,6 +242,14 @@ function Products() {
                   <Input id="category" name="category" defaultValue={editing?.category ?? ""} maxLength={50} />
                 </div>
               </div>
+              <div>
+                <Label htmlFor="description">Description (shown on storefront)</Label>
+                <Textarea id="description" name="description" rows={2} defaultValue={editing?.description ?? ""} maxLength={500} placeholder="e.g. Spicy jollof rice with grilled chicken" />
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="is_available" defaultChecked={editing?.is_available ?? true} className="h-4 w-4" />
+                <span>Available for ordering on storefront</span>
+              </label>
               <div>
                 <Label htmlFor="price">Price ({symbol})</Label>
                 <Input id="price" name="price" type="number" step="0.01" defaultValue={editing?.price ?? 0} required />

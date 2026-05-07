@@ -19,11 +19,14 @@ import {
   MessageCircle,
   BookOpen,
   CreditCard,
+  ShoppingBag,
+  Store,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { useProfile } from "@/hooks/useProfile";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -32,7 +35,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
-const nav = [
+const baseNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
   { to: "/customers", label: "Customers", icon: Users, key: "customers" },
   { to: "/groups", label: "Customer Groups", icon: Users, key: "customers" },
@@ -56,32 +59,42 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isEnabled } = usePlatformSettings();
   const { isAdmin } = useIsAdmin();
   const { isActive } = useSubscription();
+  const { isRestaurant, profile } = useProfile();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const nav = [
+    ...baseNav.slice(0, 4),
+    ...(isRestaurant ? [
+      { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: null },
+      ...(profile?.storefront_slug ? [{ to: `/r/${profile.storefront_slug}` as const, label: "View Storefront", icon: Store, key: null, external: true as const }] : []),
+    ] : []),
+    ...baseNav.slice(4),
+  ];
   return (
     <nav className="flex flex-col gap-1 p-3">
       {nav
         .filter((item) => isAdmin || !item.key || isEnabled(item.key))
-        .map(({ to, label, icon: Icon }) => {
-        const active = location.pathname === to || location.pathname.startsWith(to + "/");
+        .map((item) => {
+        const { to, label, icon: Icon } = item;
+        const external = (item as { external?: boolean }).external;
+        const active = !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
         const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
-        return (
-          <Link
-            key={to}
-            to={locked ? "/subscription" : to}
-            onClick={onNavigate}
-            className={cn(
-              "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-            )}
-          >
-            <span className="flex items-center gap-3">
-              <Icon className="h-4 w-4" />
-              {label}
-            </span>
+        const className = cn(
+          "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+        );
+        const inner = (
+          <>
+            <span className="flex items-center gap-3"><Icon className="h-4 w-4" />{label}</span>
             {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
-          </Link>
+          </>
+        );
+        if (external) {
+          return (
+            <a key={to} href={to} target="_blank" rel="noreferrer" onClick={onNavigate} className={className}>{inner}</a>
+          );
+        }
+        return (
+          <Link key={to} to={locked ? "/subscription" : to} onClick={onNavigate} className={className}>{inner}</Link>
         );
       })}
     </nav>
