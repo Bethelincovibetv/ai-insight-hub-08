@@ -19,11 +19,14 @@ import {
   MessageCircle,
   BookOpen,
   CreditCard,
+  ShoppingBag,
+  Store,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { useProfile } from "@/hooks/useProfile";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -32,7 +35,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
-const nav = [
+const baseNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
   { to: "/customers", label: "Customers", icon: Users, key: "customers" },
   { to: "/groups", label: "Customer Groups", icon: Users, key: "customers" },
