@@ -76,26 +76,25 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         .map((item) => {
         const { to, label, icon: Icon } = item;
         const external = (item as { external?: boolean }).external;
-        const active = location.pathname === to || location.pathname.startsWith(to + "/");
+        const active = !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
         const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
-        return (
-          <Link
-            key={to}
-            to={locked ? "/subscription" : to}
-            onClick={onNavigate}
-            className={cn(
-              "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-accent text-accent-foreground"
-                : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-            )}
-          >
-            <span className="flex items-center gap-3">
-              <Icon className="h-4 w-4" />
-              {label}
-            </span>
+        const className = cn(
+          "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+          active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+        );
+        const inner = (
+          <>
+            <span className="flex items-center gap-3"><Icon className="h-4 w-4" />{label}</span>
             {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
-          </Link>
+          </>
+        );
+        if (external) {
+          return (
+            <a key={to} href={to} target="_blank" rel="noreferrer" onClick={onNavigate} className={className}>{inner}</a>
+          );
+        }
+        return (
+          <Link key={to} to={locked ? "/subscription" : to} onClick={onNavigate} className={className}>{inner}</Link>
         );
       })}
     </nav>
