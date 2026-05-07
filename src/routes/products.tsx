@@ -123,7 +123,7 @@ function Products() {
       return;
     }
     const restockedAtIso = createdAt ? new Date(createdAt).toISOString() : new Date().toISOString();
-    const isAvailable = (fd.get("is_available") ?? "on") !== null;
+    const isAvailable = fd.get("is_available") !== null;
     const payload = {
       user_id: user.id,
       name: parsed.data.name,
