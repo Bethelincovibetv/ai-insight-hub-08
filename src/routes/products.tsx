@@ -243,6 +243,14 @@ function Products() {
                 </div>
               </div>
               <div>
+                <Label htmlFor="description">Description (shown on storefront)</Label>
+                <Textarea id="description" name="description" rows={2} defaultValue={editing?.description ?? ""} maxLength={500} placeholder="e.g. Spicy jollof rice with grilled chicken" />
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="is_available" defaultChecked={editing?.is_available ?? true} className="h-4 w-4" />
+                <span>Available for ordering on storefront</span>
+              </label>
+              <div>
                 <Label htmlFor="price">Price ({symbol})</Label>
                 <Input id="price" name="price" type="number" step="0.01" defaultValue={editing?.price ?? 0} required />
               </div>
