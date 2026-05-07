@@ -964,48 +964,7 @@ export type Database = {
       }
     }
     Views: {
-      restaurant_storefronts: {
-        Row: {
-          address: string | null
-          avatar_url: string | null
-          bio: string | null
-          business_name: string | null
-          currency: string | null
-          full_name: string | null
-          id: string | null
-          industry: string | null
-          phone: string | null
-          storefront_slug: string | null
-          storefront_theme: Json | null
-        }
-        Insert: {
-          address?: string | null
-          avatar_url?: string | null
-          bio?: string | null
-          business_name?: string | null
-          currency?: string | null
-          full_name?: string | null
-          id?: string | null
-          industry?: string | null
-          phone?: string | null
-          storefront_slug?: string | null
-          storefront_theme?: Json | null
-        }
-        Update: {
-          address?: string | null
-          avatar_url?: string | null
-          bio?: string | null
-          business_name?: string | null
-          currency?: string | null
-          full_name?: string | null
-          id?: string | null
-          industry?: string | null
-          phone?: string | null
-          storefront_slug?: string | null
-          storefront_theme?: Json | null
-        }
-        Relationships: []
-      }
+      [_ in never]: never
     }
     Functions: {
       business_owner_for: { Args: { _user_id: string }; Returns: string }
