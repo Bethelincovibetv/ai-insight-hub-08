@@ -169,3 +169,68 @@ function Orders() {
     </div>
   );
 }
+
+interface Announcement { id: string; title: string; body: string | null; active: boolean; created_at: string; }
+
+function Announcements({ ownerId }: { ownerId: string | undefined }) {
+  const [list, setList] = useState<Announcement[]>([]);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const load = async () => {
+    if (!ownerId) return;
+    const { data } = await supabase.from("storefront_announcements").select("*").eq("owner_id", ownerId).order("created_at", { ascending: false });
+    setList((data ?? []) as Announcement[]);
+  };
+  useEffect(() => { load(); }, [ownerId]);
+
+  const submit = async () => {
+    if (!ownerId || !title.trim()) return;
+    const { error } = await supabase.from("storefront_announcements").insert({ owner_id: ownerId, title: title.trim(), body: body.trim() || null });
+    if (error) return toast.error(error.message);
+    toast.success("Posted to storefront");
+    setTitle(""); setBody(""); setOpen(false); load();
+  };
+  const toggle = async (a: Announcement) => {
+    await supabase.from("storefront_announcements").update({ active: !a.active }).eq("id", a.id);
+    load();
+  };
+  const remove = async (id: string) => {
+    await supabase.from("storefront_announcements").delete().eq("id", id);
+    load();
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-semibold">Storefront announcements</h2>
+          <p className="text-xs text-muted-foreground">Show updates to customers on your menu page.</p>
+        </div>
+        <Button size="sm" onClick={() => setOpen(o => !o)}>{open ? "Cancel" : "+ New"}</Button>
+      </div>
+      {open && (
+        <div className="space-y-2 mb-3 border rounded-lg p-3 bg-muted/30">
+          <input className="w-full border rounded px-2 py-1.5 text-sm" placeholder="Title (e.g. Open today till 10pm)" value={title} onChange={e => setTitle(e.target.value)} maxLength={100} />
+          <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} placeholder="Details (optional)" value={body} onChange={e => setBody(e.target.value)} maxLength={500} />
+          <Button size="sm" onClick={submit}>Post</Button>
+        </div>
+      )}
+      <div className="space-y-2">
+        {list.length === 0 ? <p className="text-xs text-muted-foreground">No announcements yet.</p> : list.map(a => (
+          <div key={a.id} className="flex items-start justify-between gap-2 border rounded-lg p-2 text-sm">
+            <div className="flex-1 min-w-0">
+              <div className="font-medium">{a.title}</div>
+              {a.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{a.body}</div>}
+            </div>
+            <div className="flex gap-1">
+              <Button size="sm" variant="outline" onClick={() => toggle(a)}>{a.active ? "Hide" : "Show"}</Button>
+              <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>×</Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
+  );
+}
