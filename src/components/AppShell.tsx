@@ -57,9 +57,10 @@ const baseNav = [
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   const { isEnabled } = usePlatformSettings();
-  const { isAdmin } = useIsAdmin();
-  const { isActive } = useSubscription();
+  const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, profile } = useProfile();
+  const authReady = !adminLoading && !subLoading;
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
   const nav = [
     ...baseNav.slice(0, 4),
@@ -77,7 +78,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         const { to, label, icon: Icon } = item;
         const external = (item as { external?: boolean }).external;
         const active = !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
-        const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
+        const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
         const className = cn(
           "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
           active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
@@ -125,10 +126,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAdmin } = useIsAdmin();
+  const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
-  const locked = !isAdmin && !subLoading && !isActive && !allowedWhenLocked.has(location.pathname);
+  const locked = !adminLoading && !subLoading && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {

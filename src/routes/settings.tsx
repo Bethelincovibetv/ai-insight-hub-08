@@ -79,18 +79,29 @@ function Settings() {
 
   const generateDesign = async () => {
     if (!user) return;
+    if (!profile.industry) return toast.error("Select your industry first");
+    if (profile.industry === "restaurant" && !profile.storefront_slug) return toast.error("Set a storefront link slug first");
     setGenLoading(true);
+    // persist industry + slug so the storefront resolves
+    await supabase.from("profiles").update({
+      industry: profile.industry,
+      storefront_slug: profile.storefront_slug || null,
+    }).eq("id", user.id);
     try {
       const { data, error } = await supabase.functions.invoke("storefront-design", {
         body: { businessName: profile.business_name, bio: profile.bio, address: profile.address, industry: profile.industry },
       });
       if (error) throw error;
+      if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
       const design = (data as { design: Record<string, string> }).design;
+      if (!design) throw new Error("No design returned");
       setTheme(design);
-      await supabase.from("profiles").update({ storefront_theme: design }).eq("id", user.id);
-      toast.success("Storefront design generated!");
+      const { error: upErr } = await supabase.from("profiles").update({ storefront_theme: design }).eq("id", user.id);
+      if (upErr) throw upErr;
+      toast.success("Storefront design generated! Open your storefront to preview.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      console.error("storefront-design error", e);
+      toast.error(e instanceof Error ? e.message : "Failed to generate design");
     } finally { setGenLoading(false); }
   };
 
