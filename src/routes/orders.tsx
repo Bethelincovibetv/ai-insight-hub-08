@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/lib/currency";
@@ -37,6 +37,23 @@ const colors: Record<string, string> = {
   cancelled: "bg-destructive/15 text-destructive",
 };
 
+function playOrderSound() {
+  try {
+    const AC = (window.AudioContext || (window as any).webkitAudioContext);
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    [880, 1175, 1568].forEach((f, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, now + i * 0.13);
+      g.gain.linearRampToValueAtTime(0.3, now + i * 0.13 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.4);
+      o.connect(g).connect(ctx.destination);
+      o.start(now + i * 0.13); o.stop(now + i * 0.13 + 0.5);
+    });
+  } catch {}
+}
+
 function Orders() {
   const { user } = useAuth();
   const { format } = useCurrency();
@@ -44,18 +61,32 @@ function Orders() {
   const [items, setItems] = useState<Record<string, Item[]>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
+  const seenIds = useRef<Set<string>>(new Set());
+  const initLoaded = useRef(false);
 
   const load = async () => {
     if (!user) return;
     const { data } = await supabase.from("orders").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
-    setOrders((data ?? []) as Order[]);
+    const list = (data ?? []) as Order[];
+    if (!initLoaded.current) {
+      list.forEach(o => seenIds.current.add(o.id));
+      initLoaded.current = true;
+    }
+    setOrders(list);
   };
 
   useEffect(() => { load(); }, [user]);
 
   useEffect(() => {
     if (!user) return;
-    const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${user.id}` }, () => load()).subscribe();
+    const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${user.id}` }, (payload: any) => {
+      if (payload.eventType === "INSERT" && payload.new && !seenIds.current.has(payload.new.id)) {
+        seenIds.current.add(payload.new.id);
+        playOrderSound();
+        toast.success(`🛎️ New order from ${payload.new.customer_name}`);
+      }
+      load();
+    }).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [user]);
 
@@ -82,6 +113,9 @@ function Orders() {
         <h1 className="text-2xl md:text-3xl font-bold">Orders</h1>
         <p className="text-sm text-muted-foreground">{orders.length} total — {orders.filter(o => o.status === "new").length} new</p>
       </div>
+
+      <Announcements ownerId={user?.id} />
+
       <div className="flex gap-2 overflow-x-auto">
         {["all", ...STATUSES].map(s => (
           <button key={s} onClick={() => setFilter(s)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm capitalize ${filter === s ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>{s}</button>
@@ -133,5 +167,70 @@ function Orders() {
         </div>
       )}
     </div>
+  );
+}
+
+interface Announcement { id: string; title: string; body: string | null; active: boolean; created_at: string; }
+
+function Announcements({ ownerId }: { ownerId: string | undefined }) {
+  const [list, setList] = useState<Announcement[]>([]);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const load = async () => {
+    if (!ownerId) return;
+    const { data } = await supabase.from("storefront_announcements").select("*").eq("owner_id", ownerId).order("created_at", { ascending: false });
+    setList((data ?? []) as Announcement[]);
+  };
+  useEffect(() => { load(); }, [ownerId]);
+
+  const submit = async () => {
+    if (!ownerId || !title.trim()) return;
+    const { error } = await supabase.from("storefront_announcements").insert({ owner_id: ownerId, title: title.trim(), body: body.trim() || null });
+    if (error) return toast.error(error.message);
+    toast.success("Posted to storefront");
+    setTitle(""); setBody(""); setOpen(false); load();
+  };
+  const toggle = async (a: Announcement) => {
+    await supabase.from("storefront_announcements").update({ active: !a.active }).eq("id", a.id);
+    load();
+  };
+  const remove = async (id: string) => {
+    await supabase.from("storefront_announcements").delete().eq("id", id);
+    load();
+  };
+
+  return (
+    <Card className="p-4">
+      <div className="flex items-center justify-between mb-2">
+        <div>
+          <h2 className="font-semibold">Storefront announcements</h2>
+          <p className="text-xs text-muted-foreground">Show updates to customers on your menu page.</p>
+        </div>
+        <Button size="sm" onClick={() => setOpen(o => !o)}>{open ? "Cancel" : "+ New"}</Button>
+      </div>
+      {open && (
+        <div className="space-y-2 mb-3 border rounded-lg p-3 bg-muted/30">
+          <input className="w-full border rounded px-2 py-1.5 text-sm" placeholder="Title (e.g. Open today till 10pm)" value={title} onChange={e => setTitle(e.target.value)} maxLength={100} />
+          <textarea className="w-full border rounded px-2 py-1.5 text-sm" rows={2} placeholder="Details (optional)" value={body} onChange={e => setBody(e.target.value)} maxLength={500} />
+          <Button size="sm" onClick={submit}>Post</Button>
+        </div>
+      )}
+      <div className="space-y-2">
+        {list.length === 0 ? <p className="text-xs text-muted-foreground">No announcements yet.</p> : list.map(a => (
+          <div key={a.id} className="flex items-start justify-between gap-2 border rounded-lg p-2 text-sm">
+            <div className="flex-1 min-w-0">
+              <div className="font-medium">{a.title}</div>
+              {a.body && <div className="text-xs text-muted-foreground whitespace-pre-wrap">{a.body}</div>}
+            </div>
+            <div className="flex gap-1">
+              <Button size="sm" variant="outline" onClick={() => toggle(a)}>{a.active ? "Hide" : "Show"}</Button>
+              <Button size="sm" variant="ghost" onClick={() => remove(a.id)}>×</Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </Card>
   );
 }

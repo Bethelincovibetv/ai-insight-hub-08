@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingBag, Plus, Minus, MapPin, Phone, Check, ImageIcon } from "lucide-react";
+import { ShoppingBag, Plus, Minus, MapPin, Phone, Check, ImageIcon, Megaphone, Receipt } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/r/$slug")({
@@ -34,20 +34,75 @@ interface MenuItem {
   category: string | null;
   image_url: string | null;
 }
+interface Announcement { id: string; title: string; body: string | null; created_at: string; }
+interface SavedOrder { orderNumber: string; total: number; items: { name: string; qty: number; total: number }[]; placedAt: string; status?: string; id: string; }
 
 const symbolFor = (c: string) => ({ NGN: "₦", USD: "$", EUR: "€", GBP: "£", GHS: "₵", KES: "KSh", ZAR: "R" } as Record<string, string>)[c] || c + " ";
+
+function playCelebration(businessName: string) {
+  try {
+    const AC = (window.AudioContext || (window as any).webkitAudioContext);
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    // C-E-G-C arpeggio
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, now + i * 0.12);
+      g.gain.linearRampToValueAtTime(0.25, now + i * 0.12 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.35);
+      o.connect(g).connect(ctx.destination);
+      o.start(now + i * 0.12); o.stop(now + i * 0.12 + 0.4);
+    });
+  } catch {}
+  try {
+    const u = new SpeechSynthesisUtterance(`Thank you for placing your order with ${businessName}. Your food will be getting ready shortly.`);
+    u.rate = 1; u.pitch = 1.05;
+    setTimeout(() => window.speechSynthesis.speak(u), 700);
+  } catch {}
+}
+
+function Confetti() {
+  const pieces = Array.from({ length: 60 });
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[60] overflow-hidden">
+      {pieces.map((_, i) => {
+        const left = Math.random() * 100;
+        const delay = Math.random() * 0.6;
+        const duration = 2.2 + Math.random() * 1.5;
+        const size = 6 + Math.random() * 8;
+        const colors = ["#F59E0B", "#EF4444", "#10B981", "#3B82F6", "#EC4899", "#FACC15"];
+        const bg = colors[i % colors.length];
+        const rotate = Math.random() * 360;
+        return (
+          <span key={i} style={{
+            position: "absolute", top: "-20px", left: `${left}%`, width: size, height: size * 0.4,
+            background: bg, transform: `rotate(${rotate}deg)`, borderRadius: 2,
+            animation: `confetti-fall ${duration}s linear ${delay}s forwards`,
+          }} />
+        );
+      })}
+      <style>{`@keyframes confetti-fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0.8; } }`}</style>
+    </div>
+  );
+}
 
 function Storefront() {
   const { slug } = Route.useParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [loading, setLoading] = useState(true);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [activeCat, setActiveCat] = useState<string>("All");
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [confirm, setConfirm] = useState<{ orderNumber: string; total: number } | null>(null);
+  const [confetti, setConfetti] = useState(false);
+  const [savedOrders, setSavedOrders] = useState<SavedOrder[]>([]);
+  const [showOrders, setShowOrders] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", address: "", notes: "" });
+  const ordersChRef = useRef<any>(null);
 
   useEffect(() => {
     (async () => {
@@ -59,25 +114,48 @@ function Storefront() {
         .maybeSingle();
       if (!prof) { setLoading(false); return; }
       setProfile(prof as Profile);
-      const { data: prods } = await supabase
-        .from("products")
-        .select("id, name, description, price, category, image_url")
-        .eq("user_id", prof.id)
-        .eq("is_available", true)
-        .order("category", { ascending: true });
+      const [{ data: prods }, { data: anns }] = await Promise.all([
+        supabase.from("products").select("id, name, description, price, category, image_url")
+          .eq("user_id", prof.id).eq("is_available", true).order("category", { ascending: true }),
+        supabase.from("storefront_announcements").select("id, title, body, created_at")
+          .eq("owner_id", prof.id).eq("active", true).order("created_at", { ascending: false }).limit(5),
+      ]);
       setItems((prods ?? []) as MenuItem[]);
+      setAnnouncements((anns ?? []) as Announcement[]);
       setLoading(false);
-      const saved = localStorage.getItem(`cart-${slug}`);
-      if (saved) setCart(JSON.parse(saved));
+      const savedCart = localStorage.getItem(`cart-${slug}`);
+      if (savedCart) setCart(JSON.parse(savedCart));
+      const savedO = localStorage.getItem(`orders-${slug}`);
+      if (savedO) setSavedOrders(JSON.parse(savedO));
+
+      // Saved customer details
+      const savedForm = localStorage.getItem(`customer-${slug}`);
+      if (savedForm) setForm(JSON.parse(savedForm));
     })();
   }, [slug]);
+
+  // Realtime: update saved order statuses
+  useEffect(() => {
+    if (!profile || savedOrders.length === 0) return;
+    const ch = supabase.channel(`saved-orders-${slug}`)
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders", filter: `owner_id=eq.${profile.id}` }, (payload: any) => {
+        const updated = payload.new;
+        setSavedOrders(prev => {
+          const next = prev.map(o => o.id === updated.id ? { ...o, status: updated.status } : o);
+          localStorage.setItem(`orders-${slug}`, JSON.stringify(next));
+          return next;
+        });
+      }).subscribe();
+    ordersChRef.current = ch;
+    return () => { supabase.removeChannel(ch); };
+  }, [profile, slug, savedOrders.length]);
 
   useEffect(() => { localStorage.setItem(`cart-${slug}`, JSON.stringify(cart)); }, [cart, slug]);
 
   const sym = symbolFor(profile?.currency || "NGN");
   const theme = profile?.storefront_theme || {};
   const styleVars = {
-    "--brand": theme.primaryColor || "#C2410C",
+    "--brand": theme.primaryColor || "#EA580C",
     "--accent": theme.accentColor || "#F59E0B",
     "--surface": theme.bgColor || "#FFFBF5",
     "--ink": theme.textColor || "#1F1300",
@@ -112,7 +190,26 @@ function Storefront() {
     }));
     const { error: e2 } = await supabase.from("order_items").insert(itemRows);
     if (e2) { setSubmitting(false); return toast.error(e2.message); }
+
+    const businessName = profile.business_name || profile.full_name || "our restaurant";
+    const newSaved: SavedOrder = {
+      id: order.id,
+      orderNumber: order.order_number,
+      total: Number(order.total),
+      items: cartList.map(i => ({ name: i.name, qty: i.qty, total: i.total })),
+      placedAt: new Date().toISOString(),
+      status: "new",
+    };
+    const next = [newSaved, ...savedOrders].slice(0, 20);
+    setSavedOrders(next);
+    localStorage.setItem(`orders-${slug}`, JSON.stringify(next));
+    localStorage.setItem(`customer-${slug}`, JSON.stringify({ name: form.name, phone: form.phone, address: form.address, notes: "" }));
+
     setConfirm({ orderNumber: order.order_number, total: Number(order.total) });
+    setConfetti(true);
+    playCelebration(businessName);
+    setTimeout(() => setConfetti(false), 4000);
+
     setCart({});
     setOpen(false);
     setSubmitting(false);
@@ -125,6 +222,8 @@ function Storefront() {
 
   return (
     <div className="min-h-screen" style={{ ...styleVars, background: "var(--surface)", color: "var(--ink)" }}>
+      {confetti && <Confetti />}
+
       {/* Hero */}
       <header className="relative overflow-hidden">
         <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, var(--brand), var(--accent))", opacity: 0.95 }} />
@@ -136,19 +235,44 @@ function Storefront() {
             ) : (
               <div className="h-16 w-16 md:h-20 md:w-20 rounded-2xl bg-white/20 grid place-items-center text-2xl font-bold">{name[0]}</div>
             )}
-            <div>
+            <div className="flex-1">
               <h1 className="text-3xl md:text-5xl font-extrabold drop-shadow leading-tight">{name}</h1>
               {theme.tagline && <p className="text-white/85 text-sm md:text-base">{theme.tagline}</p>}
             </div>
+            {savedOrders.length > 0 && (
+              <button onClick={() => setShowOrders(true)} className="hidden md:inline-flex items-center gap-1.5 bg-white/20 hover:bg-white/30 backdrop-blur px-3 py-2 rounded-full text-sm">
+                <Receipt className="h-4 w-4" /> My orders ({savedOrders.length})
+              </button>
+            )}
           </div>
           <h2 className="text-xl md:text-3xl font-semibold max-w-2xl drop-shadow">{theme.heroHeadline || "Fresh flavors, delivered to your door."}</h2>
           <p className="mt-2 text-white/85 max-w-xl">{theme.heroSubcopy || profile.bio || "Browse our menu and order in seconds."}</p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
             {profile.address && <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"><MapPin className="h-4 w-4" /> {profile.address}</span>}
             {profile.phone && <a href={`tel:${profile.phone}`} className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"><Phone className="h-4 w-4" /> {profile.phone}</a>}
+            {savedOrders.length > 0 && (
+              <button onClick={() => setShowOrders(true)} className="md:hidden inline-flex items-center gap-1.5 bg-white/20 px-3 py-1.5 rounded-full">
+                <Receipt className="h-4 w-4" /> My orders ({savedOrders.length})
+              </button>
+            )}
           </div>
         </div>
       </header>
+
+      {/* Announcements */}
+      {announcements.length > 0 && (
+        <div className="max-w-5xl mx-auto px-4 pt-4">
+          {announcements.map(a => (
+            <div key={a.id} className="flex gap-3 items-start rounded-xl p-3 mb-2 border-l-4 shadow-sm" style={{ borderColor: "var(--accent)", background: "rgba(245, 158, 11, 0.08)" }}>
+              <Megaphone className="h-5 w-5 mt-0.5 shrink-0" style={{ color: "var(--brand)" }} />
+              <div className="flex-1">
+                <div className="font-semibold">{a.title}</div>
+                {a.body && <div className="text-sm opacity-80 whitespace-pre-wrap">{a.body}</div>}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Categories */}
       {cats.length > 1 && (
@@ -172,7 +296,7 @@ function Storefront() {
             {visible.map(item => (
               <article key={item.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition border border-black/5 flex flex-col">
                 <div className="aspect-[4/3] bg-black/5 relative overflow-hidden">
-                  {item.image_url ? <img src={item.image_url} alt={item.name} className="w-full h-full object-cover transition group-hover:scale-105" loading="lazy" /> : <div className="w-full h-full grid place-items-center text-black/30"><ImageIcon className="h-10 w-10" /></div>}
+                  {item.image_url ? <img src={item.image_url} alt={item.name} className="w-full h-full object-cover" loading="lazy" /> : <div className="w-full h-full grid place-items-center text-black/30"><ImageIcon className="h-10 w-10" /></div>}
                   {item.category && <Badge className="absolute top-2 left-2 bg-white/90 text-black border-0">{item.category}</Badge>}
                 </div>
                 <div className="p-4 flex-1 flex flex-col">
@@ -184,10 +308,10 @@ function Storefront() {
                       <div className="flex items-center gap-2">
                         <Button size="icon" variant="outline" className="h-8 w-8" onClick={() => sub(item.id)}><Minus className="h-3.5 w-3.5" /></Button>
                         <span className="font-semibold w-6 text-center">{cart[item.id]}</span>
-                        <Button size="icon" className="h-8 w-8" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5" /></Button>
+                        <Button size="icon" className="h-8 w-8 text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5" /></Button>
                       </div>
                     ) : (
-                      <Button size="sm" className="rounded-full" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5 mr-1" /> Add</Button>
+                      <Button size="sm" className="rounded-full text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5 mr-1" /> Add</Button>
                     )}
                   </div>
                 </div>
@@ -201,9 +325,12 @@ function Storefront() {
       {cartCount > 0 && (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
-            <button className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 px-6 py-3 rounded-full text-white font-semibold shadow-2xl flex items-center gap-3" style={{ background: "var(--brand)" }}>
+            <button
+              className="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 px-7 py-4 rounded-full text-white font-bold shadow-2xl flex items-center gap-3 ring-4 ring-orange-300/60 animate-pulse-glow"
+              style={{ background: "linear-gradient(135deg, #F97316, #EA580C)" }}
+            >
               <ShoppingBag className="h-5 w-5" />
-              <span>{cartCount} item{cartCount !== 1 ? "s" : ""}</span>
+              <span>View cart • {cartCount} item{cartCount !== 1 ? "s" : ""}</span>
               <span className="opacity-80">•</span>
               <span>{sym}{total.toLocaleString()}</span>
             </button>
@@ -233,27 +360,60 @@ function Storefront() {
                 <div><Label>Delivery address (optional)</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="Leave blank for pickup" /></div>
                 <div><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Allergies, preferences..." /></div>
               </div>
-              <Button className="w-full text-white text-base h-12 rounded-xl" style={{ background: "var(--brand)" }} onClick={placeOrder} disabled={submitting}>
-                {submitting ? "Placing..." : `Place order • ${sym}${total.toLocaleString()}`}
+              <Button
+                className="w-full text-white text-base h-14 rounded-xl font-bold shadow-lg ring-2 ring-orange-300/60"
+                style={{ background: "linear-gradient(135deg, #F97316, #EA580C)" }}
+                onClick={placeOrder}
+                disabled={submitting}
+              >
+                {submitting ? "Placing..." : `🛒  Place order • ${sym}${total.toLocaleString()}`}
               </Button>
             </div>
           </SheetContent>
         </Sheet>
       )}
 
+      {/* My placed orders drawer */}
+      <Sheet open={showOrders} onOpenChange={setShowOrders}>
+        <SheetContent side="right" className="overflow-y-auto">
+          <SheetHeader><SheetTitle>My orders at {name}</SheetTitle></SheetHeader>
+          <div className="space-y-3 mt-4">
+            {savedOrders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No orders yet.</p>
+            ) : savedOrders.map(o => (
+              <div key={o.id} className="rounded-xl border p-3">
+                <div className="flex justify-between items-start gap-2">
+                  <div>
+                    <div className="font-mono text-xs text-muted-foreground">{o.orderNumber}</div>
+                    <div className="text-xs mt-0.5">{new Date(o.placedAt).toLocaleString()}</div>
+                  </div>
+                  <Badge className="capitalize" style={{ background: "var(--brand)", color: "white" }}>{o.status || "new"}</Badge>
+                </div>
+                <div className="mt-2 text-sm space-y-0.5">
+                  {o.items.map((it, i) => <div key={i} className="flex justify-between"><span>{it.qty}× {it.name}</span><span>{sym}{it.total.toLocaleString()}</span></div>)}
+                </div>
+                <div className="mt-2 pt-2 border-t flex justify-between font-bold"><span>Total</span><span>{sym}{o.total.toLocaleString()}</span></div>
+              </div>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
+
       {/* Confirmation */}
       {confirm && (
         <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={() => setConfirm(null)}>
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center animate-scale-in" onClick={e => e.stopPropagation()}>
             <div className="mx-auto h-16 w-16 rounded-full grid place-items-center mb-4" style={{ background: "var(--brand)" }}><Check className="h-8 w-8 text-white" /></div>
-            <h2 className="text-2xl font-bold">Order placed!</h2>
+            <h2 className="text-2xl font-bold">🎉 Order placed!</h2>
             <p className="text-muted-foreground mt-1">Reference: <span className="font-mono font-semibold">{confirm.orderNumber}</span></p>
-            <p className="mt-2">{name} has been notified and will contact you shortly.</p>
+            <p className="mt-2">Thank you! {name} has been notified and your food will be getting ready shortly.</p>
             <p className="text-2xl font-extrabold mt-3" style={{ color: "var(--brand)" }}>{sym}{confirm.total.toLocaleString()}</p>
             <Button className="mt-5 w-full" onClick={() => setConfirm(null)}>Continue browsing</Button>
           </div>
         </div>
       )}
+
+      <style>{`@keyframes pulse-glow { 0%,100% { box-shadow: 0 10px 30px rgba(234,88,12,0.4), 0 0 0 4px rgba(253,186,116,0.5); } 50% { box-shadow: 0 14px 40px rgba(234,88,12,0.6), 0 0 0 8px rgba(253,186,116,0.3); } } .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }`}</style>
 
       <footer className="text-center py-8 text-sm opacity-60">Powered by Track Sales AI</footer>
     </div>

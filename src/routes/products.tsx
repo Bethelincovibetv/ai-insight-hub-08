@@ -383,6 +383,18 @@ function Products() {
                         {p.last_restocked_at ? formatDate(new Date(p.last_restocked_at), "MMM d, yyyy") : "—"}
                       </td>
                       <td className="px-4 py-3 text-right">
+                        <Button
+                          variant={p.is_available ? "outline" : "secondary"}
+                          size="sm"
+                          className={p.is_available ? "border-green-500/50 text-green-700" : "bg-muted text-muted-foreground"}
+                          onClick={async () => {
+                            const { error } = await supabase.from("products").update({ is_available: !p.is_available }).eq("id", p.id);
+                            if (error) toast.error(error.message); else { toast.success(!p.is_available ? "Available on storefront" : "Hidden from storefront"); load(); }
+                          }}
+                          title="Toggle storefront availability"
+                        >
+                          {p.is_available ? "Available" : "Unavailable"}
+                        </Button>
                         <Button variant="ghost" size="sm" onClick={() => { setRestockOpen(p); setRestockDate(new Date().toISOString().slice(0, 10)); }} title="Restock">
                           <PackagePlus className="h-4 w-4" />
                         </Button>
