@@ -1,5 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/hooks/useAuth";
+import { AccessProvider, useAccess } from "@/hooks/useAccess";
 import { CurrencyProvider } from "@/lib/currency";
 import { PlatformSettingsProvider } from "@/hooks/usePlatformSettings";
 import { Toaster } from "@/components/ui/sonner";
@@ -86,14 +87,32 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <AuthProvider>
-      <CurrencyProvider>
-        <PlatformSettingsProvider>
-          <Outlet />
-          <Toaster richColors position="top-right" />
-          <PWAInstallPrompt />
-          <PWARegister />
-        </PlatformSettingsProvider>
-      </CurrencyProvider>
+      <AccessProvider>
+        <CurrencyProvider>
+          <PlatformSettingsProvider>
+            <GlobalAccessGate>
+              <Outlet />
+            </GlobalAccessGate>
+            <Toaster richColors position="top-right" />
+            <PWAInstallPrompt />
+            <PWARegister />
+          </PlatformSettingsProvider>
+        </CurrencyProvider>
+      </AccessProvider>
     </AuthProvider>
   );
+}
+
+function GlobalAccessGate({ children }: { children: React.ReactNode }) {
+  const { loading } = useAccess();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  return <>{children}</>;
 }
