@@ -64,10 +64,22 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
   const nav = [
     ...baseNav.slice(0, 4),
-    ...(isRestaurant ? [
-      { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: null },
-      ...(profile?.storefront_slug ? [{ to: `/r/${profile.storefront_slug}` as const, label: "View Storefront", icon: Store, key: null, external: true as const }] : []),
-    ] : []),
+    ...(isRestaurant
+      ? [
+          { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: null },
+          ...(profile?.storefront_slug
+            ? [
+                {
+                  to: `/r/${profile.storefront_slug}` as const,
+                  label: "View Storefront",
+                  icon: Store,
+                  key: null,
+                  external: true as const,
+                },
+              ]
+            : []),
+        ]
+      : []),
     ...baseNav.slice(4),
   ];
   return (
@@ -75,29 +87,51 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
       {nav
         .filter((item) => isAdmin || !item.key || isEnabled(item.key))
         .map((item) => {
-        const { to, label, icon: Icon } = item;
-        const external = (item as { external?: boolean }).external;
-        const active = !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
-        const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
-        const className = cn(
-          "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-          active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-        );
-        const inner = (
-          <>
-            <span className="flex items-center gap-3"><Icon className="h-4 w-4" />{label}</span>
-            {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
-          </>
-        );
-        if (external) {
-          return (
-            <a key={to} href={to} target="_blank" rel="noreferrer" onClick={onNavigate} className={className}>{inner}</a>
+          const { to, label, icon: Icon } = item;
+          const external = (item as { external?: boolean }).external;
+          const active =
+            !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
+          const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
+          const className = cn(
+            "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+            active
+              ? "bg-accent text-accent-foreground"
+              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
           );
-        }
-        return (
-          <Link key={to} to={locked ? "/subscription" : to} onClick={onNavigate} className={className}>{inner}</Link>
-        );
-      })}
+          const inner = (
+            <>
+              <span className="flex items-center gap-3">
+                <Icon className="h-4 w-4" />
+                {label}
+              </span>
+              {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
+            </>
+          );
+          if (external) {
+            return (
+              <a
+                key={to}
+                href={to}
+                target="_blank"
+                rel="noreferrer"
+                onClick={onNavigate}
+                className={className}
+              >
+                {inner}
+              </a>
+            );
+          }
+          return (
+            <Link
+              key={to}
+              to={locked ? "/subscription" : to}
+              onClick={onNavigate}
+              className={className}
+            >
+              {inner}
+            </Link>
+          );
+        })}
     </nav>
   );
 }
@@ -108,11 +142,19 @@ function MobileNav() {
     <div className="flex items-center gap-2 md:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
+          <Button variant="ghost" size="icon">
+            <Menu className="h-5 w-5" />
+          </Button>
         </SheetTrigger>
         <SheetContent side="left" className="w-64 p-0">
           <div className="flex h-16 items-center gap-2 border-b px-6">
-            <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+            <img
+              src={logo}
+              alt="Track Sales AI logo"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg object-contain"
+            />
             <span className="text-lg font-semibold">Track Sales AI</span>
           </div>
           <NavLinks onNavigate={() => setOpen(false)} />
@@ -129,7 +171,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
-  const locked = !adminLoading && !subLoading && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
+  const accessReady = !loading && !adminLoading && !subLoading;
+  const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -141,7 +184,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (locked) navigate({ to: "/subscription" });
   }, [locked, navigate]);
 
-  if (loading) {
+  if (!accessReady) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -156,7 +199,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r bg-sidebar md:flex md:flex-col">
         <div className="flex h-16 items-center gap-2 border-b px-6">
-          <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
+          <img
+            src={logo}
+            alt="Track Sales AI logo"
+            width={32}
+            height={32}
+            className="h-8 w-8 rounded-lg object-contain"
+          />
           <span className="text-lg font-semibold">Track Sales AI</span>
         </div>
         <div className="flex-1 overflow-auto">

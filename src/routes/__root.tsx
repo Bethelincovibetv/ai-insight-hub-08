@@ -1,5 +1,6 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/hooks/useAuth";
+import { AccessProvider, useAccess } from "@/hooks/useAccess";
 import { CurrencyProvider } from "@/lib/currency";
 import { PlatformSettingsProvider } from "@/hooks/usePlatformSettings";
 import { Toaster } from "@/components/ui/sonner";
@@ -41,12 +42,24 @@ export const Route = createRootRoute({
       { name: "apple-mobile-web-app-title", content: "Track Sales AI" },
       { name: "mobile-web-app-capable", content: "yes" },
       { title: "Track Sales AI — AI-Powered CRM & Sales Tracker for Small Business" },
-      { name: "description", content: "Track Sales AI is the AI-powered CRM and sales tracker for small businesses. Manage customers, products, stock, invoices and get smart insights — all in one app." },
-      { name: "keywords", content: "AI CRM, sales tracker, small business CRM, inventory management, customer management, sales analytics, AI business insights, TracksalesAI" },
+      {
+        name: "description",
+        content:
+          "Track Sales AI is the AI-powered CRM and sales tracker for small businesses. Manage customers, products, stock, invoices and get smart insights — all in one app.",
+      },
+      {
+        name: "keywords",
+        content:
+          "AI CRM, sales tracker, small business CRM, inventory management, customer management, sales analytics, AI business insights, TracksalesAI",
+      },
       { name: "author", content: "Track Sales AI" },
       { name: "robots", content: "index, follow" },
       { property: "og:title", content: "Track Sales AI — AI-Powered CRM & Sales Tracker" },
-      { property: "og:description", content: "Smarter Insights. Stronger Relationships. Better Growth — for every small business." },
+      {
+        property: "og:description",
+        content:
+          "Smarter Insights. Stronger Relationships. Better Growth — for every small business.",
+      },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Track Sales AI" },
       { property: "og:image", content: "/og-image.png" },
@@ -54,7 +67,10 @@ export const Route = createRootRoute({
       { property: "og:image:height", content: "1024" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Track Sales AI — AI-Powered CRM & Sales Tracker" },
-      { name: "twitter:description", content: "Smarter Insights. Stronger Relationships. Better Growth." },
+      {
+        name: "twitter:description",
+        content: "Smarter Insights. Stronger Relationships. Better Growth.",
+      },
       { name: "twitter:image", content: "/og-image.png" },
     ],
     links: [
@@ -86,14 +102,32 @@ function RootShell({ children }: { children: React.ReactNode }) {
 function RootComponent() {
   return (
     <AuthProvider>
-      <CurrencyProvider>
-        <PlatformSettingsProvider>
-          <Outlet />
-          <Toaster richColors position="top-right" />
-          <PWAInstallPrompt />
-          <PWARegister />
-        </PlatformSettingsProvider>
-      </CurrencyProvider>
+      <AccessProvider>
+        <CurrencyProvider>
+          <PlatformSettingsProvider>
+            <GlobalAccessGate>
+              <Outlet />
+            </GlobalAccessGate>
+            <Toaster richColors position="top-right" />
+            <PWAInstallPrompt />
+            <PWARegister />
+          </PlatformSettingsProvider>
+        </CurrencyProvider>
+      </AccessProvider>
     </AuthProvider>
   );
+}
+
+function GlobalAccessGate({ children }: { children: React.ReactNode }) {
+  const { loading } = useAccess();
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  return <>{children}</>;
 }
