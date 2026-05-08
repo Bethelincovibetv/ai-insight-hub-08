@@ -78,7 +78,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         const { to, label, icon: Icon } = item;
         const external = (item as { external?: boolean }).external;
         const active = !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
-        const locked = !isAdmin && !isActive && !allowedWhenLocked.has(to);
+        const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
         const className = cn(
           "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
           active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
