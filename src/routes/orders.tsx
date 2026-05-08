@@ -37,6 +37,23 @@ const colors: Record<string, string> = {
   cancelled: "bg-destructive/15 text-destructive",
 };
 
+function playOrderSound() {
+  try {
+    const AC = (window.AudioContext || (window as any).webkitAudioContext);
+    const ctx = new AC();
+    const now = ctx.currentTime;
+    [880, 1175, 1568].forEach((f, i) => {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, now + i * 0.13);
+      g.gain.linearRampToValueAtTime(0.3, now + i * 0.13 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.4);
+      o.connect(g).connect(ctx.destination);
+      o.start(now + i * 0.13); o.stop(now + i * 0.13 + 0.5);
+    });
+  } catch {}
+}
+
 function Orders() {
   const { user } = useAuth();
   const { format } = useCurrency();
@@ -44,18 +61,32 @@ function Orders() {
   const [items, setItems] = useState<Record<string, Item[]>>({});
   const [expanded, setExpanded] = useState<string | null>(null);
   const [filter, setFilter] = useState<string>("all");
+  const seenIds = useRef<Set<string>>(new Set());
+  const initLoaded = useRef(false);
 
   const load = async () => {
     if (!user) return;
     const { data } = await supabase.from("orders").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
-    setOrders((data ?? []) as Order[]);
+    const list = (data ?? []) as Order[];
+    if (!initLoaded.current) {
+      list.forEach(o => seenIds.current.add(o.id));
+      initLoaded.current = true;
+    }
+    setOrders(list);
   };
 
   useEffect(() => { load(); }, [user]);
 
   useEffect(() => {
     if (!user) return;
-    const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${user.id}` }, () => load()).subscribe();
+    const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${user.id}` }, (payload: any) => {
+      if (payload.eventType === "INSERT" && payload.new && !seenIds.current.has(payload.new.id)) {
+        seenIds.current.add(payload.new.id);
+        playOrderSound();
+        toast.success(`🛎️ New order from ${payload.new.customer_name}`);
+      }
+      load();
+    }).subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [user]);
 
