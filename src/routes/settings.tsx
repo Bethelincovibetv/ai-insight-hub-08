@@ -85,12 +85,16 @@ function Settings() {
         body: { businessName: profile.business_name, bio: profile.bio, address: profile.address, industry: profile.industry },
       });
       if (error) throw error;
+      if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
       const design = (data as { design: Record<string, string> }).design;
+      if (!design) throw new Error("No design returned");
       setTheme(design);
-      await supabase.from("profiles").update({ storefront_theme: design }).eq("id", user.id);
-      toast.success("Storefront design generated!");
+      const { error: upErr } = await supabase.from("profiles").update({ storefront_theme: design }).eq("id", user.id);
+      if (upErr) throw upErr;
+      toast.success("Storefront design generated! Open your storefront to preview.");
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Failed");
+      console.error("storefront-design error", e);
+      toast.error(e instanceof Error ? e.message : "Failed to generate design");
     } finally { setGenLoading(false); }
   };
 
