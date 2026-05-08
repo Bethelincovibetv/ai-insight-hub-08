@@ -57,9 +57,10 @@ const baseNav = [
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   const { isEnabled } = usePlatformSettings();
-  const { isAdmin } = useIsAdmin();
-  const { isActive } = useSubscription();
+  const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, profile } = useProfile();
+  const authReady = !adminLoading && !subLoading;
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
   const nav = [
     ...baseNav.slice(0, 4),
