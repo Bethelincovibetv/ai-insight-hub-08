@@ -129,7 +129,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
-  const locked = !adminLoading && !subLoading && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
+  const accessReady = !loading && !adminLoading && !subLoading;
+  const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -141,7 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (locked) navigate({ to: "/subscription" });
   }, [locked, navigate]);
 
-  if (loading) {
+  if (!accessReady) {
     return (
       <div className="flex min-h-screen items-center justify-center">
         <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
