@@ -113,6 +113,9 @@ function Orders() {
         <h1 className="text-2xl md:text-3xl font-bold">Orders</h1>
         <p className="text-sm text-muted-foreground">{orders.length} total — {orders.filter(o => o.status === "new").length} new</p>
       </div>
+
+      <Announcements ownerId={user?.id} />
+
       <div className="flex gap-2 overflow-x-auto">
         {["all", ...STATUSES].map(s => (
           <button key={s} onClick={() => setFilter(s)} className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm capitalize ${filter === s ? "bg-primary text-primary-foreground" : "bg-muted hover:bg-muted/70"}`}>{s}</button>
