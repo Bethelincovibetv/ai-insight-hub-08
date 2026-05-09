@@ -21,6 +21,7 @@ import {
   CreditCard,
   ShoppingBag,
   Store,
+  Calculator,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
