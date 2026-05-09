@@ -161,10 +161,11 @@ function Confetti() {
 
 function Storefront() {
   const { slug } = Route.useParams();
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [items, setItems] = useState<MenuItem[]>([]);
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
-  const [loading, setLoading] = useState(true);
+  const initial = Route.useLoaderData();
+  const [profile, setProfile] = useState<Profile | null>(initial?.profile ?? null);
+  const [items, setItems] = useState<MenuItem[]>(initial?.items ?? []);
+  const [announcements, setAnnouncements] = useState<Announcement[]>(initial?.announcements ?? []);
+  const [loading, setLoading] = useState(!initial?.profile);
   const [cart, setCart] = useState<Record<string, number>>({});
   const [activeCat, setActiveCat] = useState<string>("All");
   const [open, setOpen] = useState(false);
@@ -177,6 +178,19 @@ function Storefront() {
   const ordersChRef = useRef<any>(null);
 
   useEffect(() => {
+    // Hydrate localStorage-only state on the client
+    if (typeof window === "undefined") return;
+    const savedCart = localStorage.getItem(`cart-${slug}`);
+    if (savedCart) setCart(JSON.parse(savedCart));
+    const savedO = localStorage.getItem(`orders-${slug}`);
+    if (savedO) setSavedOrders(JSON.parse(savedO));
+    const savedForm = localStorage.getItem(`customer-${slug}`);
+    if (savedForm) setForm(JSON.parse(savedForm));
+  }, [slug]);
+
+  useEffect(() => {
+    // If loader didn't return data (rare), refetch on client
+    if (initial?.profile) return;
     (async () => {
       const { data: prof } = await supabase
         .from("profiles")
@@ -195,16 +209,8 @@ function Storefront() {
       setItems((prods ?? []) as MenuItem[]);
       setAnnouncements((anns ?? []) as Announcement[]);
       setLoading(false);
-      const savedCart = localStorage.getItem(`cart-${slug}`);
-      if (savedCart) setCart(JSON.parse(savedCart));
-      const savedO = localStorage.getItem(`orders-${slug}`);
-      if (savedO) setSavedOrders(JSON.parse(savedO));
-
-      // Saved customer details
-      const savedForm = localStorage.getItem(`customer-${slug}`);
-      if (savedForm) setForm(JSON.parse(savedForm));
     })();
-  }, [slug]);
+  }, [slug, initial?.profile]);
 
   // Realtime: update saved order statuses
   useEffect(() => {
