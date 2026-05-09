@@ -12,7 +12,79 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute("/r/$slug")({
   component: Storefront,
-  head: ({ params }) => ({ meta: [{ title: `${params.slug} — Order online` }] }),
+  loader: async ({ params }) => {
+    const { data: prof } = await supabase
+      .from("profiles")
+      .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme")
+      .eq("storefront_slug", params.slug)
+      .eq("industry", "restaurant")
+      .maybeSingle();
+    if (!prof) return { profile: null, items: [], announcements: [] };
+    const [{ data: prods }, { data: anns }] = await Promise.all([
+      supabase.from("products").select("id, name, description, price, category, image_url")
+        .eq("user_id", prof.id).eq("is_available", true).order("category", { ascending: true }),
+      supabase.from("storefront_announcements").select("id, title, body, created_at")
+        .eq("owner_id", prof.id).eq("active", true).order("created_at", { ascending: false }).limit(5),
+    ]);
+    return { profile: prof as Profile, items: (prods ?? []) as MenuItem[], announcements: (anns ?? []) as Announcement[] };
+  },
+  head: ({ params, loaderData }) => {
+    const p = loaderData?.profile;
+    const name = p?.business_name || p?.full_name || params.slug;
+    const tagline = (p?.storefront_theme as any)?.tagline || (p?.storefront_theme as any)?.heroHeadline;
+    const desc = (p?.bio || tagline || `Order delicious food online from ${name}. Browse our menu, place your order in seconds, and enjoy fast pickup or delivery.`).slice(0, 158);
+    const title = `${name} — Order Food Online${p?.address ? ` in ${p.address.split(",")[0]}` : ""}`;
+    const image = p?.avatar_url || "/og-image.png";
+    const url = typeof window !== "undefined" ? window.location.href : `https://tracksalesai.com/r/${params.slug}`;
+    const items = loaderData?.items ?? [];
+    const ldJson: any = {
+      "@context": "https://schema.org",
+      "@type": "Restaurant",
+      name,
+      description: desc,
+      url,
+      ...(p?.avatar_url && { image: p.avatar_url }),
+      ...(p?.phone && { telephone: p.phone }),
+      ...(p?.address && { address: { "@type": "PostalAddress", streetAddress: p.address } }),
+      ...(items.length > 0 && {
+        hasMenu: {
+          "@type": "Menu",
+          hasMenuSection: [{
+            "@type": "MenuSection",
+            name: "Menu",
+            hasMenuItem: items.slice(0, 30).map(i => ({
+              "@type": "MenuItem",
+              name: i.name,
+              ...(i.description && { description: i.description }),
+              offers: { "@type": "Offer", price: Number(i.price), priceCurrency: p?.currency || "NGN" },
+            })),
+          }],
+        },
+      }),
+      acceptsReservations: false,
+      servesCuisine: (p?.storefront_theme as any)?.cuisine || "Restaurant",
+    };
+    return {
+      meta: [
+        { title },
+        { name: "description", content: desc },
+        { name: "keywords", content: `${name}, order food online, ${name} menu, restaurant near me, food delivery, online ordering` },
+        { name: "robots", content: "index, follow" },
+        { property: "og:type", content: "restaurant.restaurant" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: desc },
+        { property: "og:image", content: image },
+        { property: "og:url", content: url },
+        { property: "og:site_name", content: name },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: desc },
+        { name: "twitter:image", content: image },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(ldJson) }],
+    };
+  },
 });
 
 interface Profile {
