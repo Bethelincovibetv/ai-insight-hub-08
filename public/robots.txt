@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Allow: /r/
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /settings
