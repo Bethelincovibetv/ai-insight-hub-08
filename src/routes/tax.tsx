@@ -164,7 +164,7 @@ function TaxCalculator() {
 
   const exportPDF = () => {
     const doc = new jsPDF();
-    const business = profile?.business_name || profile?.full_name || "Your Business";
+    const business = profile?.business_name || "Your Business";
     doc.setFontSize(18);
     doc.text("Tax Filing Estimate", 14, 18);
     doc.setFontSize(11);
