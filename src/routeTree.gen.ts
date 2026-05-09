@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TeamRouteImport } from './routes/team'
+import { Route as TaxRouteImport } from './routes/tax'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SalesRouteImport } from './routes/sales'
@@ -45,6 +46,11 @@ import { Route as AdminExpensesRouteImport } from './routes/admin.expenses'
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TaxRoute = TaxRouteImport.update({
+  id: '/tax',
+  path: '/tax',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
@@ -223,6 +229,7 @@ export interface FileRoutesByFullPath {
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
@@ -257,6 +264,7 @@ export interface FileRoutesByTo {
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
@@ -292,6 +300,7 @@ export interface FileRoutesById {
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/subscription'
+    | '/tax'
     | '/team'
     | '/admin/expenses'
     | '/admin/feedback'
@@ -362,6 +372,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/subscription'
+    | '/tax'
     | '/team'
     | '/admin/expenses'
     | '/admin/feedback'
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/subscription'
+    | '/tax'
     | '/team'
     | '/admin/expenses'
     | '/admin/feedback'
@@ -431,6 +443,7 @@ export interface RootRouteChildren {
   SalesRoute: typeof SalesRoute
   SettingsRoute: typeof SettingsRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  TaxRoute: typeof TaxRoute
   TeamRoute: typeof TeamRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
   RSlugRoute: typeof RSlugRoute
@@ -443,6 +456,13 @@ declare module '@tanstack/react-router' {
       path: '/team'
       fullPath: '/team'
       preLoaderRoute: typeof TeamRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tax': {
+      id: '/tax'
+      path: '/tax'
+      fullPath: '/tax'
+      preLoaderRoute: typeof TaxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subscription': {
@@ -713,6 +733,7 @@ const rootRouteChildren: RootRouteChildren = {
   SalesRoute: SalesRoute,
   SettingsRoute: SettingsRoute,
   SubscriptionRoute: SubscriptionRoute,
+  TaxRoute: TaxRoute,
   TeamRoute: TeamRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
   RSlugRoute: RSlugRoute,
