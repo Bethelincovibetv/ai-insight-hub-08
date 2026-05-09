@@ -1,10 +1,1 @@
-project_id = "uupzpaickhsukkjolewd"
-
-[functions.business-insights]
-verify_jwt = true
-
-[functions.export-data]
-verify_jwt = true
-
-[functions.storefront-design]
-verify_jwt = true
+project_id = "fyrumbavqoamphlvrozk"
