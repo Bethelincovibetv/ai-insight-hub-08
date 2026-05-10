@@ -32,6 +32,9 @@ const signUpSchema = signInSchema.extend({
   gender: z.enum(["male", "female", "other", "prefer_not"], {
     message: "Please select an option",
   }),
+  industry: z.enum(["restaurant", "retail", "services", "other"], {
+    message: "Please select your industry",
+  }),
 });
 
 function AuthPage() {
@@ -40,6 +43,7 @@ function AuthPage() {
   const [submitting, setSubmitting] = useState(false);
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [gender, setGender] = useState<string>("");
+  const [industry, setIndustry] = useState<string>("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -93,6 +97,7 @@ function AuthPage() {
       fullName: fd.get("fullName"),
       businessName: fd.get("businessName"),
       gender,
+      industry,
     });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0].message);
@@ -108,6 +113,7 @@ function AuthPage() {
           full_name: parsed.data.fullName,
           business_name: parsed.data.businessName,
           gender: parsed.data.gender,
+          industry: parsed.data.industry,
         },
       },
     });
@@ -115,6 +121,11 @@ function AuthPage() {
       setSubmitting(false);
       toast.error(error.message);
       return;
+    }
+
+    // Persist industry on profile (handle_new_user doesn't write it yet)
+    if (data.user) {
+      await supabase.from("profiles").update({ industry: parsed.data.industry }).eq("id", data.user.id);
     }
 
     // Upload avatar if provided
@@ -212,6 +223,19 @@ function AuthPage() {
                 <div className="space-y-2">
                   <Label htmlFor="signup-business">Business name</Label>
                   <Input id="signup-business" name="businessName" required maxLength={100} placeholder="Jane's Bakery" />
+                </div>
+                <div className="space-y-2">
+                  <Label>Industry</Label>
+                  <Select value={industry} onValueChange={setIndustry}>
+                    <SelectTrigger><SelectValue placeholder="What kind of business?" /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="restaurant">Restaurant / Food</SelectItem>
+                      <SelectItem value="retail">Retail / Shop</SelectItem>
+                      <SelectItem value="services">Services / Bookings</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <p className="text-xs text-muted-foreground">Your storefront design and order flow adapt to this.</p>
                 </div>
                 <div className="space-y-2">
                   <Label>Gender</Label>
