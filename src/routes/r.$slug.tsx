@@ -557,9 +557,9 @@ function Storefront() {
         <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={() => setConfirm(null)}>
           <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center animate-scale-in" onClick={e => e.stopPropagation()}>
             <div className="mx-auto h-16 w-16 rounded-full grid place-items-center mb-4" style={{ background: "var(--brand)" }}><Check className="h-8 w-8 text-white" /></div>
-            <h2 className="text-2xl font-bold">🎉 Order placed!</h2>
+            <h2 className="text-2xl font-bold">🎉 {profile?.industry === "services" ? "Booking sent!" : "Order placed!"}</h2>
             <p className="text-muted-foreground mt-1">Reference: <span className="font-mono font-semibold">{confirm.orderNumber}</span></p>
-            <p className="mt-2">Thank you! {name} has been notified and your food will be getting ready shortly.</p>
+            <p className="mt-2">Thank you! {name} {t.orderConfirmMsg}</p>
             <p className="text-2xl font-extrabold mt-3" style={{ color: "var(--brand)" }}>{sym}{confirm.total.toLocaleString()}</p>
             <Button className="mt-5 w-full" onClick={() => setConfirm(null)}>Continue browsing</Button>
           </div>
