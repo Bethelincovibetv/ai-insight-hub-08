@@ -359,7 +359,7 @@ function Storefront() {
 
     setConfirm({ orderNumber: order.order_number, total: Number(order.total) });
     setConfetti(true);
-    playCelebration(businessName);
+    playCelebration(businessName, t.speakLine);
     setTimeout(() => setConfetti(false), 4000);
 
     setCart({});
