@@ -15,9 +15,9 @@ export const Route = createFileRoute("/r/$slug")({
   loader: async ({ params }) => {
     const { data: prof } = await supabase
       .from("profiles")
-      .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme")
+      .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme, industry")
       .eq("storefront_slug", params.slug)
-      .eq("industry", "restaurant")
+      .not("industry", "is", null)
       .maybeSingle();
     if (!prof) return { profile: null, items: [], announcements: [] };
     const [{ data: prods }, { data: anns }] = await Promise.all([
@@ -97,6 +97,7 @@ interface Profile {
   address: string | null;
   currency: string;
   storefront_theme: Record<string, string> | null;
+  industry: string | null;
 }
 interface MenuItem {
   id: string;
@@ -194,9 +195,9 @@ function Storefront() {
     (async () => {
       const { data: prof } = await supabase
         .from("profiles")
-        .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme")
+        .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme, industry")
         .eq("storefront_slug", slug)
-        .eq("industry", "restaurant")
+        .not("industry", "is", null)
         .maybeSingle();
       if (!prof) { setLoading(false); return; }
       setProfile(prof as Profile);
