@@ -30,23 +30,40 @@ export const Route = createFileRoute("/r/$slug")({
   },
   head: ({ params, loaderData }) => {
     const p = loaderData?.profile;
+    const ind = p?.industry || "other";
+    const isRest = ind === "restaurant";
+    const isRetail = ind === "retail";
+    const isSvc = ind === "services";
     const name = p?.business_name || p?.full_name || params.slug;
     const tagline = (p?.storefront_theme as any)?.tagline || (p?.storefront_theme as any)?.heroHeadline;
-    const desc = (p?.bio || tagline || `Order delicious food online from ${name}. Browse our menu, place your order in seconds, and enjoy fast pickup or delivery.`).slice(0, 158);
-    const title = `${name} — Order Food Online${p?.address ? ` in ${p.address.split(",")[0]}` : ""}`;
+    const fallbackDesc =
+      isRest ? `Order delicious food online from ${name}. Browse our menu, place your order in seconds, and enjoy fast pickup or delivery.`
+      : isRetail ? `Shop online at ${name}. Browse our products and order in seconds with fast delivery.`
+      : isSvc ? `Book trusted services from ${name}. Choose a service online and we will confirm your booking in minutes.`
+      : `Order online from ${name}. Browse our offerings and place an order in seconds.`;
+    const desc = (p?.bio || tagline || fallbackDesc).slice(0, 158);
+    const titleVerb = isRest ? "Order Food Online" : isRetail ? "Shop Online" : isSvc ? "Book Services Online" : "Order Online";
+    const title = `${name} — ${titleVerb}${p?.address ? ` in ${p.address.split(",")[0]}` : ""}`;
     const image = p?.avatar_url || "/og-image.png";
     const url = typeof window !== "undefined" ? window.location.href : `https://tracksalesai.com/r/${params.slug}`;
     const items = loaderData?.items ?? [];
+    const schemaType = isRest ? "Restaurant" : isRetail ? "Store" : "LocalBusiness";
+    const ogType = isRest ? "restaurant.restaurant" : "website";
+    const keywords = isRest
+      ? `${name}, order food online, ${name} menu, restaurant near me, food delivery, online ordering`
+      : isRetail ? `${name}, shop online, ${name} products, online store, buy online, delivery`
+      : isSvc ? `${name}, book online, ${name} services, local services, appointment booking`
+      : `${name}, order online, ${name} catalog`;
     const ldJson: any = {
       "@context": "https://schema.org",
-      "@type": "Restaurant",
+      "@type": schemaType,
       name,
       description: desc,
       url,
       ...(p?.avatar_url && { image: p.avatar_url }),
       ...(p?.phone && { telephone: p.phone }),
       ...(p?.address && { address: { "@type": "PostalAddress", streetAddress: p.address } }),
-      ...(items.length > 0 && {
+      ...(isRest && items.length > 0 && {
         hasMenu: {
           "@type": "Menu",
           hasMenuSection: [{
@@ -60,17 +77,24 @@ export const Route = createFileRoute("/r/$slug")({
             })),
           }],
         },
+        acceptsReservations: false,
+        servesCuisine: (p?.storefront_theme as any)?.cuisine || "Restaurant",
       }),
-      acceptsReservations: false,
-      servesCuisine: (p?.storefront_theme as any)?.cuisine || "Restaurant",
+      ...(!isRest && items.length > 0 && {
+        makesOffer: items.slice(0, 30).map(i => ({
+          "@type": "Offer",
+          itemOffered: { "@type": isSvc ? "Service" : "Product", name: i.name, ...(i.description && { description: i.description }) },
+          price: Number(i.price), priceCurrency: p?.currency || "NGN",
+        })),
+      }),
     };
     return {
       meta: [
         { title },
         { name: "description", content: desc },
-        { name: "keywords", content: `${name}, order food online, ${name} menu, restaurant near me, food delivery, online ordering` },
+        { name: "keywords", content: keywords },
         { name: "robots", content: "index, follow" },
-        { property: "og:type", content: "restaurant.restaurant" },
+        { property: "og:type", content: ogType },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:image", content: image },
