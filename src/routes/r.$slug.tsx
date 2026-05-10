@@ -305,6 +305,7 @@ function Storefront() {
   useEffect(() => { localStorage.setItem(`cart-${slug}`, JSON.stringify(cart)); }, [cart, slug]);
 
   const sym = symbolFor(profile?.currency || "NGN");
+  const t = copyFor(profile?.industry);
   const theme = profile?.storefront_theme || {};
   const styleVars = {
     "--brand": theme.primaryColor || "#EA580C",
