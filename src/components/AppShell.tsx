@@ -228,6 +228,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <MobileNav />
           <span className="font-semibold md:hidden">Track Sales AI</span>
           <div className="ml-auto flex items-center gap-2">
+            <GlobalSearch />
             <NotificationBell />
             <CurrencySwitcher />
             <Button variant="ghost" size="sm" onClick={signOut} className="md:hidden">
