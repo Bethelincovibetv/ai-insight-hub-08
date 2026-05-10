@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax"]);
   const accessReady = !loading && !adminLoading && !subLoading;
   const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
 
