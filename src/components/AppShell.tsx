@@ -33,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { NotificationBell } from "@/components/NotificationBell";
+import { GlobalSearch } from "@/components/GlobalSearch";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 
@@ -63,7 +64,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax"]);
   const nav = [
     ...baseNav.slice(0, 4),
     ...(isRestaurant
@@ -172,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax"]);
   const accessReady = !loading && !adminLoading && !subLoading;
   const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
 
@@ -227,6 +228,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <MobileNav />
           <span className="font-semibold md:hidden">Track Sales AI</span>
           <div className="ml-auto flex items-center gap-2">
+            <GlobalSearch />
             <NotificationBell />
             <CurrencySwitcher />
             <Button variant="ghost" size="sm" onClick={signOut} className="md:hidden">
