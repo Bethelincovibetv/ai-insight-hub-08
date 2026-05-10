@@ -15,9 +15,9 @@ export const Route = createFileRoute("/r/$slug")({
   loader: async ({ params }) => {
     const { data: prof } = await supabase
       .from("profiles")
-      .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme")
+      .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme, industry")
       .eq("storefront_slug", params.slug)
-      .eq("industry", "restaurant")
+      .not("industry", "is", null)
       .maybeSingle();
     if (!prof) return { profile: null, items: [], announcements: [] };
     const [{ data: prods }, { data: anns }] = await Promise.all([
@@ -30,23 +30,40 @@ export const Route = createFileRoute("/r/$slug")({
   },
   head: ({ params, loaderData }) => {
     const p = loaderData?.profile;
+    const ind = p?.industry || "other";
+    const isRest = ind === "restaurant";
+    const isRetail = ind === "retail";
+    const isSvc = ind === "services";
     const name = p?.business_name || p?.full_name || params.slug;
     const tagline = (p?.storefront_theme as any)?.tagline || (p?.storefront_theme as any)?.heroHeadline;
-    const desc = (p?.bio || tagline || `Order delicious food online from ${name}. Browse our menu, place your order in seconds, and enjoy fast pickup or delivery.`).slice(0, 158);
-    const title = `${name} — Order Food Online${p?.address ? ` in ${p.address.split(",")[0]}` : ""}`;
+    const fallbackDesc =
+      isRest ? `Order delicious food online from ${name}. Browse our menu, place your order in seconds, and enjoy fast pickup or delivery.`
+      : isRetail ? `Shop online at ${name}. Browse our products and order in seconds with fast delivery.`
+      : isSvc ? `Book trusted services from ${name}. Choose a service online and we will confirm your booking in minutes.`
+      : `Order online from ${name}. Browse our offerings and place an order in seconds.`;
+    const desc = (p?.bio || tagline || fallbackDesc).slice(0, 158);
+    const titleVerb = isRest ? "Order Food Online" : isRetail ? "Shop Online" : isSvc ? "Book Services Online" : "Order Online";
+    const title = `${name} — ${titleVerb}${p?.address ? ` in ${p.address.split(",")[0]}` : ""}`;
     const image = p?.avatar_url || "/og-image.png";
     const url = typeof window !== "undefined" ? window.location.href : `https://tracksalesai.com/r/${params.slug}`;
     const items = loaderData?.items ?? [];
+    const schemaType = isRest ? "Restaurant" : isRetail ? "Store" : "LocalBusiness";
+    const ogType = isRest ? "restaurant.restaurant" : "website";
+    const keywords = isRest
+      ? `${name}, order food online, ${name} menu, restaurant near me, food delivery, online ordering`
+      : isRetail ? `${name}, shop online, ${name} products, online store, buy online, delivery`
+      : isSvc ? `${name}, book online, ${name} services, local services, appointment booking`
+      : `${name}, order online, ${name} catalog`;
     const ldJson: any = {
       "@context": "https://schema.org",
-      "@type": "Restaurant",
+      "@type": schemaType,
       name,
       description: desc,
       url,
       ...(p?.avatar_url && { image: p.avatar_url }),
       ...(p?.phone && { telephone: p.phone }),
       ...(p?.address && { address: { "@type": "PostalAddress", streetAddress: p.address } }),
-      ...(items.length > 0 && {
+      ...(isRest && items.length > 0 && {
         hasMenu: {
           "@type": "Menu",
           hasMenuSection: [{
@@ -60,17 +77,24 @@ export const Route = createFileRoute("/r/$slug")({
             })),
           }],
         },
+        acceptsReservations: false,
+        servesCuisine: (p?.storefront_theme as any)?.cuisine || "Restaurant",
       }),
-      acceptsReservations: false,
-      servesCuisine: (p?.storefront_theme as any)?.cuisine || "Restaurant",
+      ...(!isRest && items.length > 0 && {
+        makesOffer: items.slice(0, 30).map(i => ({
+          "@type": "Offer",
+          itemOffered: { "@type": isSvc ? "Service" : "Product", name: i.name, ...(i.description && { description: i.description }) },
+          price: Number(i.price), priceCurrency: p?.currency || "NGN",
+        })),
+      }),
     };
     return {
       meta: [
         { title },
         { name: "description", content: desc },
-        { name: "keywords", content: `${name}, order food online, ${name} menu, restaurant near me, food delivery, online ordering` },
+        { name: "keywords", content: keywords },
         { name: "robots", content: "index, follow" },
-        { property: "og:type", content: "restaurant.restaurant" },
+        { property: "og:type", content: ogType },
         { property: "og:title", content: title },
         { property: "og:description", content: desc },
         { property: "og:image", content: image },
@@ -97,6 +121,7 @@ interface Profile {
   address: string | null;
   currency: string;
   storefront_theme: Record<string, string> | null;
+  industry: string | null;
 }
 interface MenuItem {
   id: string;
@@ -111,12 +136,61 @@ interface SavedOrder { orderNumber: string; total: number; items: { name: string
 
 const symbolFor = (c: string) => ({ NGN: "₦", USD: "$", EUR: "€", GBP: "£", GHS: "₵", KES: "KSh", ZAR: "R" } as Record<string, string>)[c] || c + " ";
 
-function playCelebration(businessName: string) {
+type IndustryCopy = {
+  itemNoun: string; itemNounPlural: string; addCta: string; placeCta: string;
+  emptyMsg: string; defaultHero: string; defaultSub: string; orderConfirmMsg: string;
+  speakLine: (biz: string) => string; addressLabel: string; addressPlaceholder: string;
+  notesPlaceholder: string; ogType: string; schemaType: string;
+};
+const COPY: Record<string, IndustryCopy> = {
+  restaurant: {
+    itemNoun: "dish", itemNounPlural: "menu", addCta: "Add", placeCta: "Place order",
+    emptyMsg: "No items available right now.",
+    defaultHero: "Fresh flavors, delivered to your door.",
+    defaultSub: "Browse our menu and order in seconds.",
+    orderConfirmMsg: "has been notified and your food will be getting ready shortly.",
+    speakLine: (b) => `Thank you for placing your order with ${b}. Your food will be getting ready shortly.`,
+    addressLabel: "Delivery address (optional)", addressPlaceholder: "Leave blank for pickup",
+    notesPlaceholder: "Allergies, preferences...", ogType: "restaurant.restaurant", schemaType: "Restaurant",
+  },
+  retail: {
+    itemNoun: "product", itemNounPlural: "products", addCta: "Add to cart", placeCta: "Buy now",
+    emptyMsg: "No products in stock right now.",
+    defaultHero: "Quality products, delivered fast.",
+    defaultSub: "Browse our catalog and order in seconds.",
+    orderConfirmMsg: "has received your order and will process it shortly.",
+    speakLine: (b) => `Thank you for shopping with ${b}. Your order has been received.`,
+    addressLabel: "Shipping address", addressPlaceholder: "Where should we deliver?",
+    notesPlaceholder: "Size, color, special requests...", ogType: "website", schemaType: "Store",
+  },
+  services: {
+    itemNoun: "service", itemNounPlural: "services", addCta: "Select", placeCta: "Request booking",
+    emptyMsg: "No services available right now.",
+    defaultHero: "Book trusted services in seconds.",
+    defaultSub: "Choose a service and we'll get back to you to confirm.",
+    orderConfirmMsg: "has received your booking request and will contact you shortly to confirm.",
+    speakLine: (b) => `Thank you for booking with ${b}. We will contact you shortly to confirm.`,
+    addressLabel: "Service location / address", addressPlaceholder: "Where is the service needed?",
+    notesPlaceholder: "Preferred date, time, details...", ogType: "website", schemaType: "LocalBusiness",
+  },
+  other: {
+    itemNoun: "item", itemNounPlural: "items", addCta: "Add", placeCta: "Place order",
+    emptyMsg: "Nothing available right now.",
+    defaultHero: "Welcome to our store.",
+    defaultSub: "Browse our offerings and place an order in seconds.",
+    orderConfirmMsg: "has received your order and will be in touch shortly.",
+    speakLine: (b) => `Thank you for ordering with ${b}.`,
+    addressLabel: "Address (optional)", addressPlaceholder: "",
+    notesPlaceholder: "Anything we should know?", ogType: "website", schemaType: "LocalBusiness",
+  },
+};
+const copyFor = (industry: string | null | undefined) => COPY[industry || "other"] || COPY.other;
+
+function playCelebration(businessName: string, speakLine: (b: string) => string) {
   try {
     const AC = (window.AudioContext || (window as any).webkitAudioContext);
     const ctx = new AC();
     const now = ctx.currentTime;
-    // C-E-G-C arpeggio
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       const o = ctx.createOscillator(); const g = ctx.createGain();
       o.type = "triangle"; o.frequency.value = f;
@@ -128,7 +202,7 @@ function playCelebration(businessName: string) {
     });
   } catch {}
   try {
-    const u = new SpeechSynthesisUtterance(`Thank you for placing your order with ${businessName}. Your food will be getting ready shortly.`);
+    const u = new SpeechSynthesisUtterance(speakLine(businessName));
     u.rate = 1; u.pitch = 1.05;
     setTimeout(() => window.speechSynthesis.speak(u), 700);
   } catch {}
@@ -194,9 +268,9 @@ function Storefront() {
     (async () => {
       const { data: prof } = await supabase
         .from("profiles")
-        .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme")
+        .select("id, business_name, full_name, avatar_url, bio, phone, address, currency, storefront_theme, industry")
         .eq("storefront_slug", slug)
-        .eq("industry", "restaurant")
+        .not("industry", "is", null)
         .maybeSingle();
       if (!prof) { setLoading(false); return; }
       setProfile(prof as Profile);
@@ -231,6 +305,7 @@ function Storefront() {
   useEffect(() => { localStorage.setItem(`cart-${slug}`, JSON.stringify(cart)); }, [cart, slug]);
 
   const sym = symbolFor(profile?.currency || "NGN");
+  const t = copyFor(profile?.industry);
   const theme = profile?.storefront_theme || {};
   const styleVars = {
     "--brand": theme.primaryColor || "#EA580C",
@@ -285,7 +360,7 @@ function Storefront() {
 
     setConfirm({ orderNumber: order.order_number, total: Number(order.total) });
     setConfetti(true);
-    playCelebration(businessName);
+    playCelebration(businessName, t.speakLine);
     setTimeout(() => setConfetti(false), 4000);
 
     setCart({});
@@ -294,7 +369,7 @@ function Storefront() {
   };
 
   if (loading) return <div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
-  if (!profile) return <div className="flex min-h-screen items-center justify-center p-8 text-center"><div><h1 className="text-2xl font-bold">Restaurant not found</h1><p className="text-muted-foreground mt-2">This storefront link is invalid.</p></div></div>;
+  if (!profile) return <div className="flex min-h-screen items-center justify-center p-8 text-center"><div><h1 className="text-2xl font-bold">Storefront not found</h1><p className="text-muted-foreground mt-2">This link is invalid or no longer active.</p></div></div>;
 
   const name = profile.business_name || profile.full_name || "Our Restaurant";
 
@@ -323,8 +398,8 @@ function Storefront() {
               </button>
             )}
           </div>
-          <h2 className="text-xl md:text-3xl font-semibold max-w-2xl drop-shadow">{theme.heroHeadline || "Fresh flavors, delivered to your door."}</h2>
-          <p className="mt-2 text-white/85 max-w-xl">{theme.heroSubcopy || profile.bio || "Browse our menu and order in seconds."}</p>
+          <h2 className="text-xl md:text-3xl font-semibold max-w-2xl drop-shadow">{theme.heroHeadline || t.defaultHero}</h2>
+          <p className="mt-2 text-white/85 max-w-xl">{theme.heroSubcopy || profile.bio || t.defaultSub}</p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
             {profile.address && <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"><MapPin className="h-4 w-4" /> {profile.address}</span>}
             {profile.phone && <a href={`tel:${profile.phone}`} className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"><Phone className="h-4 w-4" /> {profile.phone}</a>}
@@ -368,7 +443,7 @@ function Storefront() {
       {/* Menu */}
       <main className="max-w-5xl mx-auto px-4 py-6 pb-32">
         {visible.length === 0 ? (
-          <div className="text-center py-16 opacity-70">No items available right now.</div>
+          <div className="text-center py-16 opacity-70">{t.emptyMsg}</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {visible.map(item => (
@@ -389,7 +464,7 @@ function Storefront() {
                         <Button size="icon" className="h-8 w-8 text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5" /></Button>
                       </div>
                     ) : (
-                      <Button size="sm" className="rounded-full text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5 mr-1" /> Add</Button>
+                      <Button size="sm" className="rounded-full text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5 mr-1" /> {t.addCta}</Button>
                     )}
                   </div>
                 </div>
@@ -408,7 +483,7 @@ function Storefront() {
               style={{ background: "linear-gradient(135deg, #F97316, #EA580C)" }}
             >
               <ShoppingBag className="h-5 w-5" />
-              <span>View cart • {cartCount} item{cartCount !== 1 ? "s" : ""}</span>
+              <span>View cart • {cartCount} {t.itemNoun}{cartCount !== 1 ? "s" : ""}</span>
               <span className="opacity-80">•</span>
               <span>{sym}{total.toLocaleString()}</span>
             </button>
@@ -435,8 +510,8 @@ function Storefront() {
               <div className="grid gap-3 pt-2">
                 <div><Label>Your name *</Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
                 <div><Label>Phone</Label><Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="For order updates" /></div>
-                <div><Label>Delivery address (optional)</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="Leave blank for pickup" /></div>
-                <div><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Allergies, preferences..." /></div>
+                <div><Label>{t.addressLabel}</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder={t.addressPlaceholder} /></div>
+                <div><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder={t.notesPlaceholder} /></div>
               </div>
               <Button
                 className="w-full text-white text-base h-14 rounded-xl font-bold shadow-lg ring-2 ring-orange-300/60"
@@ -444,7 +519,7 @@ function Storefront() {
                 onClick={placeOrder}
                 disabled={submitting}
               >
-                {submitting ? "Placing..." : `🛒  Place order • ${sym}${total.toLocaleString()}`}
+                {submitting ? "Sending..." : `${t.placeCta} • ${sym}${total.toLocaleString()}`}
               </Button>
             </div>
           </SheetContent>
@@ -482,9 +557,9 @@ function Storefront() {
         <div className="fixed inset-0 z-50 bg-black/60 grid place-items-center p-4" onClick={() => setConfirm(null)}>
           <div className="bg-white rounded-3xl max-w-md w-full p-6 text-center animate-scale-in" onClick={e => e.stopPropagation()}>
             <div className="mx-auto h-16 w-16 rounded-full grid place-items-center mb-4" style={{ background: "var(--brand)" }}><Check className="h-8 w-8 text-white" /></div>
-            <h2 className="text-2xl font-bold">🎉 Order placed!</h2>
+            <h2 className="text-2xl font-bold">🎉 {profile?.industry === "services" ? "Booking sent!" : "Order placed!"}</h2>
             <p className="text-muted-foreground mt-1">Reference: <span className="font-mono font-semibold">{confirm.orderNumber}</span></p>
-            <p className="mt-2">Thank you! {name} has been notified and your food will be getting ready shortly.</p>
+            <p className="mt-2">Thank you! {name} {t.orderConfirmMsg}</p>
             <p className="text-2xl font-extrabold mt-3" style={{ color: "var(--brand)" }}>{sym}{confirm.total.toLocaleString()}</p>
             <Button className="mt-5 w-full" onClick={() => setConfirm(null)}>Continue browsing</Button>
           </div>
