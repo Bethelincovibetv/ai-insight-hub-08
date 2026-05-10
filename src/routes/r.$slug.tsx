@@ -483,7 +483,7 @@ function Storefront() {
               style={{ background: "linear-gradient(135deg, #F97316, #EA580C)" }}
             >
               <ShoppingBag className="h-5 w-5" />
-              <span>View cart • {cartCount} item{cartCount !== 1 ? "s" : ""}</span>
+              <span>View cart • {cartCount} {t.itemNoun}{cartCount !== 1 ? "s" : ""}</span>
               <span className="opacity-80">•</span>
               <span>{sym}{total.toLocaleString()}</span>
             </button>
@@ -510,8 +510,8 @@ function Storefront() {
               <div className="grid gap-3 pt-2">
                 <div><Label>Your name *</Label><Input value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} /></div>
                 <div><Label>Phone</Label><Input value={form.phone} onChange={e => setForm({ ...form, phone: e.target.value })} placeholder="For order updates" /></div>
-                <div><Label>Delivery address (optional)</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder="Leave blank for pickup" /></div>
-                <div><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder="Allergies, preferences..." /></div>
+                <div><Label>{t.addressLabel}</Label><Input value={form.address} onChange={e => setForm({ ...form, address: e.target.value })} placeholder={t.addressPlaceholder} /></div>
+                <div><Label>Notes</Label><Textarea rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })} placeholder={t.notesPlaceholder} /></div>
               </div>
               <Button
                 className="w-full text-white text-base h-14 rounded-xl font-bold shadow-lg ring-2 ring-orange-300/60"
@@ -519,7 +519,7 @@ function Storefront() {
                 onClick={placeOrder}
                 disabled={submitting}
               >
-                {submitting ? "Placing..." : `🛒  Place order • ${sym}${total.toLocaleString()}`}
+                {submitting ? "Sending..." : `${t.placeCta} • ${sym}${total.toLocaleString()}`}
               </Button>
             </div>
           </SheetContent>
