@@ -464,7 +464,7 @@ function Storefront() {
                         <Button size="icon" className="h-8 w-8 text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5" /></Button>
                       </div>
                     ) : (
-                      <Button size="sm" className="rounded-full text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5 mr-1" /> Add</Button>
+                      <Button size="sm" className="rounded-full text-white" style={{ background: "var(--brand)" }} onClick={() => add(item.id)}><Plus className="h-3.5 w-3.5 mr-1" /> {t.addCta}</Button>
                     )}
                   </div>
                 </div>
