@@ -218,7 +218,7 @@ function Landing() {
       </section>
 
       {/* Image showcase */}
-      <section className="bg-muted/30 px-4 py-16">
+      <section id="showcase" className="scroll-mt-28 bg-muted/30 px-4 py-16">
         <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <img
             src={ownerImage}
@@ -247,7 +247,7 @@ function Landing() {
       </section>
 
       {/* Stock + AI image strip */}
-      <section className="px-4 py-16">
+      <section id="ai" className="scroll-mt-28 px-4 py-16">
         <div className="mx-auto grid max-w-6xl gap-6 md:grid-cols-2">
           <div className="overflow-hidden rounded-2xl border bg-card">
             <img src={stockImage} alt="Inventory boxes" loading="lazy" width={1024} height={768} className="h-48 w-full object-cover" />
@@ -267,7 +267,7 @@ function Landing() {
       </section>
 
       {/* CTA */}
-      <section className="px-4 py-20">
+      <section id="get-started" className="scroll-mt-28 px-4 py-20">
         <div className="mx-auto max-w-3xl rounded-3xl border bg-card p-10 text-center shadow-lg">
           <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Ready to take control?</h2>
           <p className="mt-3 text-muted-foreground">
