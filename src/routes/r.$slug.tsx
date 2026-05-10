@@ -398,8 +398,8 @@ function Storefront() {
               </button>
             )}
           </div>
-          <h2 className="text-xl md:text-3xl font-semibold max-w-2xl drop-shadow">{theme.heroHeadline || "Fresh flavors, delivered to your door."}</h2>
-          <p className="mt-2 text-white/85 max-w-xl">{theme.heroSubcopy || profile.bio || "Browse our menu and order in seconds."}</p>
+          <h2 className="text-xl md:text-3xl font-semibold max-w-2xl drop-shadow">{theme.heroHeadline || t.defaultHero}</h2>
+          <p className="mt-2 text-white/85 max-w-xl">{theme.heroSubcopy || profile.bio || t.defaultSub}</p>
           <div className="mt-4 flex flex-wrap gap-3 text-sm">
             {profile.address && <span className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"><MapPin className="h-4 w-4" /> {profile.address}</span>}
             {profile.phone && <a href={`tel:${profile.phone}`} className="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1.5 rounded-full"><Phone className="h-4 w-4" /> {profile.phone}</a>}
@@ -443,7 +443,7 @@ function Storefront() {
       {/* Menu */}
       <main className="max-w-5xl mx-auto px-4 py-6 pb-32">
         {visible.length === 0 ? (
-          <div className="text-center py-16 opacity-70">No items available right now.</div>
+          <div className="text-center py-16 opacity-70">{t.emptyMsg}</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {visible.map(item => (
