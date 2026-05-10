@@ -112,6 +112,56 @@ interface SavedOrder { orderNumber: string; total: number; items: { name: string
 
 const symbolFor = (c: string) => ({ NGN: "₦", USD: "$", EUR: "€", GBP: "£", GHS: "₵", KES: "KSh", ZAR: "R" } as Record<string, string>)[c] || c + " ";
 
+type IndustryCopy = {
+  itemNoun: string; itemNounPlural: string; addCta: string; placeCta: string;
+  emptyMsg: string; defaultHero: string; defaultSub: string; orderConfirmMsg: string;
+  speakLine: (biz: string) => string; addressLabel: string; addressPlaceholder: string;
+  notesPlaceholder: string; ogType: string; schemaType: string;
+};
+const COPY: Record<string, IndustryCopy> = {
+  restaurant: {
+    itemNoun: "dish", itemNounPlural: "menu", addCta: "Add", placeCta: "Place order",
+    emptyMsg: "No items available right now.",
+    defaultHero: "Fresh flavors, delivered to your door.",
+    defaultSub: "Browse our menu and order in seconds.",
+    orderConfirmMsg: "has been notified and your food will be getting ready shortly.",
+    speakLine: (b) => `Thank you for placing your order with ${b}. Your food will be getting ready shortly.`,
+    addressLabel: "Delivery address (optional)", addressPlaceholder: "Leave blank for pickup",
+    notesPlaceholder: "Allergies, preferences...", ogType: "restaurant.restaurant", schemaType: "Restaurant",
+  },
+  retail: {
+    itemNoun: "product", itemNounPlural: "products", addCta: "Add to cart", placeCta: "Buy now",
+    emptyMsg: "No products in stock right now.",
+    defaultHero: "Quality products, delivered fast.",
+    defaultSub: "Browse our catalog and order in seconds.",
+    orderConfirmMsg: "has received your order and will process it shortly.",
+    speakLine: (b) => `Thank you for shopping with ${b}. Your order has been received.`,
+    addressLabel: "Shipping address", addressPlaceholder: "Where should we deliver?",
+    notesPlaceholder: "Size, color, special requests...", ogType: "website", schemaType: "Store",
+  },
+  services: {
+    itemNoun: "service", itemNounPlural: "services", addCta: "Select", placeCta: "Request booking",
+    emptyMsg: "No services available right now.",
+    defaultHero: "Book trusted services in seconds.",
+    defaultSub: "Choose a service and we'll get back to you to confirm.",
+    orderConfirmMsg: "has received your booking request and will contact you shortly to confirm.",
+    speakLine: (b) => `Thank you for booking with ${b}. We will contact you shortly to confirm.`,
+    addressLabel: "Service location / address", addressPlaceholder: "Where is the service needed?",
+    notesPlaceholder: "Preferred date, time, details...", ogType: "website", schemaType: "LocalBusiness",
+  },
+  other: {
+    itemNoun: "item", itemNounPlural: "items", addCta: "Add", placeCta: "Place order",
+    emptyMsg: "Nothing available right now.",
+    defaultHero: "Welcome to our store.",
+    defaultSub: "Browse our offerings and place an order in seconds.",
+    orderConfirmMsg: "has received your order and will be in touch shortly.",
+    speakLine: (b) => `Thank you for ordering with ${b}.`,
+    addressLabel: "Address (optional)", addressPlaceholder: "",
+    notesPlaceholder: "Anything we should know?", ogType: "website", schemaType: "LocalBusiness",
+  },
+};
+const copyFor = (industry: string | null | undefined) => COPY[industry || "other"] || COPY.other;
+
 function playCelebration(businessName: string) {
   try {
     const AC = (window.AudioContext || (window as any).webkitAudioContext);
