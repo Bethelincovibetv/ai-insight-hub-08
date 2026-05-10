@@ -31,6 +31,13 @@ export function PWARegister() {
       return;
     }
 
+    if (!document.querySelector('link[rel="manifest"]')) {
+      const link = document.createElement("link");
+      link.rel = "manifest";
+      link.href = "/manifest.webmanifest";
+      document.head.appendChild(link);
+    }
+
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   }, []);
 
