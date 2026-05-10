@@ -186,12 +186,11 @@ const COPY: Record<string, IndustryCopy> = {
 };
 const copyFor = (industry: string | null | undefined) => COPY[industry || "other"] || COPY.other;
 
-function playCelebration(businessName: string) {
+function playCelebration(businessName: string, speakLine: (b: string) => string) {
   try {
     const AC = (window.AudioContext || (window as any).webkitAudioContext);
     const ctx = new AC();
     const now = ctx.currentTime;
-    // C-E-G-C arpeggio
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
       const o = ctx.createOscillator(); const g = ctx.createGain();
       o.type = "triangle"; o.frequency.value = f;
@@ -203,7 +202,7 @@ function playCelebration(businessName: string) {
     });
   } catch {}
   try {
-    const u = new SpeechSynthesisUtterance(`Thank you for placing your order with ${businessName}. Your food will be getting ready shortly.`);
+    const u = new SpeechSynthesisUtterance(speakLine(businessName));
     u.rate = 1; u.pitch = 1.05;
     setTimeout(() => window.speechSynthesis.speak(u), 700);
   } catch {}
