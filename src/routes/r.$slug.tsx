@@ -369,7 +369,7 @@ function Storefront() {
   };
 
   if (loading) return <div className="flex min-h-screen items-center justify-center"><div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" /></div>;
-  if (!profile) return <div className="flex min-h-screen items-center justify-center p-8 text-center"><div><h1 className="text-2xl font-bold">Restaurant not found</h1><p className="text-muted-foreground mt-2">This storefront link is invalid.</p></div></div>;
+  if (!profile) return <div className="flex min-h-screen items-center justify-center p-8 text-center"><div><h1 className="text-2xl font-bold">Storefront not found</h1><p className="text-muted-foreground mt-2">This link is invalid or no longer active.</p></div></div>;
 
   const name = profile.business_name || profile.full_name || "Our Restaurant";
 
