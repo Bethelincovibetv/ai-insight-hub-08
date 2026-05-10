@@ -59,6 +59,14 @@ const steps = [
   { n: 4, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
 ];
 
+const pageNav = [
+  { href: "#how-it-works", label: "How it works" },
+  { href: "#features", label: "Features" },
+  { href: "#showcase", label: "Preview" },
+  { href: "#ai", label: "AI" },
+  { href: "#get-started", label: "Get started" },
+] as const;
+
 function Landing() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -69,16 +77,41 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-2">
             <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
             <span className="text-lg font-semibold">Track Sales AI</span>
           </div>
+          <nav className="hidden items-center gap-1 md:flex" aria-label="Page sections">
+            {pageNav.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
           <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
           </Button>
         </div>
+        <nav
+          className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3 md:hidden"
+          aria-label="Page sections"
+        >
+          {pageNav.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="shrink-0 rounded-md border bg-card px-3 py-2 text-sm font-medium text-muted-foreground"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
       </header>
 
       {/* Hero */}
@@ -137,7 +170,7 @@ function Landing() {
       </section>
 
       {/* How it works */}
-      <section className="bg-muted/30 px-4 py-16">
+      <section id="how-it-works" className="scroll-mt-28 bg-muted/30 px-4 py-16">
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">How it works</h2>
@@ -161,7 +194,7 @@ function Landing() {
       </section>
 
       {/* Features */}
-      <section className="px-4 py-16">
+      <section id="features" className="scroll-mt-28 px-4 py-16">
         <div className="mx-auto max-w-6xl">
           <div className="mb-10 text-center">
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Everything you need to grow</h2>
