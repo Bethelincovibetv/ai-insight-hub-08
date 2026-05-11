@@ -182,8 +182,25 @@ function Insights() {
       {/* Answer area */}
       {(loading || answer) && (
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" /> Insight
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5 text-primary" /> Insight
+            </div>
+            {!loading && answer && supportsSpeech && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => (speaking ? stopSpeak() : speak(answer))}
+                className="h-8 rounded-full px-3 text-xs"
+                aria-label={speaking ? "Stop reading" : "Read aloud"}
+              >
+                {speaking ? (
+                  <><Square className="mr-1.5 h-3.5 w-3.5" /> Stop</>
+                ) : (
+                  <><Volume2 className="mr-1.5 h-3.5 w-3.5" /> Listen</>
+                )}
+              </Button>
+            )}
           </div>
           {loading ? (
             <div className="space-y-2">
