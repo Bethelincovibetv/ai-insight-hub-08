@@ -246,6 +246,16 @@ function Settings() {
         <div><Label>Timezone</Label><Input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} /></div>
         <Button onClick={saveSettings}>Save preferences</Button>
       </Card>
+
+      <Card className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="font-semibold">Sign out</h2>
+          <p className="text-xs text-muted-foreground">End your session on this device.</p>
+        </div>
+        <Button variant="destructive" onClick={signOut} className="w-full sm:w-auto">
+          <LogOut className="mr-2 h-4 w-4" /> Log out
+        </Button>
+      </Card>
     </div>
   );
 }
