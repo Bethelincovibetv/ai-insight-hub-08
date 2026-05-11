@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Sparkles, Send, Loader2, FileSpreadsheet, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Sparkles, Send, Loader2, FileSpreadsheet, Download, Volume2, Square } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
