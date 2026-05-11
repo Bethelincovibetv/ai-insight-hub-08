@@ -13,7 +13,7 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
-import { Shield, Store, Sparkles, Copy, ExternalLink } from "lucide-react";
+import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/settings")({
