@@ -38,7 +38,7 @@ function NotificationsPage() {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
 
-  const open = (id: string, read: boolean) => {
+  const open = (id: string, read?: boolean) => {
     if (!read) markRead(id);
     navigate({ to: "/notifications/$id", params: { id } });
   };
