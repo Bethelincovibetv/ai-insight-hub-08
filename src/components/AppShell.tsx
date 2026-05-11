@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -226,18 +226,82 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
           <MobileNav />
-          <span className="font-semibold md:hidden">Track Sales AI</span>
+          <Link to="/dashboard" className="font-semibold md:hidden">Track Sales AI</Link>
           <div className="ml-auto flex items-center gap-2">
             <GlobalSearch />
             <NotificationBell />
             <CurrencySwitcher />
-            <Button variant="ghost" size="sm" onClick={signOut} className="md:hidden">
-              <LogOut className="h-4 w-4" />
-            </Button>
+            <Link
+              to="/settings"
+              aria-label="Profile & settings"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground text-sm font-semibold uppercase shadow-sm hover:opacity-90"
+            >
+              {(user.email ?? "U").charAt(0)}
+            </Link>
           </div>
         </header>
-        <main className="flex-1 overflow-auto p-4 md:p-8">{children}</main>
+        <main className="flex-1 overflow-auto p-4 pb-24 md:p-8 md:pb-8">{children}</main>
+        <MobileBottomNav />
       </div>
     </div>
+  );
+}
+
+const bottomNav = [
+  { to: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { to: "/sales", label: "Sales", icon: TrendingUp },
+  { to: "/products", label: "Products", icon: Package },
+  { to: "/insights", label: "AI", icon: Sparkles },
+  { to: "/settings", label: "Settings", icon: SettingsIcon },
+] as const;
+
+function MobileBottomNav() {
+  const location = useLocation();
+  const [hidden, setHidden] = useState(false);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    lastY.current = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const delta = y - lastY.current;
+      if (Math.abs(delta) < 8) return;
+      // Hide when scrolling DOWN (reading new content), show when scrolling UP
+      setHidden(delta > 0 && y > 80);
+      lastY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <nav
+      aria-label="Quick navigation"
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 backdrop-blur transition-transform duration-300 md:hidden",
+        hidden ? "translate-y-full" : "translate-y-0",
+      )}
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <ul className="mx-auto grid max-w-md grid-cols-5">
+        {bottomNav.map(({ to, label, icon: Icon }) => {
+          const active = location.pathname === to || location.pathname.startsWith(to + "/");
+          return (
+            <li key={to}>
+              <Link
+                to={to}
+                className={cn(
+                  "flex flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors",
+                  active ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                <Icon className={cn("h-5 w-5", active && "stroke-[2.5]")} />
+                {label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
