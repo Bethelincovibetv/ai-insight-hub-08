@@ -306,6 +306,3 @@ function Help() {
     </div>
   );
 }
-
-// Suppress unused-import warning when FileText isn't referenced in JSX above.
-void FileText;
