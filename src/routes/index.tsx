@@ -53,19 +53,10 @@ const features = [
 ];
 
 const steps = [
-  { n: 1, title: "Sign up free", desc: "Create your account in under a minute. Add your business name and photo." },
-  { n: 2, title: "Add what you sell", desc: "List your products and current stock. Add your customers as you go." },
-  { n: 3, title: "Record sales as they happen", desc: "Stock updates automatically. Your dashboard fills up in real time." },
-  { n: 4, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
+  { n: 1, title: "Add what you sell", desc: "List your products and current stock. Add your customers as you go." },
+  { n: 2, title: "Record sales as they happen", desc: "Stock updates automatically. Your dashboard fills up in real time." },
+  { n: 3, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
 ];
-
-const pageNav = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#showcase", label: "Preview" },
-  { href: "#ai", label: "AI" },
-  { href: "#get-started", label: "Get started" },
-] as const;
 
 function Landing() {
   const { user, loading } = useAuth();
