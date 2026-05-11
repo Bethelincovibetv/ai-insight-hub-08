@@ -34,8 +34,14 @@ function NotificationsPage() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { items, markRead, markAllRead, unreadCount, refresh } = useNotifications();
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+
+  const open = (id: string, read: boolean) => {
+    if (!read) markRead(id);
+    navigate({ to: "/notifications/$id", params: { id } });
+  };
 
   const onSend = async (e: React.FormEvent) => {
     e.preventDefault();
