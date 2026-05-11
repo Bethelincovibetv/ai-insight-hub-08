@@ -84,6 +84,7 @@ function Insights() {
 
   const ask = async (q: string) => {
     if (!q.trim()) return;
+    stopSpeak();
     setLoading(true);
     setAnswer(null);
     try {
