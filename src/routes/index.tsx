@@ -74,35 +74,10 @@ function Landing() {
             <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
             <span className="text-lg font-semibold">Track Sales AI</span>
           </div>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Page sections">
-            {pageNav.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
           <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
           </Button>
         </div>
-        <nav
-          className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3 md:hidden"
-          aria-label="Page sections"
-        >
-          {pageNav.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="shrink-0 rounded-md border bg-card px-3 py-2 text-sm font-medium text-muted-foreground"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
       </header>
 
       {/* Hero */}
