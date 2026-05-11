@@ -102,7 +102,7 @@ function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-lg">
-                <Link to="/auth">
+                <Link to="/contact">
                   Book a demo <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -240,8 +240,8 @@ function Landing() {
             Join other small business owners using Track Sales AI to grow with confidence.
           </p>
           <Button asChild size="lg" className="mt-6 shadow-lg">
-            <Link to="/auth">
-              Create your free account <ArrowRight className="ml-2 h-4 w-4" />
+            <Link to="/contact">
+              Book a demo <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>
