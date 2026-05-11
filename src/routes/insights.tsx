@@ -51,6 +51,36 @@ function Insights() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+
+  const supportsSpeech =
+    typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+
+  const stopSpeak = () => {
+    if (!supportsSpeech) return;
+    window.speechSynthesis.cancel();
+    setSpeaking(false);
+  };
+
+  const speak = (text: string) => {
+    if (!supportsSpeech || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1;
+    u.pitch = 1;
+    u.lang = (navigator.language || "en-US");
+    u.onend = () => setSpeaking(false);
+    u.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(u);
+  };
+
+  // Stop any speech if user navigates away
+  useEffect(() => {
+    return () => {
+      if (supportsSpeech) window.speechSynthesis.cancel();
+    };
+  }, [supportsSpeech]);
 
   const ask = async (q: string) => {
     if (!q.trim()) return;
