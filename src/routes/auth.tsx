@@ -156,10 +156,13 @@ function AuthPage() {
       <div className="w-full max-w-md">
         <div className="mb-8 flex flex-col items-center text-center">
           <div
-            className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl text-primary-foreground shadow-lg"
-            style={{ background: "var(--gradient-primary)" }}
+            className="mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-card shadow-lg ring-1 ring-border overflow-hidden"
           >
-            <Sparkles className="h-6 w-6" />
+            <img
+              src={logo}
+              alt="Track Sales AI logo"
+              className="h-full w-full object-contain p-2"
+            />
           </div>
           <h1 className="text-2xl font-semibold">Welcome to Track Sales AI</h1>
           <p className="mt-1 text-sm text-muted-foreground">Run your business with simple tools and smart insights</p>
