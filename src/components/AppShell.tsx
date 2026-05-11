@@ -87,6 +87,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         ]
       : []),
     ...baseNav.slice(4),
+    ...(isSupportAdmin && !isAdmin
+      ? [{ to: "/support-inbox" as const, label: "Support Inbox", icon: LifeBuoy, key: null }]
+      : []),
   ];
   return (
     <nav className="flex flex-col gap-1 p-3">
