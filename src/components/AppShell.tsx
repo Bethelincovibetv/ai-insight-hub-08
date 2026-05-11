@@ -224,17 +224,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur md:px-6">
           <MobileNav />
-          <Link to="/dashboard" className="font-semibold md:hidden">Track Sales AI</Link>
-          <div className="ml-auto flex items-center gap-2">
-            <GlobalSearch />
+          {/* Horizontally-scrollable action bar so trailing items remain reachable on small screens */}
+          <div className="flex flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex-1 min-w-[140px]">
+              <GlobalSearch />
+            </div>
             <NotificationBell />
             <CurrencySwitcher />
             <Link
               to="/settings"
               aria-label="Profile & settings"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground text-sm font-semibold uppercase shadow-sm hover:opacity-90"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground text-sm font-semibold uppercase shadow-sm hover:opacity-90"
             >
               {(user.email ?? "U").charAt(0)}
             </Link>
