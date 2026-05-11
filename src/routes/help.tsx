@@ -16,7 +16,6 @@ import {
   Package,
   TrendingUp,
   Receipt,
-  FileText,
   Users,
   Bell,
   MessageSquare,
