@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TaxRouteImport } from './routes/tax'
+import { Route as SupportInboxRouteImport } from './routes/support-inbox'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SalesRouteImport } from './routes/sales'
@@ -33,6 +34,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
+import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
 import { Route as AdminSubscriptionsRouteImport } from './routes/admin.subscriptions'
@@ -52,6 +54,11 @@ const TeamRoute = TeamRouteImport.update({
 const TaxRoute = TaxRouteImport.update({
   id: '/tax',
   path: '/tax',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportInboxRoute = SupportInboxRouteImport.update({
+  id: '/support-inbox',
+  path: '/support-inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
@@ -164,6 +171,11 @@ const ProfileUserIdRoute = ProfileUserIdRouteImport.update({
   path: '/profile/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NotificationsIdRoute = NotificationsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => NotificationsRoute,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
   path: '/users',
@@ -229,13 +241,14 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
-  '/notifications': typeof NotificationsRoute
+  '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
   '/admin/expenses': typeof AdminExpensesRoute
@@ -248,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
+  '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
 }
@@ -265,13 +279,14 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
-  '/notifications': typeof NotificationsRoute
+  '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
   '/admin/expenses': typeof AdminExpensesRoute
@@ -284,6 +299,7 @@ export interface FileRoutesByTo {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
+  '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
 }
@@ -302,13 +318,14 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
-  '/notifications': typeof NotificationsRoute
+  '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
   '/admin/expenses': typeof AdminExpensesRoute
@@ -321,6 +338,7 @@ export interface FileRoutesById {
   '/admin/subscriptions': typeof AdminSubscriptionsRoute
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
+  '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
 }
@@ -347,6 +365,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/subscription'
+    | '/support-inbox'
     | '/tax'
     | '/team'
     | '/admin/expenses'
@@ -359,6 +378,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/admin/support'
     | '/admin/users'
+    | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -383,6 +403,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/subscription'
+    | '/support-inbox'
     | '/tax'
     | '/team'
     | '/admin/expenses'
@@ -395,6 +416,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/admin/support'
     | '/admin/users'
+    | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
   id:
@@ -419,6 +441,7 @@ export interface FileRouteTypes {
     | '/sales'
     | '/settings'
     | '/subscription'
+    | '/support-inbox'
     | '/tax'
     | '/team'
     | '/admin/expenses'
@@ -431,6 +454,7 @@ export interface FileRouteTypes {
     | '/admin/subscriptions'
     | '/admin/support'
     | '/admin/users'
+    | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
   fileRoutesById: FileRoutesById
@@ -449,13 +473,14 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   InsightsRoute: typeof InsightsRoute
   InvoicesRoute: typeof InvoicesRoute
-  NotificationsRoute: typeof NotificationsRoute
+  NotificationsRoute: typeof NotificationsRouteWithChildren
   OrdersRoute: typeof OrdersRoute
   ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   SalesRoute: typeof SalesRoute
   SettingsRoute: typeof SettingsRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  SupportInboxRoute: typeof SupportInboxRoute
   TaxRoute: typeof TaxRoute
   TeamRoute: typeof TeamRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
@@ -476,6 +501,13 @@ declare module '@tanstack/react-router' {
       path: '/tax'
       fullPath: '/tax'
       preLoaderRoute: typeof TaxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support-inbox': {
+      id: '/support-inbox'
+      path: '/support-inbox'
+      fullPath: '/support-inbox'
+      preLoaderRoute: typeof SupportInboxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subscription': {
@@ -632,6 +664,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/notifications/$id': {
+      id: '/notifications/$id'
+      path: '/$id'
+      fullPath: '/notifications/$id'
+      preLoaderRoute: typeof NotificationsIdRouteImport
+      parentRoute: typeof NotificationsRoute
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/users'
@@ -733,6 +772,18 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface NotificationsRouteChildren {
+  NotificationsIdRoute: typeof NotificationsIdRoute
+}
+
+const NotificationsRouteChildren: NotificationsRouteChildren = {
+  NotificationsIdRoute: NotificationsIdRoute,
+}
+
+const NotificationsRouteWithChildren = NotificationsRoute._addFileChildren(
+  NotificationsRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
@@ -747,13 +798,14 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   InsightsRoute: InsightsRoute,
   InvoicesRoute: InvoicesRoute,
-  NotificationsRoute: NotificationsRoute,
+  NotificationsRoute: NotificationsRouteWithChildren,
   OrdersRoute: OrdersRoute,
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SalesRoute: SalesRoute,
   SettingsRoute: SettingsRoute,
   SubscriptionRoute: SubscriptionRoute,
+  SupportInboxRoute: SupportInboxRoute,
   TaxRoute: TaxRoute,
   TeamRoute: TeamRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
@@ -762,12 +814,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}

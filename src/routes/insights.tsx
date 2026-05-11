@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { Sparkles, Send, Loader2, FileSpreadsheet, Download } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Sparkles, Send, Loader2, FileSpreadsheet, Download, Volume2, Square } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -51,9 +51,40 @@ function Insights() {
   const [answer, setAnswer] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+
+  const supportsSpeech =
+    typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+
+  const stopSpeak = () => {
+    if (!supportsSpeech) return;
+    window.speechSynthesis.cancel();
+    setSpeaking(false);
+  };
+
+  const speak = (text: string) => {
+    if (!supportsSpeech || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.rate = 1;
+    u.pitch = 1;
+    u.lang = (navigator.language || "en-US");
+    u.onend = () => setSpeaking(false);
+    u.onerror = () => setSpeaking(false);
+    setSpeaking(true);
+    window.speechSynthesis.speak(u);
+  };
+
+  // Stop any speech if user navigates away
+  useEffect(() => {
+    return () => {
+      if (supportsSpeech) window.speechSynthesis.cancel();
+    };
+  }, [supportsSpeech]);
 
   const ask = async (q: string) => {
     if (!q.trim()) return;
+    stopSpeak();
     setLoading(true);
     setAnswer(null);
     try {
@@ -152,8 +183,25 @@ function Insights() {
       {/* Answer area */}
       {(loading || answer) && (
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <Sparkles className="h-3.5 w-3.5 text-primary" /> Insight
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5 text-primary" /> Insight
+            </div>
+            {!loading && answer && supportsSpeech && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => (speaking ? stopSpeak() : speak(answer))}
+                className="h-8 rounded-full px-3 text-xs"
+                aria-label={speaking ? "Stop reading" : "Read aloud"}
+              >
+                {speaking ? (
+                  <><Square className="mr-1.5 h-3.5 w-3.5" /> Stop</>
+                ) : (
+                  <><Volume2 className="mr-1.5 h-3.5 w-3.5" /> Listen</>
+                )}
+              </Button>
+            )}
           </div>
           {loading ? (
             <div className="space-y-2">

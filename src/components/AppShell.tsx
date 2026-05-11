@@ -22,9 +22,11 @@ import {
   ShoppingBag,
   Store,
   Calculator,
+  LifeBuoy,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
+import { useAccess } from "@/hooks/useAccess";
 import { useSubscription } from "@/hooks/useSubscription";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { useProfile } from "@/hooks/useProfile";
@@ -61,10 +63,11 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   const { isEnabled } = usePlatformSettings();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
+  const { isSupportAdmin } = useAccess();
   const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
   const nav = [
     ...baseNav.slice(0, 4),
     ...(isRestaurant
@@ -84,6 +87,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         ]
       : []),
     ...baseNav.slice(4),
+    ...(isSupportAdmin && !isAdmin
+      ? [{ to: "/support-inbox" as const, label: "Support Inbox", icon: LifeBuoy, key: null }]
+      : []),
   ];
   return (
     <nav className="flex flex-col gap-1 p-3">
@@ -173,7 +179,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
   const accessReady = !loading && !adminLoading && !subLoading;
   const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
 
@@ -224,17 +230,19 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-40 flex h-16 items-center gap-2 border-b bg-background/80 px-3 backdrop-blur md:px-6">
           <MobileNav />
-          <Link to="/dashboard" className="font-semibold md:hidden">Track Sales AI</Link>
-          <div className="ml-auto flex items-center gap-2">
-            <GlobalSearch />
+          {/* Horizontally-scrollable action bar so trailing items remain reachable on small screens */}
+          <div className="flex flex-1 items-center gap-2 overflow-x-auto whitespace-nowrap [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex-1 min-w-[140px]">
+              <GlobalSearch />
+            </div>
             <NotificationBell />
             <CurrencySwitcher />
             <Link
               to="/settings"
               aria-label="Profile & settings"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-accent text-accent-foreground text-sm font-semibold uppercase shadow-sm hover:opacity-90"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground text-sm font-semibold uppercase shadow-sm hover:opacity-90"
             >
               {(user.email ?? "U").charAt(0)}
             </Link>

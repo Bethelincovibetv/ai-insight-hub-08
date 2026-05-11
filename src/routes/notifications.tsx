@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { Send, Bell } from "lucide-react";
+import { Send, Bell, ChevronRight } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,8 +34,14 @@ function NotificationsPage() {
   const { user } = useAuth();
   const { isAdmin } = useIsAdmin();
   const { items, markRead, markAllRead, unreadCount, refresh } = useNotifications();
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+
+  const open = (id: string, read?: boolean) => {
+    if (!read) markRead(id);
+    navigate({ to: "/notifications/$id", params: { id } });
+  };
 
   const onSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -88,17 +94,20 @@ function NotificationsPage() {
               <li
                 key={n.id}
                 className={`cursor-pointer p-4 hover:bg-accent/50 ${n.read ? "" : "bg-accent/30"}`}
-                onClick={() => !n.read && markRead(n.id)}
+                onClick={() => open(n.id, n.read)}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <p className="font-medium">{n.title}</p>
-                    {n.body && <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>}
+                    {n.body && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{n.body}</p>}
                     <p className="mt-1 text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                     </p>
                   </div>
-                  {!n.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                  <div className="flex items-center gap-2">
+                    {!n.read && <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-primary" />}
+                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </div>
                 </div>
               </li>
             ))}

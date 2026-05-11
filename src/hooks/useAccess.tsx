@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 interface AccessContextValue {
   loading: boolean;
   isAdmin: boolean;
+  isSupportAdmin: boolean;
   subscriptionStatus: string;
   activeUntil: string | null;
   isSubscriptionActive: boolean;
@@ -16,6 +17,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isSupportAdmin, setIsSupportAdmin] = useState(false);
   const [subscriptionStatus, setSubscriptionStatus] = useState("inactive");
   const [activeUntil, setActiveUntil] = useState<string | null>(null);
 
@@ -31,6 +33,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
 
     if (!user) {
       setIsAdmin(false);
+      setIsSupportAdmin(false);
       setSubscriptionStatus("inactive");
       setActiveUntil(null);
       setLoading(false);
@@ -44,17 +47,17 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", user.id)
-        .eq("role", "admin")
-        .maybeSingle(),
+        .eq("user_id", user.id),
       supabase
         .from("subscriptions")
         .select("status, active_until")
         .eq("user_id", user.id)
         .maybeSingle(),
-    ]).then(([adminResult, subscriptionResult]) => {
+    ]).then(([rolesResult, subscriptionResult]) => {
       if (cancelled) return;
-      setIsAdmin(!!adminResult.data);
+      const roles = (rolesResult.data ?? []).map((r) => r.role);
+      setIsAdmin(roles.includes("admin"));
+      setIsSupportAdmin(roles.includes("admin") || roles.includes("support_admin"));
       setSubscriptionStatus(subscriptionResult.data?.status ?? "inactive");
       setActiveUntil(subscriptionResult.data?.active_until ?? null);
       setLoading(false);
@@ -72,11 +75,12 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     return {
       loading,
       isAdmin,
+      isSupportAdmin,
       subscriptionStatus,
       activeUntil,
       isSubscriptionActive,
     };
-  }, [activeUntil, isAdmin, loading, subscriptionStatus]);
+  }, [activeUntil, isAdmin, isSupportAdmin, loading, subscriptionStatus]);
 
   return <AccessContext.Provider value={value}>{children}</AccessContext.Provider>;
 }
