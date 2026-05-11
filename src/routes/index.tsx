@@ -53,19 +53,10 @@ const features = [
 ];
 
 const steps = [
-  { n: 1, title: "Sign up free", desc: "Create your account in under a minute. Add your business name and photo." },
-  { n: 2, title: "Add what you sell", desc: "List your products and current stock. Add your customers as you go." },
-  { n: 3, title: "Record sales as they happen", desc: "Stock updates automatically. Your dashboard fills up in real time." },
-  { n: 4, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
+  { n: 1, title: "Add what you sell", desc: "List your products and current stock. Add your customers as you go." },
+  { n: 2, title: "Record sales as they happen", desc: "Stock updates automatically. Your dashboard fills up in real time." },
+  { n: 3, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
 ];
-
-const pageNav = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#features", label: "Features" },
-  { href: "#showcase", label: "Preview" },
-  { href: "#ai", label: "AI" },
-  { href: "#get-started", label: "Get started" },
-] as const;
 
 function Landing() {
   const { user, loading } = useAuth();
@@ -83,35 +74,10 @@ function Landing() {
             <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
             <span className="text-lg font-semibold">Track Sales AI</span>
           </div>
-          <nav className="hidden items-center gap-1 md:flex" aria-label="Page sections">
-            {pageNav.map((item) => (
-              <a
-                key={item.href}
-                href={item.href}
-                className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
           <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
           </Button>
         </div>
-        <nav
-          className="mx-auto flex max-w-6xl gap-2 overflow-x-auto px-4 pb-3 md:hidden"
-          aria-label="Page sections"
-        >
-          {pageNav.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="shrink-0 rounded-md border bg-card px-3 py-2 text-sm font-medium text-muted-foreground"
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
       </header>
 
       {/* Hero */}
@@ -136,7 +102,7 @@ function Landing() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-lg">
-                <Link to="/auth">
+                <Link to="/contact">
                   Book a demo <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
@@ -274,8 +240,8 @@ function Landing() {
             Join other small business owners using Track Sales AI to grow with confidence.
           </p>
           <Button asChild size="lg" className="mt-6 shadow-lg">
-            <Link to="/auth">
-              Create your free account <ArrowRight className="ml-2 h-4 w-4" />
+            <Link to="/contact">
+              Book a demo <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>

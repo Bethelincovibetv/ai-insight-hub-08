@@ -97,15 +97,32 @@ function Insights() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">AI Insights</h1>
-          <p className="text-sm text-muted-foreground">
-            Ask anything about your business in plain English.
-          </p>
+    <div className="mx-auto max-w-3xl space-y-5">
+      {/* Hero header */}
+      <div
+        className="relative overflow-hidden rounded-3xl p-5 text-primary-foreground shadow-lg sm:p-7"
+        style={{ background: "var(--gradient-primary)" }}
+      >
+        <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
+        <div className="relative flex items-start gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
+            <Sparkles className="h-6 w-6" />
+          </div>
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">AI Insights</h1>
+            <p className="mt-1 text-sm text-primary-foreground/85">
+              Ask anything about your business — in plain words.
+            </p>
+          </div>
         </div>
-        <Button variant="outline" onClick={exportSpreadsheet} disabled={exporting}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={exportSpreadsheet}
+          disabled={exporting}
+          className="relative mt-4 w-full sm:w-auto"
+        >
           {exporting ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
@@ -115,52 +132,28 @@ function Insights() {
         </Button>
       </div>
 
-      <div className="rounded-2xl border bg-card p-5 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-primary-foreground"
-            style={{ background: "var(--gradient-primary)" }}
+      {/* Suggestion chips */}
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+        {suggestions.map((s) => (
+          <button
+            key={s}
+            onClick={() => {
+              setQuestion(s);
+              ask(s);
+            }}
+            disabled={loading}
+            className="shrink-0 rounded-full border bg-card px-4 py-2 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-accent disabled:opacity-50"
           >
-            <Sparkles className="h-5 w-5" />
-          </div>
-          <div className="flex-1 space-y-3">
-            <Textarea
-              placeholder="e.g. What's my best selling product this month?"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              maxLength={500}
-              rows={3}
-              className="resize-none"
-            />
-            <div className="flex flex-wrap gap-2">
-              {suggestions.map((s) => (
-                <button
-                  key={s}
-                  onClick={() => {
-                    setQuestion(s);
-                    ask(s);
-                  }}
-                  className="rounded-full border bg-background px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-                  disabled={loading}
-                >
-                  {s}
-                </button>
-              ))}
-            </div>
-            <div className="flex justify-end">
-              <Button onClick={() => ask(question)} disabled={loading || !question.trim()}>
-                {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                Ask AI
-              </Button>
-            </div>
-          </div>
-        </div>
+            {s}
+          </button>
+        ))}
       </div>
 
+      {/* Answer area */}
       {(loading || answer) && (
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground">
-            <Sparkles className="h-3 w-3" /> Insight
+          <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <Sparkles className="h-3.5 w-3.5 text-primary" /> Insight
           </div>
           {loading ? (
             <div className="space-y-2">
@@ -174,13 +167,38 @@ function Insights() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-dashed bg-card/50 p-5 text-sm text-muted-foreground">
-        <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
-          <Download className="h-4 w-4" /> Tip
+      {!loading && !answer && (
+        <div className="rounded-2xl border border-dashed bg-card/50 p-5 text-sm text-muted-foreground">
+          <div className="mb-1 flex items-center gap-2 font-medium text-foreground">
+            <Download className="h-4 w-4" /> Tip
+          </div>
+          Tap a suggestion above or type your own question. Export your data anytime as a
+          spreadsheet to share with your accountant.
         </div>
-        Click <span className="font-medium">Export spreadsheet</span> any time to download your
-        products, customers, and sales as CSV files. Open them in Excel, Google Sheets, or send
-        them to your accountant.
+      )}
+
+      {/* Sticky composer (mobile-friendly) */}
+      <div className="sticky bottom-20 z-20 rounded-2xl border bg-card p-3 shadow-lg sm:bottom-4">
+        <Textarea
+          placeholder="Ask anything… e.g. What's my best selling product?"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          maxLength={500}
+          rows={2}
+          className="resize-none border-0 p-2 text-base shadow-none focus-visible:ring-0"
+        />
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[11px] text-muted-foreground">{question.length}/500</span>
+          <Button
+            onClick={() => ask(question)}
+            disabled={loading || !question.trim()}
+            size="sm"
+            className="rounded-full px-5"
+          >
+            {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+            Ask
+          </Button>
+        </div>
       </div>
     </div>
   );
