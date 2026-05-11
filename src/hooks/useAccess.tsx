@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 interface AccessContextValue {
   loading: boolean;
   isAdmin: boolean;
+  isSupportAdmin: boolean;
   subscriptionStatus: string;
   activeUntil: string | null;
   isSubscriptionActive: boolean;
