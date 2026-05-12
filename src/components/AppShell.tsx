@@ -63,7 +63,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   const { isEnabled } = usePlatformSettings();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
-  const { isSupportAdmin } = useAccess();
+  const { isSupportAdmin, canUseFeature, isStaff } = useAccess();
   const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
@@ -94,7 +94,15 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className="flex flex-col gap-1 p-3">
       {nav
-        .filter((item) => isAdmin || !item.key || isEnabled(item.key))
+        .filter((item) => {
+          // Admins see everything
+          if (isAdmin) return true;
+          // Platform-wide toggle gates everyone else
+          if (item.key && !isEnabled(item.key)) return false;
+          // Staff only sees features the owner assigned to them
+          if (isStaff && item.key && !canUseFeature(item.key)) return false;
+          return true;
+        })
         .map((item) => {
           const { to, label, icon: Icon } = item;
           const external = (item as { external?: boolean }).external;

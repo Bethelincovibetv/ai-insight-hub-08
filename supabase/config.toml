@@ -1,1 +1,4 @@
 project_id = "fyrumbavqoamphlvrozk"
+
+[functions.manage-staff]
+verify_jwt = true

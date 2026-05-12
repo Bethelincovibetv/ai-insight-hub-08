@@ -8,6 +8,7 @@ import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
 import aiImage from "@/assets/feature-ai.jpg";
 import logo from "@/assets/logo.png";
+import { SocialFollow } from "@/components/SocialFollow";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -245,6 +246,10 @@ function Landing() {
             </Link>
           </Button>
         </div>
+      </section>
+
+      <section className="border-t bg-muted/20 px-4 py-14">
+        <SocialFollow heading="Follow us" subheading="Tips, updates, and stories from real businesses — delivered where you already scroll." />
       </section>
 
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">

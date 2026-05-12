@@ -4,7 +4,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { useCurrency } from "@/lib/currency";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Users as UsersIcon, ShoppingBag, Package, Receipt, MessageSquare, FileText, CreditCard, Settings as SettingsIcon } from "lucide-react";
+import { Users as UsersIcon, ShoppingBag, Package, Receipt, MessageSquare, FileText, CreditCard, Settings as SettingsIcon, Share2 } from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminOverview,
@@ -60,6 +60,7 @@ function AdminOverview() {
     { to: "/admin/subscriptions", label: "Manage subscriptions", description: "Activate subscriptions and control paid access.", icon: CreditCard },
     { to: "/admin/invoices", label: "Manage invoices", description: "View invoices created across the platform.", icon: FileText },
     { to: "/admin/settings", label: "Manage platform features", description: "Turn platform features on or off for subscribed users.", icon: SettingsIcon },
+    { to: "/admin/social-links", label: "Manage social media", description: "Add Facebook, Instagram, LinkedIn, YouTube and more — shown on the landing page.", icon: Share2 },
   ];
 
   return (
