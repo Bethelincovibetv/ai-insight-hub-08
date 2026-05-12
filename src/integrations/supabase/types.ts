@@ -17,7 +17,12 @@ export type Database = {
       business_members: {
         Row: {
           active: boolean
+          allowed_features: string[]
+          bank_account_name: string | null
+          bank_account_number: string | null
+          bank_name: string | null
           created_at: string
+          full_name: string | null
           id: string
           invited_at: string
           joined_at: string | null
@@ -25,11 +30,18 @@ export type Database = {
           member_user_id: string | null
           owner_id: string
           role: Database["public"]["Enums"]["member_role"]
+          salary: number | null
+          salary_currency: string | null
           updated_at: string
         }
         Insert: {
           active?: boolean
+          allowed_features?: string[]
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           created_at?: string
+          full_name?: string | null
           id?: string
           invited_at?: string
           joined_at?: string | null
@@ -37,11 +49,18 @@ export type Database = {
           member_user_id?: string | null
           owner_id: string
           role?: Database["public"]["Enums"]["member_role"]
+          salary?: number | null
+          salary_currency?: string | null
           updated_at?: string
         }
         Update: {
           active?: boolean
+          allowed_features?: string[]
+          bank_account_name?: string | null
+          bank_account_number?: string | null
+          bank_name?: string | null
           created_at?: string
+          full_name?: string | null
           id?: string
           invited_at?: string
           joined_at?: string | null
@@ -49,6 +68,8 @@ export type Database = {
           member_user_id?: string | null
           owner_id?: string
           role?: Database["public"]["Enums"]["member_role"]
+          salary?: number | null
+          salary_currency?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -782,6 +803,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      social_links: {
+        Row: {
+          active: boolean
+          id: string
+          platform: string
+          updated_at: string
+          updated_by: string | null
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          id?: string
+          platform: string
+          updated_at?: string
+          updated_by?: string | null
+          url: string
+        }
+        Update: {
+          active?: boolean
+          id?: string
+          platform?: string
+          updated_at?: string
+          updated_by?: string | null
+          url?: string
+        }
+        Relationships: []
       }
       storefront_announcements: {
         Row: {
