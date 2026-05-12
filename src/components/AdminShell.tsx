@@ -15,6 +15,7 @@ import {
   Menu,
   ArrowLeft,
   CreditCard,
+  Share2,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -36,6 +37,7 @@ const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact
   { to: "/admin/subscriptions", label: "Subscriptions", icon: CreditCard },
   { to: "/admin/feedback", label: "Feedback", icon: MessageSquare },
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
+  { to: "/admin/social-links", label: "Social Links", icon: Share2 },
   { to: "/admin/settings", label: "Platform Settings", icon: SettingsIcon },
 ];
 
