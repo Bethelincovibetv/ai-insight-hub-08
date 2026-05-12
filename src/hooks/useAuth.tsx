@@ -34,6 +34,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    // Force a hard navigation so any auth-gated route unmounts cleanly and
+    // the user lands on the public landing page instead of a blank screen.
+    if (typeof window !== "undefined") {
+      window.location.href = "/";
+    }
   };
 
   return (
