@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, UserPlus } from "lucide-react";
+import { Plus, Trash2, UserPlus, Pencil, KeyRound } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,11 +8,32 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useCurrency } from "@/lib/currency";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/team")({
@@ -31,14 +52,71 @@ interface Member {
   active: boolean;
   joined_at: string | null;
   invited_at: string;
+  full_name: string | null;
+  salary: number | null;
+  salary_currency: string | null;
+  bank_name: string | null;
+  bank_account_number: string | null;
+  bank_account_name: string | null;
+  allowed_features: string[] | null;
 }
+
+const FEATURE_OPTIONS: { key: string; label: string }[] = [
+  { key: "dashboard", label: "Dashboard" },
+  { key: "customers", label: "Customers" },
+  { key: "products", label: "Products" },
+  { key: "sales", label: "Sales" },
+  { key: "orders", label: "Orders" },
+  { key: "expenses", label: "Expenses" },
+  { key: "invoices", label: "Invoices" },
+  { key: "reports", label: "Reports" },
+  { key: "insights", label: "AI Insights" },
+  { key: "tax", label: "Tax Calculator" },
+  { key: "notifications", label: "Notifications" },
+  { key: "feedback", label: "Feedback" },
+  { key: "chat", label: "Customer Support" },
+  { key: "help", label: "How-to Guide" },
+  { key: "settings", label: "Settings" },
+];
+
+interface FormState {
+  full_name: string;
+  email: string;
+  password: string;
+  role: "manager" | "staff" | "viewer";
+  salary: string;
+  bank_name: string;
+  bank_account_number: string;
+  bank_account_name: string;
+  allowed_features: string[];
+}
+
+const emptyForm: FormState = {
+  full_name: "",
+  email: "",
+  password: "",
+  role: "staff",
+  salary: "",
+  bank_name: "",
+  bank_account_number: "",
+  bank_account_name: "",
+  allowed_features: ["dashboard", "sales", "products", "customers"],
+};
 
 function Team() {
   const { user } = useAuth();
+  const { format, currency } = useCurrency();
   const [members, setMembers] = useState<Member[]>([]);
-  const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [role, setRole] = useState<"manager" | "staff" | "viewer">("staff");
+  const [createOpen, setCreateOpen] = useState(false);
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [submitting, setSubmitting] = useState(false);
+
+  // edit dialog
+  const [editing, setEditing] = useState<Member | null>(null);
+
+  // password dialog
+  const [pwMember, setPwMember] = useState<Member | null>(null);
+  const [newPassword, setNewPassword] = useState("");
 
   const load = async () => {
     if (!user) return;
@@ -50,20 +128,72 @@ function Team() {
     setMembers((data as Member[]) ?? []);
   };
 
-  useEffect(() => { load(); /* eslint-disable-next-line */ }, [user]);
-
-  const onInvite = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user || !email.trim()) return;
-    const { error } = await supabase.from("business_members").insert({
-      owner_id: user.id,
-      member_email: email.trim().toLowerCase(),
-      role,
-    });
-    if (error) return toast.error(error.message);
-    toast.success(`Invited ${email}. They'll get access once they sign up with this email.`);
-    setEmail(""); setRole("staff"); setOpen(false);
+  useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user]);
+
+  const onCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+    if (form.password.length < 8) return toast.error("Password must be at least 8 characters");
+    setSubmitting(true);
+    const { data, error } = await supabase.functions.invoke("manage-staff", {
+      body: {
+        action: "create",
+        full_name: form.full_name,
+        email: form.email.trim().toLowerCase(),
+        password: form.password,
+        role: form.role,
+        salary: Number(form.salary) || 0,
+        salary_currency: currency,
+        bank_name: form.bank_name,
+        bank_account_number: form.bank_account_number,
+        bank_account_name: form.bank_account_name,
+        allowed_features: form.allowed_features,
+      },
+    });
+    setSubmitting(false);
+    if (error || (data as { error?: string })?.error) {
+      return toast.error(error?.message ?? (data as { error?: string }).error ?? "Failed");
+    }
+    toast.success(`${form.full_name} can now log in with their email and password.`);
+    setForm(emptyForm);
+    setCreateOpen(false);
+    load();
+  };
+
+  const onSaveEdit = async () => {
+    if (!editing) return;
+    const { error } = await supabase
+      .from("business_members")
+      .update({
+        full_name: editing.full_name,
+        role: editing.role,
+        salary: editing.salary ?? 0,
+        bank_name: editing.bank_name,
+        bank_account_number: editing.bank_account_number,
+        bank_account_name: editing.bank_account_name,
+        allowed_features: editing.allowed_features ?? [],
+      })
+      .eq("id", editing.id);
+    if (error) return toast.error(error.message);
+    toast.success("Staff updated");
+    setEditing(null);
+    load();
+  };
+
+  const onResetPassword = async () => {
+    if (!pwMember || newPassword.length < 8)
+      return toast.error("Password must be at least 8 characters");
+    const { data, error } = await supabase.functions.invoke("manage-staff", {
+      body: { action: "update_password", member_id: pwMember.id, password: newPassword },
+    });
+    if (error || (data as { error?: string })?.error)
+      return toast.error(error?.message ?? (data as { error?: string }).error ?? "Failed");
+    toast.success("Password updated");
+    setPwMember(null);
+    setNewPassword("");
   };
 
   const onToggle = async (m: Member, active: boolean) => {
@@ -71,50 +201,151 @@ function Team() {
     load();
   };
 
-  const onChangeRole = async (m: Member, r: "manager" | "staff" | "viewer") => {
-    await supabase.from("business_members").update({ role: r }).eq("id", m.id);
-    load();
-  };
-
   const onDelete = async (id: string) => {
-    if (!confirm("Remove team member?")) return;
+    if (!confirm("Remove this staff member? Their login will lose access to your business.")) return;
     await supabase.from("business_members").delete().eq("id", id);
     load();
   };
 
+  const toggleFeature = (state: FormState, key: string): FormState => ({
+    ...state,
+    allowed_features: state.allowed_features.includes(key)
+      ? state.allowed_features.filter((k) => k !== key)
+      : [...state.allowed_features, key],
+  });
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Team</h1>
-          <p className="text-sm text-muted-foreground">Workers can access your business data based on their role.</p>
+          <h1 className="text-2xl font-bold">Staff</h1>
+          <p className="text-sm text-muted-foreground">
+            Register your staff with login details, salary, and the exact features they can manage.
+          </p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
+        <Dialog open={createOpen} onOpenChange={setCreateOpen}>
           <DialogTrigger asChild>
-            <Button><UserPlus className="mr-1 h-4 w-4" /> Invite member</Button>
+            <Button>
+              <UserPlus className="mr-1 h-4 w-4" /> Register staff
+            </Button>
           </DialogTrigger>
-          <DialogContent>
-            <DialogHeader><DialogTitle>Invite a team member</DialogTitle></DialogHeader>
-            <form onSubmit={onInvite} className="space-y-4">
+          <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Register a staff member</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={onCreate} className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label>Full name</Label>
+                  <Input
+                    value={form.full_name}
+                    onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label>Role</Label>
+                  <Select
+                    value={form.role}
+                    onValueChange={(v) => setForm({ ...form, role: v as FormState["role"] })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="manager">Manager — full access</SelectItem>
+                      <SelectItem value="staff">Staff — only assigned features</SelectItem>
+                      <SelectItem value="viewer">Viewer — read only</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Login email</Label>
+                  <Input
+                    type="email"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    required
+                  />
+                </div>
+                <div>
+                  <Label>Login password</Label>
+                  <Input
+                    type="text"
+                    value={form.password}
+                    onChange={(e) => setForm({ ...form, password: e.target.value })}
+                    placeholder="At least 8 characters"
+                    required
+                  />
+                </div>
+              </div>
+
               <div>
-                <Label>Email</Label>
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-                <p className="mt-1 text-xs text-muted-foreground">
-                  They'll get access automatically when they sign up with this email.
+                <Label>Features this staff can manage</Label>
+                <p className="text-xs text-muted-foreground">
+                  Tick the menus they should see when they log in. Managers always see everything.
                 </p>
+                <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-3">
+                  {FEATURE_OPTIONS.map((f) => (
+                    <label
+                      key={f.key}
+                      className="flex cursor-pointer items-center gap-2 text-sm"
+                    >
+                      <Checkbox
+                        checked={form.allowed_features.includes(f.key)}
+                        onCheckedChange={() => setForm((s) => toggleFeature(s, f.key))}
+                      />
+                      {f.label}
+                    </label>
+                  ))}
+                </div>
               </div>
-              <div>
-                <Label>Role</Label>
-                <Select value={role} onValueChange={(v) => setRole(v as typeof role)}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="manager">Manager — full access</SelectItem>
-                    <SelectItem value="staff">Staff — day-to-day operations</SelectItem>
-                    <SelectItem value="viewer">Viewer — read only</SelectItem>
-                  </SelectContent>
-                </Select>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label>Monthly salary ({currency})</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    value={form.salary}
+                    onChange={(e) => setForm({ ...form, salary: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Bank name</Label>
+                  <Input
+                    value={form.bank_name}
+                    onChange={(e) => setForm({ ...form, bank_name: e.target.value })}
+                  />
+                </div>
+                <div>
+                  <Label>Account number</Label>
+                  <Input
+                    value={form.bank_account_number}
+                    onChange={(e) =>
+                      setForm({ ...form, bank_account_number: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Account holder name</Label>
+                  <Input
+                    value={form.bank_account_name}
+                    onChange={(e) =>
+                      setForm({ ...form, bank_account_name: e.target.value })
+                    }
+                  />
+                </div>
               </div>
-              <Button type="submit" className="w-full"><Plus className="mr-1 h-4 w-4" /> Send invite</Button>
+
+              <Button type="submit" className="w-full" disabled={submitting}>
+                <Plus className="mr-1 h-4 w-4" />
+                {submitting ? "Creating account…" : "Create staff account"}
+              </Button>
+              <p className="text-xs text-muted-foreground">
+                The staff can log in immediately with the email and password above.
+              </p>
             </form>
           </DialogContent>
         </Dialog>
@@ -124,43 +355,52 @@ function Team() {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>Name</TableHead>
               <TableHead>Email</TableHead>
               <TableHead>Role</TableHead>
+              <TableHead>Salary</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
               <TableHead>Active</TableHead>
               <TableHead></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {members.length === 0 ? (
-              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground">No team members yet.</TableCell></TableRow>
+              <TableRow>
+                <TableCell colSpan={7} className="text-center text-muted-foreground">
+                  No staff yet. Click “Register staff” to add your first.
+                </TableCell>
+              </TableRow>
             ) : (
               members.map((m) => (
                 <TableRow key={m.id}>
-                  <TableCell className="font-medium">{m.member_email}</TableCell>
+                  <TableCell className="font-medium">{m.full_name ?? "—"}</TableCell>
+                  <TableCell className="text-xs">{m.member_email}</TableCell>
                   <TableCell>
-                    <Select value={m.role} onValueChange={(v) => onChangeRole(m, v as typeof m.role)}>
-                      <SelectTrigger className="h-8 w-[110px]"><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="manager">Manager</SelectItem>
-                        <SelectItem value="staff">Staff</SelectItem>
-                        <SelectItem value="viewer">Viewer</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Badge variant="outline" className="capitalize">
+                      {m.role}
+                    </Badge>
                   </TableCell>
+                  <TableCell>{m.salary ? format(Number(m.salary)) : "—"}</TableCell>
                   <TableCell>
                     {m.member_user_id ? (
-                      <Badge variant="default">Joined</Badge>
+                      <Badge variant="default">Active login</Badge>
                     ) : (
                       <Badge variant="outline">Pending</Badge>
                     )}
                   </TableCell>
-                  <TableCell className="text-xs">{m.joined_at ? new Date(m.joined_at).toLocaleDateString() : "—"}</TableCell>
                   <TableCell>
                     <Switch checked={m.active} onCheckedChange={(v) => onToggle(m, v)} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="space-x-1 text-right">
+                    <Button variant="ghost" size="icon" onClick={() => setEditing(m)}>
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    {m.member_user_id && (
+                      <Button variant="ghost" size="icon" onClick={() => setPwMember(m)}>
+                        <KeyRound className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button variant="ghost" size="icon" onClick={() => onDelete(m.id)}>
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -171,6 +411,141 @@ function Team() {
           </TableBody>
         </Table>
       </Card>
+
+      {/* Edit dialog */}
+      <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>Edit staff details</DialogTitle>
+          </DialogHeader>
+          {editing && (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div>
+                  <Label>Full name</Label>
+                  <Input
+                    value={editing.full_name ?? ""}
+                    onChange={(e) =>
+                      setEditing({ ...editing, full_name: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Role</Label>
+                  <Select
+                    value={editing.role}
+                    onValueChange={(v) =>
+                      setEditing({ ...editing, role: v as Member["role"] })
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="manager">Manager</SelectItem>
+                      <SelectItem value="staff">Staff</SelectItem>
+                      <SelectItem value="viewer">Viewer</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label>Salary</Label>
+                  <Input
+                    type="number"
+                    value={editing.salary ?? 0}
+                    onChange={(e) =>
+                      setEditing({ ...editing, salary: Number(e.target.value) })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Bank name</Label>
+                  <Input
+                    value={editing.bank_name ?? ""}
+                    onChange={(e) =>
+                      setEditing({ ...editing, bank_name: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Account number</Label>
+                  <Input
+                    value={editing.bank_account_number ?? ""}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        bank_account_number: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label>Account holder name</Label>
+                  <Input
+                    value={editing.bank_account_name ?? ""}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        bank_account_name: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
+              <div>
+                <Label>Features this staff can manage</Label>
+                <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-3">
+                  {FEATURE_OPTIONS.map((f) => {
+                    const allowed = editing.allowed_features ?? [];
+                    const checked = allowed.includes(f.key);
+                    return (
+                      <label
+                        key={f.key}
+                        className="flex cursor-pointer items-center gap-2 text-sm"
+                      >
+                        <Checkbox
+                          checked={checked}
+                          onCheckedChange={() => {
+                            const next = checked
+                              ? allowed.filter((k) => k !== f.key)
+                              : [...allowed, f.key];
+                            setEditing({ ...editing, allowed_features: next });
+                          }}
+                        />
+                        {f.label}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <Button onClick={onSaveEdit} className="w-full">
+                Save changes
+              </Button>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Password reset dialog */}
+      <Dialog open={!!pwMember} onOpenChange={(o) => !o && setPwMember(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Set new password for {pwMember?.full_name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <Input
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="New password (min 8 chars)"
+            />
+            <Button onClick={onResetPassword} className="w-full">
+              Update password
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
