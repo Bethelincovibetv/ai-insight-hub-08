@@ -87,7 +87,8 @@ function todayLocalDate() {
 
 function Expenses() {
   const { user } = useAuth();
-  const { effectiveOwnerId: ownerId } = useAccess();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { format } = useCurrency();
   const [items, setItems] = useState<Expense[]>([]);
   const [open, setOpen] = useState(false);

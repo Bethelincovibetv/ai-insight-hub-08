@@ -57,7 +57,8 @@ function playOrderSound() {
 
 function Orders() {
   const { user } = useAuth();
-  const { effectiveOwnerId: ownerId } = useAccess();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { format } = useCurrency();
   const [orders, setOrders] = useState<Order[]>([]);
   const [items, setItems] = useState<Record<string, Item[]>>({});

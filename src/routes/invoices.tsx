@@ -59,7 +59,8 @@ interface Customer {
 
 function Invoices() {
   const { user } = useAuth();
-  const { effectiveOwnerId: ownerId } = useAccess();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { symbol, format } = useCurrency();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);

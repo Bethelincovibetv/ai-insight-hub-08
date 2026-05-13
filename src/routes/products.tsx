@@ -58,7 +58,8 @@ const schema = z.object({
 
 function Products() {
   const { user } = useAuth();
-  const { effectiveOwnerId: ownerId } = useAccess();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { format, symbol } = useCurrency();
   const [items, setItems] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);

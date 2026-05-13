@@ -67,7 +67,8 @@ function periodRange(p: Period, fromStr: string, toStr: string) {
 
 function TaxCalculator() {
   const { user } = useAuth();
-  const { effectiveOwnerId: ownerId } = useAccess();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { profile } = useProfile();
   const { format, symbol, currency } = useCurrency();
 
