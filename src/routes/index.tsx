@@ -254,9 +254,11 @@ function Landing() {
         </div>
       </section>
 
-      <section className="border-t bg-muted/20 px-4 py-14">
-        <SocialFollow heading="Follow us" subheading="Tips, updates, and stories from real businesses — delivered where you already scroll." />
-      </section>
+      {isEnabled("landing_social") && (
+        <section className="border-t bg-muted/20 px-4 py-14">
+          <SocialFollow heading="Follow us" subheading="Tips, updates, and stories from real businesses — delivered where you already scroll." />
+        </section>
+      )}
 
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">
         © {new Date().getFullYear()} Track Sales AI
