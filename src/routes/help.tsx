@@ -144,13 +144,20 @@ const guides: Guide[] = [
   },
 ];
 
-const catMeta: Record<string, { color: string; icon: typeof BookOpen }> = {
-  products: { color: "from-amber-500/15 to-orange-500/15", icon: Package },
-  sales: { color: "from-emerald-500/15 to-teal-500/15", icon: TrendingUp },
-  money: { color: "from-sky-500/15 to-indigo-500/15", icon: Receipt },
-  team: { color: "from-fuchsia-500/15 to-pink-500/15", icon: Users },
-  ai: { color: "from-violet-500/15 to-purple-500/15", icon: Sparkles },
-  app: { color: "from-slate-500/15 to-gray-500/15", icon: Smartphone },
+import productsImg from "@/assets/guide-products.jpg";
+import salesImg from "@/assets/guide-sales.jpg";
+import moneyImg from "@/assets/guide-money.jpg";
+import teamImg from "@/assets/guide-team.jpg";
+import aiImg from "@/assets/guide-ai.jpg";
+import appImg from "@/assets/guide-app.jpg";
+
+const catMeta: Record<string, { color: string; icon: typeof BookOpen; image: string; tagline: string }> = {
+  products: { color: "from-amber-500/15 to-orange-500/15", icon: Package, image: productsImg, tagline: "Add, restock and organize what you sell." },
+  sales: { color: "from-emerald-500/15 to-teal-500/15", icon: TrendingUp, image: salesImg, tagline: "Record every sale in seconds." },
+  money: { color: "from-sky-500/15 to-indigo-500/15", icon: Receipt, image: moneyImg, tagline: "Invoices, expenses, tax and currency." },
+  team: { color: "from-fuchsia-500/15 to-pink-500/15", icon: Users, image: teamImg, tagline: "Invite staff, chat and assign roles." },
+  ai: { color: "from-violet-500/15 to-purple-500/15", icon: Sparkles, image: aiImg, tagline: "Ask the AI, read smart insights." },
+  app: { color: "from-slate-500/15 to-gray-500/15", icon: Smartphone, image: appImg, tagline: "Notifications, install and account." },
 };
 
 function Help() {
@@ -219,6 +226,24 @@ function Help() {
           );
         })}
       </div>
+
+      {/* Category illustration */}
+      {cat !== "all" && catMeta[cat] && (
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <img
+            src={catMeta[cat].image}
+            alt={`${categories.find((c) => c.id === cat)?.label ?? ""} illustration`}
+            loading="lazy"
+            width={1024}
+            height={640}
+            className="h-36 w-full object-cover sm:h-44"
+          />
+          <div className="p-4">
+            <p className="text-sm font-medium">{categories.find((c) => c.id === cat)?.label}</p>
+            <p className="text-xs text-muted-foreground">{catMeta[cat].tagline}</p>
+          </div>
+        </div>
+      )}
 
       {/* Results */}
       {filtered.length === 0 ? (
