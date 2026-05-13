@@ -117,9 +117,10 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       isSubscriptionActive,
       staffMembership,
       isStaff,
+      effectiveOwnerId: staffMembership?.owner_id ?? user?.id ?? null,
       canUseFeature,
     };
-  }, [activeUntil, isAdmin, isSupportAdmin, loading, staffMembership, subscriptionStatus]);
+  }, [activeUntil, isAdmin, isSupportAdmin, loading, staffMembership, subscriptionStatus, user]);
 
   return <AccessContext.Provider value={value}>{children}</AccessContext.Provider>;
 }
