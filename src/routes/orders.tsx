@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
@@ -56,6 +57,7 @@ function playOrderSound() {
 
 function Orders() {
   const { user } = useAuth();
+  const { effectiveOwnerId: ownerId } = useAccess();
   const { format } = useCurrency();
   const [orders, setOrders] = useState<Order[]>([]);
   const [items, setItems] = useState<Record<string, Item[]>>({});
@@ -66,7 +68,7 @@ function Orders() {
 
   const load = async () => {
     if (!user) return;
-    const { data } = await supabase.from("orders").select("*").eq("owner_id", user.id).order("created_at", { ascending: false });
+    const { data } = await supabase.from("orders").select("*").eq("owner_id", ownerId).order("created_at", { ascending: false });
     const list = (data ?? []) as Order[];
     if (!initLoaded.current) {
       list.forEach(o => seenIds.current.add(o.id));
@@ -79,7 +81,7 @@ function Orders() {
 
   useEffect(() => {
     if (!user) return;
-    const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${user.id}` }, (payload: any) => {
+    const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${ownerId}` }, (payload: any) => {
       if (payload.eventType === "INSERT" && payload.new && !seenIds.current.has(payload.new.id)) {
         seenIds.current.add(payload.new.id);
         playOrderSound();

@@ -7,6 +7,7 @@ import autoTable from "jspdf-autotable";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useProfile } from "@/hooks/useProfile";
 import { useCurrency, type CurrencyCode } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,7 @@ function periodRange(p: Period, fromStr: string, toStr: string) {
 
 function TaxCalculator() {
   const { user } = useAuth();
+  const { effectiveOwnerId: ownerId } = useAccess();
   const { profile } = useProfile();
   const { format, symbol, currency } = useCurrency();
 
@@ -105,8 +107,8 @@ function TaxCalculator() {
     const fromIso = range.from.toISOString();
     const toIso = range.to.toISOString();
     const [salesRes, expRes] = await Promise.all([
-      supabase.from("sales").select("total").eq("user_id", user.id).eq("status", "completed").gte("sold_at", fromIso).lte("sold_at", toIso),
-      supabase.from("expenses").select("amount").eq("user_id", user.id).gte("spent_at", fromIso).lte("spent_at", toIso),
+      supabase.from("sales").select("total").eq("user_id", ownerId).eq("status", "completed").gte("sold_at", fromIso).lte("sold_at", toIso),
+      supabase.from("expenses").select("amount").eq("user_id", ownerId).gte("spent_at", fromIso).lte("spent_at", toIso),
     ]);
     if (salesRes.error) toast.error(salesRes.error.message);
     if (expRes.error) toast.error(expRes.error.message);
