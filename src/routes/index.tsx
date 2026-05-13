@@ -3,12 +3,13 @@ import { useEffect } from "react";
 import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
-import heroImage from "@/assets/hero.png";
+import heroImage from "@/assets/hero-dashboard-mockup.jpg";
 import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
 import aiImage from "@/assets/feature-ai.jpg";
 import logo from "@/assets/logo.png";
 import { SocialFollow } from "@/components/SocialFollow";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 
 export const Route = createFileRoute("/")({
   head: () => ({
