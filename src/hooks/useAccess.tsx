@@ -19,6 +19,8 @@ interface AccessContextValue {
   // Staff context: present when current user is a member of someone else's business
   staffMembership: StaffMembership | null;
   isStaff: boolean;
+  /** The user_id whose data this account operates against. For owners and admins this is auth.uid(); for staff this is the business owner. */
+  effectiveOwnerId: string | null;
   /** Returns true when the current user can access the given feature key. Owners + admins always pass. */
   canUseFeature: (key: string | null | undefined) => boolean;
 }
