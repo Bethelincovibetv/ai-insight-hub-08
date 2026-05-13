@@ -139,52 +139,56 @@ function Landing() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="scroll-mt-28 bg-muted/30 px-4 py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">How it works</h2>
-            <p className="mt-3 text-muted-foreground">Four simple steps. No training needed.</p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {steps.map((s) => (
-              <div key={s.n} className="rounded-2xl border bg-card p-6">
-                <div
-                  className="mb-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-primary-foreground"
-                  style={{ background: "var(--gradient-primary)" }}
-                >
-                  {s.n}
+      {isEnabled("landing_how_it_works") && (
+        <section id="how-it-works" className="scroll-mt-28 bg-muted/30 px-4 py-16">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-10 text-center">
+              <h2 className="text-3xl font-bold tracking-tight md:text-4xl">How it works</h2>
+              <p className="mt-3 text-muted-foreground">Four simple steps. No training needed.</p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {steps.map((s) => (
+                <div key={s.n} className="rounded-2xl border bg-card p-6">
+                  <div
+                    className="mb-3 flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold text-primary-foreground"
+                    style={{ background: "var(--gradient-primary)" }}
+                  >
+                    {s.n}
+                  </div>
+                  <h3 className="font-semibold">{s.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
                 </div>
-                <h3 className="font-semibold">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{s.desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Features */}
-      <section id="features" className="scroll-mt-28 px-4 py-16">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Everything you need to grow</h2>
-            <p className="mt-3 text-muted-foreground">Made for shop owners, not for accountants.</p>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, desc }) => (
-              <div
-                key={title}
-                className="rounded-2xl border bg-card p-6 transition-shadow hover:shadow-md"
-              >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
-                  <Icon className="h-5 w-5" />
+      {isEnabled("landing_features") && (
+        <section id="features" className="scroll-mt-28 px-4 py-16">
+          <div className="mx-auto max-w-6xl">
+            <div className="mb-10 text-center">
+              <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Everything you need to grow</h2>
+              <p className="mt-3 text-muted-foreground">Made for shop owners, not for accountants.</p>
+            </div>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, desc }) => (
+                <div
+                  key={title}
+                  className="rounded-2xl border bg-card p-6 transition-shadow hover:shadow-md"
+                >
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="font-semibold">{title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
                 </div>
-                <h3 className="font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Image showcase */}
       <section id="showcase" className="scroll-mt-28 bg-muted/30 px-4 py-16">
