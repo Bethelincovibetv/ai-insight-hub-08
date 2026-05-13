@@ -67,7 +67,7 @@ function Orders() {
   const initLoaded = useRef(false);
 
   const load = async () => {
-    if (!user) return;
+    if (!user || !ownerId) return;
     const { data } = await supabase.from("orders").select("*").eq("owner_id", ownerId).order("created_at", { ascending: false });
     const list = (data ?? []) as Order[];
     if (!initLoaded.current) {
@@ -77,10 +77,10 @@ function Orders() {
     setOrders(list);
   };
 
-  useEffect(() => { load(); }, [user]);
+  useEffect(() => { load(); }, [user, ownerId]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !ownerId) return;
     const ch = supabase.channel("orders-rt").on("postgres_changes", { event: "*", schema: "public", table: "orders", filter: `owner_id=eq.${ownerId}` }, (payload: any) => {
       if (payload.eventType === "INSERT" && payload.new && !seenIds.current.has(payload.new.id)) {
         seenIds.current.add(payload.new.id);
@@ -90,7 +90,7 @@ function Orders() {
       load();
     }).subscribe();
     return () => { supabase.removeChannel(ch); };
-  }, [user]);
+  }, [user, ownerId]);
 
   const toggle = async (id: string) => {
     if (expanded === id) { setExpanded(null); return; }
