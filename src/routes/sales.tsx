@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,6 +78,8 @@ const schema = z.object({
 
 function Sales() {
   const { user } = useAuth();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { format, symbol } = useCurrency();
   const [items, setItems] = useState<Sale[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -94,14 +97,14 @@ function Sales() {
       supabase
         .from("sales")
         .select("id, quantity, unit_price, total, sold_at, status, customers(name), products(name)")
-        .eq("user_id", user.id)
+        .eq("user_id", ownerId)
         .order("sold_at", { ascending: false }),
       supabase
         .from("products")
         .select("id, name, price, stock, category, sku")
-        .eq("user_id", user.id)
+        .eq("user_id", ownerId)
         .order("name"),
-      supabase.from("customers").select("id, name").eq("user_id", user.id).order("name"),
+      supabase.from("customers").select("id, name").eq("user_id", ownerId).order("name"),
     ]);
     if (s.error) toast.error(s.error.message);
     else setItems((s.data ?? []) as unknown as Sale[]);
@@ -146,7 +149,7 @@ function Sales() {
     }
     const total = parsed.data.quantity * parsed.data.unit_price;
     const insertPayload = {
-      user_id: user.id,
+      user_id: ownerId,
       customer_id: parsed.data.customer_id,
       product_id: parsed.data.product_id,
       quantity: parsed.data.quantity,

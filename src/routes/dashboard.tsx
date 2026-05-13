@@ -4,6 +4,7 @@ import { DollarSign, Users, Package, AlertTriangle, TrendingUp, HeartPulse } fro
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { OnlineBusinesses } from "@/components/OnlineBusinesses";
 
@@ -26,16 +27,17 @@ interface Stats {
 
 function Dashboard() {
   const { user } = useAuth();
+  const { effectiveOwnerId } = useAccess();
   const { format } = useCurrency();
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !effectiveOwnerId) return;
     (async () => {
       const [salesRes, custRes, prodRes] = await Promise.all([
-        supabase.from("sales").select("total, product_id, products(name)").eq("user_id", user.id),
-        supabase.from("customers").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-        supabase.from("products").select("id, name, stock, low_stock_threshold").eq("user_id", user.id),
+        supabase.from("sales").select("total, product_id, products(name)").eq("user_id", effectiveOwnerId),
+        supabase.from("customers").select("id", { count: "exact", head: true }).eq("user_id", effectiveOwnerId),
+        supabase.from("products").select("id, name, stock, low_stock_threshold").eq("user_id", effectiveOwnerId),
       ]);
       const sales = (salesRes.data ?? []) as Array<{ total: number; product_id: string | null; products: { name: string } | null }>;
       const products = prodRes.data ?? [];
@@ -59,7 +61,7 @@ function Dashboard() {
         topProducts,
       });
     })();
-  }, [user]);
+  }, [user, effectiveOwnerId]);
 
   const cards = [
     { label: "Revenue", value: format(stats?.revenue ?? 0), icon: DollarSign, tone: "primary" },

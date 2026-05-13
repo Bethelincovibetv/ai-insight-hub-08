@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,6 +57,8 @@ const schema = z.object({
 
 function Customers() {
   const { user } = useAuth();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const [items, setItems] = useState<Customer[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Customer | null>(null);
@@ -65,7 +68,7 @@ function Customers() {
     const { data, error } = await supabase
       .from("customers")
       .select("*")
-      .eq("user_id", user.id)
+      .eq("user_id", ownerId)
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     else setItems((data ?? []) as Customer[]);
@@ -92,7 +95,7 @@ function Customers() {
       return;
     }
     const payload = {
-      user_id: user.id,
+      user_id: ownerId,
       name: parsed.data.name,
       email: parsed.data.email || null,
       phone: parsed.data.phone || null,

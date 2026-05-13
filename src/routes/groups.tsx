@@ -4,6 +4,7 @@ import { Plus, Trash2, Users, Megaphone } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,8 @@ interface Membership { group_id: string; customer_id: string }
 
 function Groups() {
   const { user } = useAuth();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const [groups, setGroups] = useState<Group[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [memberships, setMemberships] = useState<Membership[]>([]);
@@ -35,8 +38,8 @@ function Groups() {
   const load = async () => {
     if (!user) return;
     const [{ data: gs }, { data: cs }, { data: ms }] = await Promise.all([
-      supabase.from("customer_groups").select("*").eq("user_id", user.id).order("created_at", { ascending: false }),
-      supabase.from("customers").select("id,name,email,phone").eq("user_id", user.id).order("name"),
+      supabase.from("customer_groups").select("*").eq("user_id", ownerId).order("created_at", { ascending: false }),
+      supabase.from("customers").select("id,name,email,phone").eq("user_id", ownerId).order("name"),
       supabase.from("customer_group_members").select("group_id,customer_id"),
     ]);
     setGroups((gs ?? []) as Group[]);
@@ -53,7 +56,7 @@ function Groups() {
     const name = String(fd.get("name") ?? "").trim();
     const description = String(fd.get("description") ?? "").trim();
     if (!name) return toast.error("Name required");
-    const { data, error } = await supabase.from("customer_groups").insert({ user_id: user.id, name, description: description || null }).select().single();
+    const { data, error } = await supabase.from("customer_groups").insert({ user_id: ownerId, name, description: description || null }).select().single();
     if (error) return toast.error(error.message);
     toast.success("Group created");
     setNewOpen(false);

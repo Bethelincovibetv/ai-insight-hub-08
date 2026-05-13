@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,6 +87,8 @@ function todayLocalDate() {
 
 function Expenses() {
   const { user } = useAuth();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { format } = useCurrency();
   const [items, setItems] = useState<Expense[]>([]);
   const [open, setOpen] = useState(false);
@@ -96,7 +99,7 @@ function Expenses() {
     const { data, error } = await supabase
       .from("expenses")
       .select("*")
-      .eq("user_id", user.id)
+      .eq("user_id", ownerId)
       .order("spent_at", { ascending: false });
     if (error) toast.error(error.message);
     else setItems((data ?? []) as Expense[]);
@@ -122,7 +125,7 @@ function Expenses() {
       return;
     }
     const payload = {
-      user_id: user.id,
+      user_id: ownerId,
       title: parsed.data.title,
       category: parsed.data.category || null,
       amount: parsed.data.amount,

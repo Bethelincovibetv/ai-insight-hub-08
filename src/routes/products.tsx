@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,8 @@ const schema = z.object({
 
 function Products() {
   const { user } = useAuth();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { format, symbol } = useCurrency();
   const [items, setItems] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
@@ -80,7 +83,7 @@ function Products() {
     setUploading(true);
     try {
       const ext = imageFile.name.split(".").pop()?.toLowerCase() || "jpg";
-      const path = `${user.id}/${productId}-${Date.now()}.${ext}`;
+      const path = `${ownerId}/${productId}-${Date.now()}.${ext}`;
       const { error } = await supabase.storage.from("product-images").upload(path, imageFile, {
         cacheControl: "3600", upsert: true, contentType: imageFile.type,
       });
@@ -95,7 +98,7 @@ function Products() {
     const { data, error } = await supabase
       .from("products")
       .select("*")
-      .eq("user_id", user.id)
+      .eq("user_id", ownerId)
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
     else setItems((data ?? []) as Product[]);
@@ -125,7 +128,7 @@ function Products() {
     const restockedAtIso = createdAt ? new Date(createdAt).toISOString() : new Date().toISOString();
     const isAvailable = fd.get("is_available") !== null;
     const payload = {
-      user_id: user.id,
+      user_id: ownerId,
       name: parsed.data.name,
       sku: parsed.data.sku || null,
       category: parsed.data.category || null,
@@ -152,7 +155,7 @@ function Products() {
     }
     if (!editing && parsed.data.stock > 0) {
       await supabase.from("product_restock_logs").insert({
-        user_id: user.id,
+        user_id: ownerId,
         product_id: saved.id,
         quantity: parsed.data.stock,
         restocked_at: restockedAtIso,
@@ -173,7 +176,7 @@ function Products() {
     if (restockQty <= 0) return toast.error("Enter quantity");
     const iso = new Date(restockDate).toISOString();
     const { error: e1 } = await supabase.from("product_restock_logs").insert({
-      user_id: user.id,
+      user_id: ownerId,
       product_id: restockOpen.id,
       quantity: restockQty,
       restocked_at: iso,

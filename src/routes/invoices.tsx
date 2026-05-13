@@ -15,6 +15,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { toast } from "sonner";
 import { generateInvoicePdf } from "@/lib/invoicePdf";
@@ -58,6 +59,8 @@ interface Customer {
 
 function Invoices() {
   const { user } = useAuth();
+  const _access = useAccess();
+  const ownerId: string = _access.effectiveOwnerId ?? user?.id ?? "";
   const { symbol, format } = useCurrency();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -120,7 +123,7 @@ function Invoices() {
     const { data: inv, error } = await supabase
       .from("invoices")
       .insert({
-        user_id: user.id,
+        user_id: ownerId,
         customer_id: customerId,
         invoice_number: number,
         status,

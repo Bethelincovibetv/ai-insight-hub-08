@@ -19,6 +19,8 @@ interface AccessContextValue {
   // Staff context: present when current user is a member of someone else's business
   staffMembership: StaffMembership | null;
   isStaff: boolean;
+  /** The user_id whose data this account operates against. For owners and admins this is auth.uid(); for staff this is the business owner. */
+  effectiveOwnerId: string | null;
   /** Returns true when the current user can access the given feature key. Owners + admins always pass. */
   canUseFeature: (key: string | null | undefined) => boolean;
 }
@@ -57,31 +59,35 @@ export function AccessProvider({ children }: { children: ReactNode }) {
     }
 
     setLoading(true);
-    Promise.all([
-      supabase.from("user_roles").select("role").eq("user_id", user.id),
-      supabase
-        .from("subscriptions")
-        .select("status, active_until")
-        .eq("user_id", user.id)
-        .maybeSingle(),
-      supabase
-        .from("business_members")
-        .select("id, owner_id, role, allowed_features")
-        .eq("member_user_id", user.id)
-        .eq("active", true)
-        .maybeSingle(),
-    ]).then(([rolesResult, subscriptionResult, memResult]) => {
+    (async () => {
+      const [rolesResult, memResult] = await Promise.all([
+        supabase.from("user_roles").select("role").eq("user_id", user.id),
+        supabase
+          .from("business_members")
+          .select("id, owner_id, role, allowed_features")
+          .eq("member_user_id", user.id)
+          .eq("active", true)
+          .maybeSingle(),
+      ]);
       if (cancelled) return;
       const roles = (rolesResult.data ?? []).map((r) => r.role);
+      const mem = memResult.data as StaffMembership | null;
+      const staff = mem && mem.owner_id !== user.id ? mem : null;
+      // Subscription belongs to the business: when staff, fetch the owner's.
+      const subUserId = staff?.owner_id ?? user.id;
+      const { data: subscriptionData } = await supabase
+        .from("subscriptions")
+        .select("status, active_until")
+        .eq("user_id", subUserId)
+        .maybeSingle();
+      if (cancelled) return;
       setIsAdmin(roles.includes("admin"));
       setIsSupportAdmin(roles.includes("admin") || roles.includes("support_admin"));
-      setSubscriptionStatus(subscriptionResult.data?.status ?? "inactive");
-      setActiveUntil(subscriptionResult.data?.active_until ?? null);
-      const mem = memResult.data as StaffMembership | null;
-      // Owner of own business has owner_id === user.id; treat that as not-staff.
-      setStaffMembership(mem && mem.owner_id !== user.id ? mem : null);
+      setSubscriptionStatus(subscriptionData?.status ?? "inactive");
+      setActiveUntil(subscriptionData?.active_until ?? null);
+      setStaffMembership(staff);
       setLoading(false);
-    });
+    })();
 
     return () => {
       cancelled = true;
@@ -111,9 +117,10 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       isSubscriptionActive,
       staffMembership,
       isStaff,
+      effectiveOwnerId: staffMembership?.owner_id ?? user?.id ?? null,
       canUseFeature,
     };
-  }, [activeUntil, isAdmin, isSupportAdmin, loading, staffMembership, subscriptionStatus]);
+  }, [activeUntil, isAdmin, isSupportAdmin, loading, staffMembership, subscriptionStatus, user]);
 
   return <AccessContext.Provider value={value}>{children}</AccessContext.Provider>;
 }
