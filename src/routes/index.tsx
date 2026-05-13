@@ -63,6 +63,7 @@ const steps = [
 function Landing() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { isEnabled } = usePlatformSettings();
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard" });
