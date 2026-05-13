@@ -227,6 +227,24 @@ function Help() {
         })}
       </div>
 
+      {/* Category illustration */}
+      {cat !== "all" && catMeta[cat] && (
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+          <img
+            src={catMeta[cat].image}
+            alt={`${categories.find((c) => c.id === cat)?.label ?? ""} illustration`}
+            loading="lazy"
+            width={1024}
+            height={640}
+            className="h-36 w-full object-cover sm:h-44"
+          />
+          <div className="p-4">
+            <p className="text-sm font-medium">{categories.find((c) => c.id === cat)?.label}</p>
+            <p className="text-xs text-muted-foreground">{catMeta[cat].tagline}</p>
+          </div>
+        </div>
+      )}
+
       {/* Results */}
       {filtered.length === 0 ? (
         <Card className="flex flex-col items-center gap-3 p-8 text-center">
