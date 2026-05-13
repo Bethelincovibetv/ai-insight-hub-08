@@ -116,7 +116,7 @@ function Orders() {
         <p className="text-sm text-muted-foreground">{orders.length} total — {orders.filter(o => o.status === "new").length} new</p>
       </div>
 
-      <Announcements ownerId={user?.id} />
+      <Announcements ownerId={ownerId ?? undefined} />
 
       <div className="flex gap-2 overflow-x-auto">
         {["all", ...STATUSES].map(s => (
