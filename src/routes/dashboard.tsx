@@ -4,6 +4,7 @@ import { DollarSign, Users, Package, AlertTriangle, TrendingUp, HeartPulse } fro
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
+import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { OnlineBusinesses } from "@/components/OnlineBusinesses";
 
