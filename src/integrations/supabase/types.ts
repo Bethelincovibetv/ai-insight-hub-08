@@ -14,6 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          created_at: string
+          created_by: string
+          customer_email: string | null
+          customer_name: string | null
+          customer_phone: string | null
+          description: string | null
+          duration_minutes: number
+          id: string
+          kind: string
+          location: string | null
+          owner_id: string
+          reminder_sent: boolean
+          scheduled_at: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          kind?: string
+          location?: string | null
+          owner_id: string
+          reminder_sent?: boolean
+          scheduled_at: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          customer_email?: string | null
+          customer_name?: string | null
+          customer_phone?: string | null
+          description?: string | null
+          duration_minutes?: number
+          id?: string
+          kind?: string
+          location?: string | null
+          owner_id?: string
+          reminder_sent?: boolean
+          scheduled_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       business_members: {
         Row: {
           active: boolean
