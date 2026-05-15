@@ -86,7 +86,19 @@ function Appointments() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Appointment | null>(null);
 
-  const empty = useMemo(
+  type FormState = {
+    title: string;
+    description: string;
+    customer_name: string;
+    customer_phone: string;
+    customer_email: string;
+    location: string;
+    scheduled_at: string;
+    duration_minutes: number;
+    kind: "business" | "personal";
+    status: "scheduled" | "completed" | "cancelled" | "no_show";
+  };
+  const empty = useMemo<FormState>(
     () => ({
       title: "",
       description: "",
@@ -96,12 +108,12 @@ function Appointments() {
       location: "",
       scheduled_at: format(new Date(Date.now() + 60 * 60 * 1000), "yyyy-MM-dd'T'HH:mm"),
       duration_minutes: 30,
-      kind: "business" as const,
-      status: "scheduled" as const,
+      kind: "business",
+      status: "scheduled",
     }),
     [],
   );
-  const [form, setForm] = useState(empty);
+  const [form, setForm] = useState<FormState>(empty);
 
   const load = async () => {
     if (!ownerId) return;
