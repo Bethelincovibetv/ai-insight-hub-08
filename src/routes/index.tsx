@@ -15,7 +15,7 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Track Sales AI — AI CRM & Sales Tracker for Small Business" },
-      { name: "description", content: "Run your shop with clarity. Track Sales AI helps small businesses manage customers, products, stock and sales with AI-powered insights. Book a demo today." },
+      { name: "description", content: "Run your hustle with clarity. Track Sales AI helps small businesses manage customers, products, stock and sales with AI-powered insights. Book a demo today." },
       { property: "og:title", content: "Track Sales AI — AI CRM & Sales Tracker" },
       { property: "og:description", content: "AI-powered CRM for small business. Manage customers, stock and sales in one simple app." },
       { property: "og:image", content: "/og-image.png" },
