@@ -91,7 +91,7 @@ function Landing() {
               <Sparkles className="h-3 w-3" /> Built for small businesses
             </div>
             <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
-              Run your shop with{" "}
+              Run your hustle with{" "}
               <span
                 className="bg-clip-text text-transparent"
                 style={{ backgroundImage: "var(--gradient-primary)" }}
