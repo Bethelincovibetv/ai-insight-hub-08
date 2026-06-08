@@ -143,7 +143,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           return (
             <Link
               key={to}
-              to={locked ? "/subscription" : to}
+              to={(locked ? "/subscription" : to) as string}
               onClick={onNavigate}
               className={className}
             >
