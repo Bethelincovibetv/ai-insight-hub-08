@@ -72,17 +72,8 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="flex items-center gap-2">
-            <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-            <span className="text-lg font-semibold">Track Sales AI</span>
-          </div>
-          <Button asChild size="sm">
-            <Link to="/auth">Sign in</Link>
-          </Button>
-        </div>
-      </header>
+      <LandingNav />
+
 
       {/* Hero */}
       <section className="px-4 py-16 md:py-24">
