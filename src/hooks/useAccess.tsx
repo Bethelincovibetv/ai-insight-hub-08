@@ -16,6 +16,10 @@ interface AccessContextValue {
   subscriptionStatus: string;
   activeUntil: string | null;
   isSubscriptionActive: boolean;
+  /** True when the active access is the free 1-month trial (not a paid subscription). */
+  isOnFreeTrial: boolean;
+  /** ISO end of the free trial window (30 days after the owner's account was created). */
+  trialEndsAt: string | null;
   // Staff context: present when current user is a member of someone else's business
   staffMembership: StaffMembership | null;
   isStaff: boolean;
