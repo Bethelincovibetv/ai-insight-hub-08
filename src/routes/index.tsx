@@ -10,6 +10,7 @@ import aiImage from "@/assets/feature-ai.jpg";
 import logo from "@/assets/logo.png";
 import { SocialFollow } from "@/components/SocialFollow";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { LandingNav } from "@/components/LandingNav";
 
 export const Route = createFileRoute("/")({
   head: () => ({
