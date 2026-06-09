@@ -7,7 +7,7 @@ import heroImage from "@/assets/hero-dashboard-mockup.jpg";
 import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
 import aiImage from "@/assets/feature-ai.jpg";
-import logo from "@/assets/logo.png";
+
 import { SocialFollow } from "@/components/SocialFollow";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { LandingNav } from "@/components/LandingNav";
