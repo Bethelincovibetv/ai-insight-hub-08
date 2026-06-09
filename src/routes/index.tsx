@@ -110,10 +110,15 @@ function Landing() {
                   how TracksalesAI helps your business growth and expansion.
                 </li>
                 <li>
-                  You sign up and pay your $1 monthly fee or $12 yearly fee to begin.
+                  You sign up and <strong className="text-foreground">start your 1-month free trial</strong> —
+                  no card required. You get full access to every feature for the whole month.
                 </li>
                 <li>
-                  You start using TracksalesAI to grow your business.
+                  After the free trial, you choose a plan that fits your business on the{" "}
+                  <Link to="/pricing" className="font-medium text-primary hover:underline">Pricing page</Link>.
+                </li>
+                <li>
+                  You keep using TracksalesAI to grow your business.
                 </li>
               </ol>
             </div>
