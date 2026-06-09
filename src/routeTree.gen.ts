@@ -17,6 +17,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as InvoicesRouteImport } from './routes/invoices'
@@ -86,6 +87,11 @@ const ReportsRoute = ReportsRouteImport.update({
 const ProductsRoute = ProductsRouteImport.update({
   id: '/products',
   path: '/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
+  '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
@@ -296,6 +303,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
+  '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
@@ -337,6 +345,7 @@ export interface FileRoutesById {
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
+  '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
@@ -379,6 +388,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/notifications'
     | '/orders'
+    | '/pricing'
     | '/products'
     | '/reports'
     | '/sales'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/notifications'
     | '/orders'
+    | '/pricing'
     | '/products'
     | '/reports'
     | '/sales'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/notifications'
     | '/orders'
+    | '/pricing'
     | '/products'
     | '/reports'
     | '/sales'
@@ -500,6 +512,7 @@ export interface RootRouteChildren {
   InvoicesRoute: typeof InvoicesRoute
   NotificationsRoute: typeof NotificationsRouteWithChildren
   OrdersRoute: typeof OrdersRoute
+  PricingRoute: typeof PricingRoute
   ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   SalesRoute: typeof SalesRoute
@@ -568,6 +581,13 @@ declare module '@tanstack/react-router' {
       path: '/products'
       fullPath: '/products'
       preLoaderRoute: typeof ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders': {
@@ -842,6 +862,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvoicesRoute: InvoicesRoute,
   NotificationsRoute: NotificationsRouteWithChildren,
   OrdersRoute: OrdersRoute,
+  PricingRoute: PricingRoute,
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SalesRoute: SalesRoute,
