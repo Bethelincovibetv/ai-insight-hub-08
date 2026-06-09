@@ -17,6 +17,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ProductsRouteImport } from './routes/products'
+import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as InvoicesRouteImport } from './routes/invoices'
@@ -24,6 +25,7 @@ import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as GroupsRouteImport } from './routes/groups'
 import { Route as FeedbackRouteImport } from './routes/feedback'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
@@ -88,6 +90,11 @@ const ProductsRoute = ProductsRouteImport.update({
   path: '/products',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrdersRoute = OrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -121,6 +128,11 @@ const GroupsRoute = GroupsRouteImport.update({
 const FeedbackRoute = FeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExpensesRoute = ExpensesRouteImport.update({
@@ -249,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
+  '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
   '/groups': typeof GroupsRoute
   '/help': typeof HelpRoute
@@ -256,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
+  '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
@@ -289,6 +303,7 @@ export interface FileRoutesByTo {
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
+  '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
   '/groups': typeof GroupsRoute
   '/help': typeof HelpRoute
@@ -296,6 +311,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
+  '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
@@ -330,6 +346,7 @@ export interface FileRoutesById {
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
+  '/faq': typeof FaqRoute
   '/feedback': typeof FeedbackRoute
   '/groups': typeof GroupsRoute
   '/help': typeof HelpRoute
@@ -337,6 +354,7 @@ export interface FileRoutesById {
   '/invoices': typeof InvoicesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
+  '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/sales': typeof SalesRoute
@@ -372,6 +390,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/expenses'
+    | '/faq'
     | '/feedback'
     | '/groups'
     | '/help'
@@ -379,6 +398,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/notifications'
     | '/orders'
+    | '/pricing'
     | '/products'
     | '/reports'
     | '/sales'
@@ -412,6 +432,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/expenses'
+    | '/faq'
     | '/feedback'
     | '/groups'
     | '/help'
@@ -419,6 +440,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/notifications'
     | '/orders'
+    | '/pricing'
     | '/products'
     | '/reports'
     | '/sales'
@@ -452,6 +474,7 @@ export interface FileRouteTypes {
     | '/customers'
     | '/dashboard'
     | '/expenses'
+    | '/faq'
     | '/feedback'
     | '/groups'
     | '/help'
@@ -459,6 +482,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/notifications'
     | '/orders'
+    | '/pricing'
     | '/products'
     | '/reports'
     | '/sales'
@@ -493,6 +517,7 @@ export interface RootRouteChildren {
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
   ExpensesRoute: typeof ExpensesRoute
+  FaqRoute: typeof FaqRoute
   FeedbackRoute: typeof FeedbackRoute
   GroupsRoute: typeof GroupsRoute
   HelpRoute: typeof HelpRoute
@@ -500,6 +525,7 @@ export interface RootRouteChildren {
   InvoicesRoute: typeof InvoicesRoute
   NotificationsRoute: typeof NotificationsRouteWithChildren
   OrdersRoute: typeof OrdersRoute
+  PricingRoute: typeof PricingRoute
   ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   SalesRoute: typeof SalesRoute
@@ -570,6 +596,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/orders': {
       id: '/orders'
       path: '/orders'
@@ -617,6 +650,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/feedback'
       preLoaderRoute: typeof FeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/expenses': {
@@ -835,6 +875,7 @@ const rootRouteChildren: RootRouteChildren = {
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
   ExpensesRoute: ExpensesRoute,
+  FaqRoute: FaqRoute,
   FeedbackRoute: FeedbackRoute,
   GroupsRoute: GroupsRoute,
   HelpRoute: HelpRoute,
@@ -842,6 +883,7 @@ const rootRouteChildren: RootRouteChildren = {
   InvoicesRoute: InvoicesRoute,
   NotificationsRoute: NotificationsRouteWithChildren,
   OrdersRoute: OrdersRoute,
+  PricingRoute: PricingRoute,
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   SalesRoute: SalesRoute,

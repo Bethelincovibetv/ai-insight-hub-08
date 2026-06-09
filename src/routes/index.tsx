@@ -7,9 +7,10 @@ import heroImage from "@/assets/hero-dashboard-mockup.jpg";
 import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
 import aiImage from "@/assets/feature-ai.jpg";
-import logo from "@/assets/logo.png";
+
 import { SocialFollow } from "@/components/SocialFollow";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { LandingNav } from "@/components/LandingNav";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -71,17 +72,8 @@ function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <div className="flex items-center gap-2">
-            <img src={logo} alt="Track Sales AI logo" width={32} height={32} className="h-8 w-8 rounded-lg object-contain" />
-            <span className="text-lg font-semibold">Track Sales AI</span>
-          </div>
-          <Button asChild size="sm">
-            <Link to="/auth">Sign in</Link>
-          </Button>
-        </div>
-      </header>
+      <LandingNav />
+
 
       {/* Hero */}
       <section className="px-4 py-16 md:py-24">
@@ -118,10 +110,15 @@ function Landing() {
                   how TracksalesAI helps your business growth and expansion.
                 </li>
                 <li>
-                  You sign up and pay your $1 monthly fee or $12 yearly fee to begin.
+                  You sign up and <strong className="text-foreground">start your 1-month free trial</strong> —
+                  no card required. You get full access to every feature for the whole month.
                 </li>
                 <li>
-                  You start using TracksalesAI to grow your business.
+                  After the free trial, you choose a plan that fits your business on the{" "}
+                  <Link to="/pricing" className="font-medium text-primary hover:underline">Pricing page</Link>.
+                </li>
+                <li>
+                  You keep using TracksalesAI to grow your business.
                 </li>
               </ol>
             </div>
