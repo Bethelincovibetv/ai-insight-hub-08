@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
+import { useAccess } from "@/hooks/useAccess";
 import { toast } from "sonner";
 import { Copy, CreditCard } from "lucide-react";
 import { format as formatDate } from "date-fns";
@@ -23,6 +24,7 @@ interface Claim { id: string; reference: string | null; amount_paid: number | nu
 
 function Subscription() {
   const { user } = useAuth();
+  const { isOnFreeTrial, trialEndsAt } = useAccess();
   const [pay, setPay] = useState<PaySettings | null>(null);
   const [sub, setSub] = useState<Sub | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
@@ -75,13 +77,26 @@ function Subscription() {
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-bold"><CreditCard className="h-6 w-6" /> Subscription</h1>
-        <p className="text-sm text-muted-foreground">Track Sales AI is $1/month. Pay via bank transfer; admin will activate your account.</p>
+        <p className="text-sm text-muted-foreground">Every new account gets a free 1-month trial. After that, keep your access active by paying the monthly fee set by the admin.</p>
       </div>
+
+      {isOnFreeTrial && trialEndsAt && (
+        <Card className="border-primary/40 bg-primary/5">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">Free trial
+              <Badge>Active</Badge>
+            </CardTitle>
+            <CardDescription>
+              You're on the free 1-month trial. Trial ends {formatDate(new Date(trialEndsAt), "PPP")} ({Math.max(0, Math.ceil((new Date(trialEndsAt).getTime() - Date.now()) / 86400000))} days left). Pay below to continue without interruption.
+            </CardDescription>
+          </CardHeader>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">Status
-            <Badge variant={isActive ? "default" : "secondary"}>{isActive ? "Active" : (sub?.status ?? "inactive")}</Badge>
+            <Badge variant={isActive ? "default" : isOnFreeTrial ? "outline" : "secondary"}>{isActive ? "Active" : isOnFreeTrial ? "Trial" : (sub?.status ?? "inactive")}</Badge>
           </CardTitle>
           {sub?.active_until && (
             <CardDescription>Active until {formatDate(new Date(sub.active_until), "PPP")}</CardDescription>
