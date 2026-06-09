@@ -24,6 +24,7 @@ interface Claim { id: string; reference: string | null; amount_paid: number | nu
 
 function Subscription() {
   const { user } = useAuth();
+  const { isOnFreeTrial, trialEndsAt } = useAccess();
   const [pay, setPay] = useState<PaySettings | null>(null);
   const [sub, setSub] = useState<Sub | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
