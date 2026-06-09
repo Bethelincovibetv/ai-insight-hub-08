@@ -39,6 +39,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   const [subscriptionStatus, setSubscriptionStatus] = useState("inactive");
   const [activeUntil, setActiveUntil] = useState<string | null>(null);
   const [staffMembership, setStaffMembership] = useState<StaffMembership | null>(null);
+  const [ownerCreatedAt, setOwnerCreatedAt] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -56,6 +57,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       setSubscriptionStatus("inactive");
       setActiveUntil(null);
       setStaffMembership(null);
+      setOwnerCreatedAt(null);
       setLoading(false);
       return () => {
         cancelled = true;
@@ -77,19 +79,18 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       const roles = (rolesResult.data ?? []).map((r) => r.role);
       const mem = memResult.data as StaffMembership | null;
       const staff = mem && mem.owner_id !== user.id ? mem : null;
-      // Subscription belongs to the business: when staff, fetch the owner's.
       const subUserId = staff?.owner_id ?? user.id;
-      const { data: subscriptionData } = await supabase
-        .from("subscriptions")
-        .select("status, active_until")
-        .eq("user_id", subUserId)
-        .maybeSingle();
+      const [{ data: subscriptionData }, { data: profileData }] = await Promise.all([
+        supabase.from("subscriptions").select("status, active_until").eq("user_id", subUserId).maybeSingle(),
+        supabase.from("profiles").select("created_at").eq("id", subUserId).maybeSingle(),
+      ]);
       if (cancelled) return;
       setIsAdmin(roles.includes("admin"));
       setIsSupportAdmin(roles.includes("admin") || roles.includes("support_admin"));
       setSubscriptionStatus(subscriptionData?.status ?? "inactive");
       setActiveUntil(subscriptionData?.active_until ?? null);
       setStaffMembership(staff);
+      setOwnerCreatedAt(profileData?.created_at ?? user.created_at ?? null);
       setLoading(false);
     })();
 
@@ -99,15 +100,21 @@ export function AccessProvider({ children }: { children: ReactNode }) {
   }, [authLoading, user]);
 
   const value = useMemo<AccessContextValue>(() => {
-    const isSubscriptionActive =
+    const paidActive =
       subscriptionStatus === "active" && !!activeUntil && new Date(activeUntil) > new Date();
+
+    // Free 1-month trial: 30 days from owner's account creation.
+    const trialEndsAt = ownerCreatedAt
+      ? new Date(new Date(ownerCreatedAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+    const trialActive = !paidActive && !!trialEndsAt && new Date(trialEndsAt) > new Date();
+    const isSubscriptionActive = paidActive || trialActive;
 
     const isStaff = !!staffMembership;
     const canUseFeature = (key: string | null | undefined) => {
       if (!key) return true;
       if (isAdmin) return true;
-      if (!isStaff) return true; // owner — gating happens via platform_settings only
-      // managers always have everything
+      if (!isStaff) return true;
       if (staffMembership?.role === "manager") return true;
       return staffMembership?.allowed_features?.includes(key) ?? false;
     };
@@ -116,15 +123,17 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       loading,
       isAdmin,
       isSupportAdmin,
-      subscriptionStatus,
+      subscriptionStatus: paidActive ? subscriptionStatus : trialActive ? "trialing" : subscriptionStatus,
       activeUntil,
       isSubscriptionActive,
+      isOnFreeTrial: trialActive,
+      trialEndsAt,
       staffMembership,
       isStaff,
       effectiveOwnerId: staffMembership?.owner_id ?? user?.id ?? null,
       canUseFeature,
     };
-  }, [activeUntil, isAdmin, isSupportAdmin, loading, staffMembership, subscriptionStatus, user]);
+  }, [activeUntil, isAdmin, isSupportAdmin, loading, ownerCreatedAt, staffMembership, subscriptionStatus, user]);
 
   return <AccessContext.Provider value={value}>{children}</AccessContext.Provider>;
 }
