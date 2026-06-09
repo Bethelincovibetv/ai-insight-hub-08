@@ -165,8 +165,8 @@ function MobileNav() {
             <Menu className="h-5 w-5" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-64 p-0">
-          <div className="flex h-16 items-center gap-2 border-b px-6">
+        <SheetContent side="left" className="flex w-64 flex-col p-0">
+          <div className="flex h-16 shrink-0 items-center gap-2 border-b px-6">
             <img
               src={logo}
               alt="Track Sales AI logo"
@@ -176,7 +176,9 @@ function MobileNav() {
             />
             <span className="text-lg font-semibold">Track Sales AI</span>
           </div>
-          <NavLinks onNavigate={() => setOpen(false)} />
+          <div className="flex-1 overflow-y-auto overscroll-contain pb-6">
+            <NavLinks onNavigate={() => setOpen(false)} />
+          </div>
         </SheetContent>
       </Sheet>
     </div>
