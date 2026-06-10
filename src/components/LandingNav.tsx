@@ -65,9 +65,6 @@ export function LandingNav() {
                 {l.label}
               </Link>
             ))}
-            <Button asChild size="sm" className="mt-2 sm:hidden">
-              <Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link>
-            </Button>
           </nav>
         </div>
       )}
