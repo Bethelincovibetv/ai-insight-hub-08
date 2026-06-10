@@ -169,7 +169,7 @@ function Landing() {
           <div className="mx-auto max-w-6xl">
             <div className="mb-10 text-center">
               <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Everything you need to grow</h2>
-              <p className="mt-3 text-muted-foreground">Made for shop owners, not for accountants.</p>
+              <p className="mt-3 text-muted-foreground">Made for small businesses, freelancers, and entrepreneurs.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
