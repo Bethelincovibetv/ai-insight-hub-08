@@ -92,8 +92,9 @@ function Landing() {
               </span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              Track Sales AI keeps your customers, products, and sales in one easy place.
-              An AI helper tells you what's working — in simple words anyone can understand.
+              Your smart business companion built for small businesses, freelancers, and entrepreneurs.
+              Manage bookkeeping, track income and expenses, generate clear financial reports, and stay
+              tax-ready — all in one powerful, easy-to-use tool. Run your hustle smarter. Track everything. Grow faster.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-lg">
