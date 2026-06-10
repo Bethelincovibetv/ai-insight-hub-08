@@ -1,8 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import heroImage from "@/assets/hero-dashboard-mockup.jpg";
 import ownerImage from "@/assets/owner-portrait.jpg";
 import stockImage from "@/assets/feature-stock.jpg";
@@ -11,6 +12,19 @@ import aiImage from "@/assets/feature-ai.jpg";
 import { SocialFollow } from "@/components/SocialFollow";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { LandingNav } from "@/components/LandingNav";
+import { DashboardMockup } from "@/components/DashboardMockup";
+
+function extractYouTubeId(url: string): string | null {
+  if (!url) return null;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
