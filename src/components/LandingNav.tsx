@@ -36,7 +36,7 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" className="hidden sm:inline-flex">
+          <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
           </Button>
           <button
@@ -65,9 +65,6 @@ export function LandingNav() {
                 {l.label}
               </Link>
             ))}
-            <Button asChild size="sm" className="mt-2 sm:hidden">
-              <Link to="/auth" onClick={() => setOpen(false)}>Sign in</Link>
-            </Button>
           </nav>
         </div>
       )}

@@ -48,18 +48,19 @@ export const Route = createFileRoute("/")({
 const features = [
   { icon: Users, title: "All your customers in one place", desc: "Save names, phones, and notes. Never lose a contact again." },
   { icon: Package, title: "Know your stock at a glance", desc: "See what you have, what's selling, and what's running low." },
-  { icon: TrendingUp, title: "Record sales in seconds", desc: "Just pick a product, add a quantity, and you're done." },
+  { icon: TrendingUp, title: "Track income and expenses easily", desc: "Record sales and spending in seconds. Your books stay clean." },
   { icon: Sparkles, title: "Ask the AI about your business", desc: "In plain English. Get answers without spreadsheets." },
-  { icon: FileSpreadsheet, title: "Download as a spreadsheet", desc: "Export your data anytime to share with your accountant." },
+  { icon: FileSpreadsheet, title: "Clear reports, tax-ready", desc: "Generate financial reports anytime and stay ready for taxes without stress." },
   { icon: BarChart3, title: "A simple, clear dashboard", desc: "Revenue, top products, and alerts — easy to read." },
   { icon: ShieldCheck, title: "Your data stays private", desc: "Only you can see your business. Locked down by default." },
 ];
 
 const steps = [
-  { n: 1, title: "Add what you sell", desc: "List your products and current stock. Add your customers as you go." },
-  { n: 2, title: "Record sales as they happen", desc: "Stock updates automatically. Your dashboard fills up in real time." },
-  { n: 3, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
+  { n: 1, title: "Set up your business", desc: "Add your products, customers, and starting stock in minutes." },
+  { n: 2, title: "Track income and expenses", desc: "Record sales and spending as they happen. Books update in real time." },
+  { n: 3, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought lately? Get clear answers." },
 ];
+
 
 function Landing() {
   const { user, loading } = useAuth();
@@ -168,7 +169,7 @@ function Landing() {
           <div className="mx-auto max-w-6xl">
             <div className="mb-10 text-center">
               <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Everything you need to grow</h2>
-              <p className="mt-3 text-muted-foreground">Made for shop owners, not for accountants.</p>
+              <p className="mt-3 text-muted-foreground">Made for small businesses, freelancers, and entrepreneurs.</p>
             </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
@@ -201,16 +202,17 @@ function Landing() {
           />
           <div>
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-              Built so anyone can use it
+              Built so anyone can run their hustle
             </h2>
             <p className="mt-4 text-muted-foreground">
-              No tech skills needed. If you can use a phone, you can run your business with Track Sales AI.
+              Whether you're a small business owner, freelancer, or growing entrepreneur — Track Sales AI
+              keeps your bookkeeping, sales, and reports organized in one place. No tech skills needed.
               The buttons are big, the words are plain, and help is always one tap away.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
-              <li className="flex gap-2"><span className="text-primary">✓</span> Search your products by name or category as you sell.</li>
-              <li className="flex gap-2"><span className="text-primary">✓</span> Get a spreadsheet of your data with one click.</li>
-              <li className="flex gap-2"><span className="text-primary">✓</span> Receive low-stock alerts before you run out.</li>
+              <li className="flex gap-2"><span className="text-primary">✓</span> Track income and expenses without spreadsheets.</li>
+              <li className="flex gap-2"><span className="text-primary">✓</span> Generate clear financial reports in one click.</li>
+              <li className="flex gap-2"><span className="text-primary">✓</span> Stay tax-ready all year long.</li>
               <li className="flex gap-2"><span className="text-primary">✓</span> Works on any phone, tablet, or computer.</li>
             </ul>
           </div>
