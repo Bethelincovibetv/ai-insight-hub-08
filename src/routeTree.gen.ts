@@ -46,6 +46,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSalesRouteImport } from './routes/admin.sales'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminNotificationsRouteImport } from './routes/admin.notifications'
+import { Route as AdminLandingRouteImport } from './routes/admin.landing'
 import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as AdminExpensesRouteImport } from './routes/admin.expenses'
@@ -235,6 +236,11 @@ const AdminNotificationsRoute = AdminNotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminLandingRoute = AdminLandingRouteImport.update({
+  id: '/landing',
+  path: '/landing',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminInvoicesRoute = AdminInvoicesRouteImport.update({
   id: '/invoices',
   path: '/invoices',
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/invoices': typeof AdminInvoicesRoute
+  '/admin/landing': typeof AdminLandingRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/sales': typeof AdminSalesRoute
@@ -323,6 +330,7 @@ export interface FileRoutesByTo {
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/invoices': typeof AdminInvoicesRoute
+  '/admin/landing': typeof AdminLandingRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/sales': typeof AdminSalesRoute
@@ -366,6 +374,7 @@ export interface FileRoutesById {
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/invoices': typeof AdminInvoicesRoute
+  '/admin/landing': typeof AdminLandingRoute
   '/admin/notifications': typeof AdminNotificationsRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/sales': typeof AdminSalesRoute
@@ -410,6 +419,7 @@ export interface FileRouteTypes {
     | '/admin/expenses'
     | '/admin/feedback'
     | '/admin/invoices'
+    | '/admin/landing'
     | '/admin/notifications'
     | '/admin/products'
     | '/admin/sales'
@@ -452,6 +462,7 @@ export interface FileRouteTypes {
     | '/admin/expenses'
     | '/admin/feedback'
     | '/admin/invoices'
+    | '/admin/landing'
     | '/admin/notifications'
     | '/admin/products'
     | '/admin/sales'
@@ -494,6 +505,7 @@ export interface FileRouteTypes {
     | '/admin/expenses'
     | '/admin/feedback'
     | '/admin/invoices'
+    | '/admin/landing'
     | '/admin/notifications'
     | '/admin/products'
     | '/admin/sales'
@@ -799,6 +811,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminNotificationsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/landing': {
+      id: '/admin/landing'
+      path: '/landing'
+      fullPath: '/admin/landing'
+      preLoaderRoute: typeof AdminLandingRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/invoices': {
       id: '/admin/invoices'
       path: '/invoices'
@@ -827,6 +846,7 @@ interface AdminRouteChildren {
   AdminExpensesRoute: typeof AdminExpensesRoute
   AdminFeedbackRoute: typeof AdminFeedbackRoute
   AdminInvoicesRoute: typeof AdminInvoicesRoute
+  AdminLandingRoute: typeof AdminLandingRoute
   AdminNotificationsRoute: typeof AdminNotificationsRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminSalesRoute: typeof AdminSalesRoute
@@ -841,6 +861,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminExpensesRoute: AdminExpensesRoute,
   AdminFeedbackRoute: AdminFeedbackRoute,
   AdminInvoicesRoute: AdminInvoicesRoute,
+  AdminLandingRoute: AdminLandingRoute,
   AdminNotificationsRoute: AdminNotificationsRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminSalesRoute: AdminSalesRoute,
