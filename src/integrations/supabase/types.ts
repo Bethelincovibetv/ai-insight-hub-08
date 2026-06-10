@@ -420,6 +420,27 @@ export type Database = {
         }
         Relationships: []
       }
+      landing_settings: {
+        Row: {
+          hero_video_url: string | null
+          id: boolean
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          hero_video_url?: string | null
+          id?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          hero_video_url?: string | null
+          id?: boolean
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       notification_reads: {
         Row: {
           notification_id: string
