@@ -36,7 +36,7 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" className="hidden sm:inline-flex">
+          <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
           </Button>
           <button
