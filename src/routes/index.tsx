@@ -80,10 +80,21 @@ function Landing() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { isEnabled } = usePlatformSettings();
+  const [heroVideoId, setHeroVideoId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard" });
   }, [user, loading, navigate]);
+
+  useEffect(() => {
+    supabase
+      .from("landing_settings")
+      .select("hero_video_url")
+      .eq("id", true)
+      .maybeSingle()
+      .then(({ data }) => setHeroVideoId(extractYouTubeId(data?.hero_video_url ?? "")));
+  }, []);
+
 
   return (
     <div className="min-h-screen bg-background">
@@ -118,6 +129,12 @@ function Landing() {
                 </Link>
               </Button>
             </div>
+
+            {/* Live dashboard mockup under Book a demo */}
+            <div className="mt-6">
+              <DashboardMockup />
+            </div>
+
             <div className="mt-6 rounded-xl border bg-card p-5 text-sm">
               <p className="font-semibold text-foreground">What to expect in the Demo session?</p>
               <ol className="mt-3 space-y-3 text-muted-foreground list-decimal pl-5">
@@ -140,16 +157,30 @@ function Landing() {
             </div>
           </div>
           <div className="relative">
-            <img
-              src={heroImage}
-              alt="Track Sales AI business dashboard preview"
-              width={1536}
-              height={1024}
-              className="rounded-2xl border shadow-2xl"
-            />
+            {heroVideoId ? (
+              <div className="overflow-hidden rounded-2xl border shadow-2xl aspect-video bg-black">
+                <iframe
+                  src={`https://www.youtube.com/embed/${heroVideoId}?rel=0`}
+                  title="Track Sales AI intro video"
+                  loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              </div>
+            ) : (
+              <img
+                src={heroImage}
+                alt="Track Sales AI business dashboard preview"
+                width={1536}
+                height={1024}
+                className="rounded-2xl border shadow-2xl"
+              />
+            )}
           </div>
         </div>
       </section>
+
 
       {/* How it works */}
       {isEnabled("landing_how_it_works") && (
