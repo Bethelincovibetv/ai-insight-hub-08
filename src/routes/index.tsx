@@ -202,16 +202,17 @@ function Landing() {
           />
           <div>
             <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-              Built so anyone can use it
+              Built so anyone can run their hustle
             </h2>
             <p className="mt-4 text-muted-foreground">
-              No tech skills needed. If you can use a phone, you can run your business with Track Sales AI.
+              Whether you're a small business owner, freelancer, or growing entrepreneur — Track Sales AI
+              keeps your bookkeeping, sales, and reports organized in one place. No tech skills needed.
               The buttons are big, the words are plain, and help is always one tap away.
             </p>
             <ul className="mt-6 space-y-3 text-sm">
-              <li className="flex gap-2"><span className="text-primary">✓</span> Search your products by name or category as you sell.</li>
-              <li className="flex gap-2"><span className="text-primary">✓</span> Get a spreadsheet of your data with one click.</li>
-              <li className="flex gap-2"><span className="text-primary">✓</span> Receive low-stock alerts before you run out.</li>
+              <li className="flex gap-2"><span className="text-primary">✓</span> Track income and expenses without spreadsheets.</li>
+              <li className="flex gap-2"><span className="text-primary">✓</span> Generate clear financial reports in one click.</li>
+              <li className="flex gap-2"><span className="text-primary">✓</span> Stay tax-ready all year long.</li>
               <li className="flex gap-2"><span className="text-primary">✓</span> Works on any phone, tablet, or computer.</li>
             </ul>
           </div>
