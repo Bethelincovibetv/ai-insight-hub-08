@@ -48,18 +48,19 @@ export const Route = createFileRoute("/")({
 const features = [
   { icon: Users, title: "All your customers in one place", desc: "Save names, phones, and notes. Never lose a contact again." },
   { icon: Package, title: "Know your stock at a glance", desc: "See what you have, what's selling, and what's running low." },
-  { icon: TrendingUp, title: "Record sales in seconds", desc: "Just pick a product, add a quantity, and you're done." },
+  { icon: TrendingUp, title: "Track income and expenses easily", desc: "Record sales and spending in seconds. Your books stay clean." },
   { icon: Sparkles, title: "Ask the AI about your business", desc: "In plain English. Get answers without spreadsheets." },
-  { icon: FileSpreadsheet, title: "Download as a spreadsheet", desc: "Export your data anytime to share with your accountant." },
+  { icon: FileSpreadsheet, title: "Clear reports, tax-ready", desc: "Generate financial reports anytime and stay ready for taxes without stress." },
   { icon: BarChart3, title: "A simple, clear dashboard", desc: "Revenue, top products, and alerts — easy to read." },
   { icon: ShieldCheck, title: "Your data stays private", desc: "Only you can see your business. Locked down by default." },
 ];
 
 const steps = [
-  { n: 1, title: "Add what you sell", desc: "List your products and current stock. Add your customers as you go." },
-  { n: 2, title: "Record sales as they happen", desc: "Stock updates automatically. Your dashboard fills up in real time." },
-  { n: 3, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought in a while? Get clear answers." },
+  { n: 1, title: "Set up your business", desc: "Add your products, customers, and starting stock in minutes." },
+  { n: 2, title: "Track income and expenses", desc: "Record sales and spending as they happen. Books update in real time." },
+  { n: 3, title: "Ask the AI for advice", desc: "What's selling? Who hasn't bought lately? Get clear answers." },
 ];
+
 
 function Landing() {
   const { user, loading } = useAuth();
