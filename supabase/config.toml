@@ -2,3 +2,6 @@ project_id = "fyrumbavqoamphlvrozk"
 
 [functions.manage-staff]
 verify_jwt = true
+
+[functions.voice-action]
+verify_jwt = false

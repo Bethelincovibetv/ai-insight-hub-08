@@ -105,32 +105,35 @@ function CustomerSupport() {
         <h1 className="flex items-center gap-2 text-2xl font-bold"><LifeBuoy className="h-6 w-6" /> Customer Support</h1>
         <p className="text-sm text-muted-foreground">Ask anything about Track Sales AI. An AI assistant replies instantly, and a human support admin will follow up if needed.</p>
       </div>
-      <Card className="flex h-[560px] flex-col">
-        <div ref={scrollRef} className="flex-1 overflow-auto p-4 space-y-3">
+      <Card className="flex h-[560px] flex-col overflow-hidden">
+        <div ref={scrollRef} className="flex-1 overflow-auto p-4 space-y-2" style={{ background: "#ECE5DD" }}>
           {messages.length === 0 ? (
-            <p className="text-center text-sm text-muted-foreground">Send your first message — our AI assistant will reply right away.</p>
+            <p className="text-center text-sm text-slate-700">Send your first message — our AI assistant will reply right away.</p>
           ) : (
             messages.map((m) => {
               const mine = m.sender_role === "business";
               const isAi = m.sender_role === "ai";
               return (
                 <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-                  <div className={`max-w-[80%] rounded-lg px-3 py-2 text-sm ${mine ? "bg-primary text-primary-foreground" : isAi ? "bg-accent" : "bg-muted"}`}>
+                  <div
+                    className={`max-w-[82%] rounded-2xl px-3 py-2 text-sm shadow text-slate-900 ${mine ? "rounded-tr-sm" : "rounded-tl-sm bg-white"}`}
+                    style={mine ? { background: "#DCF8C6" } : undefined}
+                  >
                     {!mine && (
                       <div className="mb-1 flex items-center gap-1 text-[10px] font-medium uppercase opacity-70">
                         {isAi ? <><Sparkles className="h-3 w-3" /> AI assistant</> : "Support"}
                       </div>
                     )}
                     <p className="whitespace-pre-wrap">{m.content}</p>
-                    <p className="mt-1 text-[10px] opacity-70">{formatDistanceToNow(new Date(m.created_at), { addSuffix: true })}</p>
+                    <p className="mt-1 text-right text-[10px] text-slate-500">{formatDistanceToNow(new Date(m.created_at), { addSuffix: true })}</p>
                   </div>
                 </div>
               );
             })
           )}
-          {aiBusy && <p className="text-center text-xs text-muted-foreground">AI is typing…</p>}
+          {aiBusy && <p className="text-center text-xs text-slate-600">AI is typing…</p>}
         </div>
-        <form onSubmit={send} className="flex gap-2 border-t p-3">
+        <form onSubmit={send} className="flex gap-2 border-t bg-card p-3">
           <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="Describe your question or issue…" />
           <Button type="submit" size="icon" disabled={!text.trim()}><Send className="h-4 w-4" /></Button>
         </form>

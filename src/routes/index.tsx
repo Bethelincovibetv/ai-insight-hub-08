@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet } from "lucide-react";
+import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet, Briefcase, Wallet, Store, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,7 +106,7 @@ function Landing() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-accent/40 px-3 py-1 text-xs font-medium text-accent-foreground">
-              <Sparkles className="h-3 w-3" /> Built for small businesses
+              <Sparkles className="h-3 w-3" /> For small businesses, freelancers, entrepreneurs & salary earners
             </div>
             <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
               Run your hustle with{" "}
@@ -118,9 +118,10 @@ function Landing() {
               </span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              Your smart business companion built for small businesses, freelancers, and entrepreneurs.
-              Manage bookkeeping, track income and expenses, generate clear financial reports, and stay
-              tax-ready — all in one powerful, easy-to-use tool. Run your hustle smarter. Track everything. Grow faster.
+              Your smart money companion built for small businesses, freelancers, entrepreneurs and
+              salary earners. Track income and expenses, manage your bookkeeping, generate clear
+              financial reports and stay tax-ready — all in one simple tool. Run your hustle smarter.
+              Track everything. Grow faster.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-lg">
@@ -181,6 +182,56 @@ function Landing() {
         </div>
       </section>
 
+
+      {/* Who it's for — categories with templates */}
+      <section id="who-its-for" className="scroll-mt-28 bg-muted/30 px-4 py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Built for the way you earn</h2>
+            <p className="mt-3 text-muted-foreground">Pick the template that matches you — we set it up so you can start in minutes.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: Store, title: "Small business owners",
+                desc: "Shops, salons, food vendors — track sales, stock and customers.",
+                items: ["Products & stock", "Customers & orders", "Daily sales reports"],
+              },
+              {
+                icon: Briefcase, title: "Freelancers",
+                desc: "Designers, writers, developers — invoice clients and track income.",
+                items: ["Client list", "Invoices & payments", "Income reports"],
+              },
+              {
+                icon: UserCheck, title: "Entrepreneurs",
+                desc: "Side-hustles and growing brands — see what's working in one view.",
+                items: ["Multi-product tracking", "Expense control", "AI growth insights"],
+              },
+              {
+                icon: Wallet, title: "Salary earners",
+                desc: "Track your salary, side income and spending. Stay on top of your money.",
+                items: ["Monthly income log", "Bills & expenses", "Savings & tax-ready reports"],
+              },
+            ].map(({ icon: Icon, title, desc, items }) => (
+              <div key={title} className="flex flex-col rounded-2xl border bg-card p-6 shadow-sm">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+                <ul className="mt-4 space-y-1.5 text-xs text-foreground">
+                  {items.map((it) => (
+                    <li key={it} className="flex gap-2"><span className="text-primary">✓</span>{it}</li>
+                  ))}
+                </ul>
+                <Button asChild size="sm" variant="outline" className="mt-4">
+                  <Link to="/auth">Use this template</Link>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* How it works */}
       {isEnabled("landing_how_it_works") && (
