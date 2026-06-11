@@ -183,6 +183,56 @@ function Landing() {
       </section>
 
 
+      {/* Who it's for — categories with templates */}
+      <section id="who-its-for" className="scroll-mt-28 bg-muted/30 px-4 py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-10 text-center">
+            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Built for the way you earn</h2>
+            <p className="mt-3 text-muted-foreground">Pick the template that matches you — we set it up so you can start in minutes.</p>
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                icon: Store, title: "Small business owners",
+                desc: "Shops, salons, food vendors — track sales, stock and customers.",
+                items: ["Products & stock", "Customers & orders", "Daily sales reports"],
+              },
+              {
+                icon: Briefcase, title: "Freelancers",
+                desc: "Designers, writers, developers — invoice clients and track income.",
+                items: ["Client list", "Invoices & payments", "Income reports"],
+              },
+              {
+                icon: UserCheck, title: "Entrepreneurs",
+                desc: "Side-hustles and growing brands — see what's working in one view.",
+                items: ["Multi-product tracking", "Expense control", "AI growth insights"],
+              },
+              {
+                icon: Wallet, title: "Salary earners",
+                desc: "Track your salary, side income and spending. Stay on top of your money.",
+                items: ["Monthly income log", "Bills & expenses", "Savings & tax-ready reports"],
+              },
+            ].map(({ icon: Icon, title, desc, items }) => (
+              <div key={title} className="flex flex-col rounded-2xl border bg-card p-6 shadow-sm">
+                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="font-semibold">{title}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{desc}</p>
+                <ul className="mt-4 space-y-1.5 text-xs text-foreground">
+                  {items.map((it) => (
+                    <li key={it} className="flex gap-2"><span className="text-primary">✓</span>{it}</li>
+                  ))}
+                </ul>
+                <Button asChild size="sm" variant="outline" className="mt-4">
+                  <Link to="/auth">Use this template</Link>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* How it works */}
       {isEnabled("landing_how_it_works") && (
         <section id="how-it-works" className="scroll-mt-28 bg-muted/30 px-4 py-16">
