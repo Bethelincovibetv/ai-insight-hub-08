@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet } from "lucide-react";
+import { Sparkles, Users, Package, TrendingUp, BarChart3, ShieldCheck, ArrowRight, FileSpreadsheet, Briefcase, Wallet, Store, UserCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -106,7 +106,7 @@ function Landing() {
         <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <div>
             <div className="mb-6 inline-flex items-center gap-2 rounded-full border bg-accent/40 px-3 py-1 text-xs font-medium text-accent-foreground">
-              <Sparkles className="h-3 w-3" /> Built for small businesses
+              <Sparkles className="h-3 w-3" /> For small businesses, freelancers, entrepreneurs & salary earners
             </div>
             <h1 className="text-4xl font-bold tracking-tight md:text-6xl">
               Run your hustle with{" "}
@@ -118,9 +118,10 @@ function Landing() {
               </span>
             </h1>
             <p className="mt-6 text-lg text-muted-foreground">
-              Your smart business companion built for small businesses, freelancers, and entrepreneurs.
-              Manage bookkeeping, track income and expenses, generate clear financial reports, and stay
-              tax-ready — all in one powerful, easy-to-use tool. Run your hustle smarter. Track everything. Grow faster.
+              Your smart money companion built for small businesses, freelancers, entrepreneurs and
+              salary earners. Track income and expenses, manage your bookkeeping, generate clear
+              financial reports and stay tax-ready — all in one simple tool. Run your hustle smarter.
+              Track everything. Grow faster.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="shadow-lg">
