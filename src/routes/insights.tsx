@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle } from "lucide-react";
+import { Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle, Volume2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -26,13 +26,8 @@ type Bubble = {
 };
 
 type Intent =
-  | "create_sale"
-  | "create_expense"
-  | "create_customer"
-  | "create_product"
-  | "restock_product"
-  | "question"
-  | "unclear";
+  | "create_sale" | "create_expense" | "create_customer" | "create_product" | "restock_product"
+  | "question" | "analysis" | "unclear";
 
 interface AIResponse {
   intent: Intent;
@@ -42,10 +37,10 @@ interface AIResponse {
 }
 
 const suggestions = [
+  "Analyse my last 30 days of sales",
   "I just sold 2 hair kits for 5000 to Jane",
   "Paid 2000 for transport today",
-  "Add customer John, phone 080 123 4567",
-  "What are my top selling products?",
+  "What should I restock first?",
 ];
 
 function downloadCsv(filename: string, content: string) {
@@ -60,6 +55,26 @@ function downloadCsv(filename: string, content: string) {
 function bubbleId() { return Math.random().toString(36).slice(2); }
 function timeLabel() { return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
 
+// Tiny built-in "pop" sound (data URI WAV) for incoming messages
+const MSG_SOUND = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
+
+function speak(text: string) {
+  if (typeof window === "undefined") return;
+  try {
+    const synth = window.speechSynthesis;
+    if (!synth) return;
+    synth.cancel();
+    const clean = text.replace(/[*_`#>\-]/g, "").slice(0, 400);
+    const u = new SpeechSynthesisUtterance(clean);
+    u.rate = 1; u.pitch = 1; u.volume = 1;
+    // pick a voice in the navigator language if available
+    const lang = navigator.language || "en-US";
+    const voice = synth.getVoices().find((v) => v.lang?.startsWith(lang.slice(0, 2)));
+    if (voice) u.voice = voice;
+    synth.speak(u);
+  } catch { /* noop */ }
+}
+
 function Insights() {
   const { user } = useAuth();
   const { effectiveOwnerId } = useAccess();
@@ -67,13 +82,19 @@ function Insights() {
 
   const [text, setText] = useState("");
   const [bubbles, setBubbles] = useState<Bubble[]>([
-    { id: bubbleId(), from: "ai", text: "Hi! 👋 I'm your Track Sales AI assistant. Tell me about a sale, expense, customer or product — or just ask a question. You can also tap the mic and speak.", at: timeLabel() },
+    { id: bubbleId(), from: "ai", text: "Hi! 👋 I'm your Track Sales AI assistant. I remember our conversation. Ask me to analyse your numbers, recommend what to restock, or just record sales and expenses out loud — in any language.", at: timeLabel() },
   ]);
   const [sending, setSending] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [listening, setListening] = useState(false);
+  const [voiceOut, setVoiceOut] = useState(true);
   const recogRef = useRef<any>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    audioRef.current = new Audio(MSG_SOUND);
+  }, []);
 
   // Auto-scroll
   useEffect(() => {
@@ -85,8 +106,13 @@ function Insights() {
     []
   );
 
-  const addBubble = (b: Omit<Bubble, "id" | "at">) =>
+  const addBubble = (b: Omit<Bubble, "id" | "at">) => {
     setBubbles((cur) => [...cur, { ...b, id: bubbleId(), at: timeLabel() }]);
+    if (b.from === "ai") {
+      try { audioRef.current?.play().catch(() => {}); } catch { /* noop */ }
+      if (voiceOut) speak(b.text);
+    }
+  };
 
   const startListening = () => {
     if (!speechSupported) {
@@ -116,16 +142,27 @@ function Insights() {
   };
 
   const fetchContext = async () => {
-    if (!ownerId) return { products: [], customers: [], currency: "NGN" };
-    const [{ data: products }, { data: customers }, { data: settings }] = await Promise.all([
+    if (!ownerId) return { products: [], customers: [], currency: "NGN", category: "small_business", recentSales: [], recentExpenses: [] };
+    const [{ data: products }, { data: customers }, { data: settings }, { data: salesRows }, { data: expRows }] = await Promise.all([
       supabase.from("products").select("id,name,price,stock").eq("user_id", ownerId).limit(60),
       supabase.from("customers").select("id,name,phone").eq("user_id", ownerId).limit(60),
-      supabase.from("user_settings").select("currency").eq("user_id", ownerId).maybeSingle(),
+      supabase.from("user_settings").select("business_category").eq("user_id", ownerId).maybeSingle(),
+      supabase.from("sales").select("quantity,total,sold_at,products(name)").eq("user_id", ownerId).order("sold_at", { ascending: false }).limit(15),
+      supabase.from("expenses").select("title,amount,created_at").eq("user_id", ownerId).order("created_at", { ascending: false }).limit(15),
     ]);
     return {
       products: products ?? [],
       customers: customers ?? [],
-      currency: (settings as { currency?: string } | null)?.currency ?? "NGN",
+      currency: "NGN",
+      category: (settings as { business_category?: string } | null)?.business_category ?? "small_business",
+      recentSales: (salesRows ?? []).map((s: any) => ({
+        product: s.products?.name, quantity: s.quantity, total: Number(s.total ?? 0),
+        at: s.sold_at ? new Date(s.sold_at).toISOString().slice(0, 10) : undefined,
+      })),
+      recentExpenses: (expRows ?? []).map((e: any) => ({
+        title: e.title, amount: Number(e.amount ?? 0),
+        at: e.created_at ? new Date(e.created_at).toISOString().slice(0, 10) : undefined,
+      })),
     };
   };
 
@@ -134,21 +171,16 @@ function Insights() {
     try {
       if (intent === "create_customer") {
         const { error } = await supabase.from("customers").insert({
-          user_id: ownerId,
-          name: String(payload.name || "Unnamed"),
-          phone: payload.phone ?? null,
-          notes: payload.notes ?? null,
-          status: "customer",
+          user_id: ownerId, name: String(payload.name || "Unnamed"),
+          phone: payload.phone ?? null, notes: payload.notes ?? null, status: "customer",
         });
         if (error) throw error;
         return { ok: true, msg: `Saved customer ${payload.name}.` };
       }
       if (intent === "create_expense") {
         const { error } = await supabase.from("expenses").insert({
-          user_id: ownerId,
-          title: String(payload.title || "Expense"),
-          amount: Number(payload.amount || 0),
-          category: payload.category ?? null,
+          user_id: ownerId, title: String(payload.title || "Expense"),
+          amount: Number(payload.amount || 0), category: payload.category ?? null,
           notes: payload.note ?? payload.notes ?? null,
         });
         if (error) throw error;
@@ -156,10 +188,8 @@ function Insights() {
       }
       if (intent === "create_product") {
         const { error } = await supabase.from("products").insert({
-          user_id: ownerId,
-          name: String(payload.name || "Product"),
-          price: Number(payload.price || 0),
-          stock: Number(payload.stock ?? 0),
+          user_id: ownerId, name: String(payload.name || "Product"),
+          price: Number(payload.price || 0), stock: Number(payload.stock ?? 0),
           category: payload.category ?? null,
         });
         if (error) throw error;
@@ -207,13 +237,8 @@ function Insights() {
         }
         const total = qty * unitPrice;
         const { error } = await supabase.from("sales").insert({
-          user_id: ownerId,
-          product_id: productId,
-          customer_id: customerId,
-          quantity: qty,
-          unit_price: unitPrice,
-          total,
-          status: "completed",
+          user_id: ownerId, product_id: productId, customer_id: customerId,
+          quantity: qty, unit_price: unitPrice, total, status: "completed",
         });
         if (error) throw error;
         return { ok: true, msg: `Sale recorded: ${qty} × ${payload.product_name ?? "item"} = ${total}.` };
@@ -232,8 +257,12 @@ function Insights() {
     setSending(true);
     try {
       const context = await fetchContext();
+      // Build conversation history from prior bubbles
+      const history = bubbles
+        .filter((b) => b.from === "me" || b.from === "ai")
+        .map((b) => ({ role: b.from === "me" ? "user" : "assistant", content: b.text }));
       const { data, error } = await supabase.functions.invoke("voice-action", {
-        body: { transcript: q, context },
+        body: { transcript: q, context, history },
       });
       if (error) throw error;
       const res = data as AIResponse;
@@ -272,7 +301,6 @@ function Insights() {
 
   return (
     <div className="mx-auto flex max-w-3xl flex-col h-[calc(100vh-9rem)] sm:h-[calc(100vh-7rem)]">
-      {/* Header */}
       <div className="flex items-center justify-between gap-2 px-1 pb-3">
         <div className="flex items-center gap-2">
           <div className="flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
@@ -280,24 +308,26 @@ function Insights() {
           </div>
           <div>
             <h1 className="text-base font-semibold leading-tight">AI Assistant</h1>
-            <p className="text-[11px] text-muted-foreground">Speak or type — I'll record it for you</p>
+            <p className="text-[11px] text-muted-foreground">Speaks any language · remembers context · analyses your data</p>
           </div>
         </div>
-        <Button variant="outline" size="sm" onClick={exportSpreadsheet} disabled={exporting}>
-          {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSpreadsheet className="mr-2 h-4 w-4" />}
-          Export
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button variant="outline" size="icon" onClick={() => setVoiceOut((v) => !v)} title={voiceOut ? "Mute AI voice" : "Unmute AI voice"}>
+            {voiceOut ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </Button>
+          <Button variant="outline" size="sm" onClick={exportSpreadsheet} disabled={exporting}>
+            {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSpreadsheet className="mr-2 h-4 w-4" />}
+            Export
+          </Button>
+        </div>
       </div>
 
-      {/* WhatsApp-style chat */}
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto rounded-2xl border p-3 sm:p-4 space-y-2"
         style={{ background: "#ECE5DD" }}
       >
-        {bubbles.map((b) => (
-          <ChatBubble key={b.id} bubble={b} />
-        ))}
+        {bubbles.map((b) => (<ChatBubble key={b.id} bubble={b} />))}
         {sending && (
           <div className="flex justify-start">
             <div className="rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-600 shadow">
@@ -311,7 +341,6 @@ function Insights() {
         )}
       </div>
 
-      {/* Suggestions */}
       {bubbles.length <= 1 && (
         <div className="flex gap-2 overflow-x-auto pt-2 pb-1">
           {suggestions.map((s) => (
@@ -323,26 +352,17 @@ function Insights() {
         </div>
       )}
 
-      {/* Composer */}
       <div className="mt-2 flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-sm">
-        <Button
-          type="button"
-          size="icon"
-          variant={listening ? "destructive" : "secondary"}
+        <Button type="button" size="icon" variant={listening ? "destructive" : "secondary"}
           onClick={listening ? stopListening : startListening}
           className="h-10 w-10 shrink-0 rounded-full"
-          aria-label={listening ? "Stop recording" : "Start recording"}
-        >
+          aria-label={listening ? "Stop recording" : "Start recording"}>
           {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
         </Button>
-        <Input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
+        <Input value={text} onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
-          placeholder={listening ? "Listening…" : "Tell me what to record, or ask a question"}
-          className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0"
-          maxLength={500}
-        />
+          placeholder={listening ? "Listening…" : "Speak or type in any language"}
+          className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" maxLength={500} />
         <Button onClick={() => handleSend()} disabled={sending || !text.trim()} size="icon" className="h-10 w-10 shrink-0 rounded-full">
           {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         </Button>
@@ -371,14 +391,8 @@ function ChatBubble({ bubble }: { bubble: Bubble }) {
   const mine = bubble.from === "me";
   return (
     <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div
-        className={`relative max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm shadow ${
-          mine
-            ? "rounded-tr-sm text-slate-900"
-            : "rounded-tl-sm bg-white text-slate-900"
-        }`}
-        style={mine ? { background: "#DCF8C6" } : undefined}
-      >
+      <div className={`relative max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm shadow ${mine ? "rounded-tr-sm text-slate-900" : "rounded-tl-sm bg-white text-slate-900"}`}
+        style={mine ? { background: "#DCF8C6" } : undefined}>
         <p className="leading-snug">{bubble.text}</p>
         <span className="mt-1 block text-right text-[10px] text-slate-500">{bubble.at}</span>
       </div>
