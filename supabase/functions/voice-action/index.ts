@@ -1,5 +1,6 @@
 // Parses a natural-language (typed or transcribed) user instruction and returns
 // a structured intent the client can execute against Supabase with the user's session.
+// Supports conversation memory (history) and analysis-style recommendations.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
@@ -11,14 +12,19 @@ interface Ctx {
   products?: { id: string; name: string; price?: number; stock?: number }[];
   customers?: { id: string; name: string; phone?: string | null }[];
   currency?: string;
+  category?: string;
+  recentSales?: { product?: string; quantity?: number; total?: number; at?: string }[];
+  recentExpenses?: { title?: string; amount?: number; at?: string }[];
 }
+interface HistoryMsg { role: "user" | "assistant"; content: string }
 
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const { transcript, context } = (await req.json()) as {
+    const { transcript, context, history } = (await req.json()) as {
       transcript: string;
       context?: Ctx;
+      history?: HistoryMsg[];
     };
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY missing");
@@ -28,19 +34,34 @@ serve(async (req) => {
       .map((p) => `- ${p.name} (id:${p.id}, price:${p.price ?? "?"}, stock:${p.stock ?? "?"})`).join("\n");
     const customerList = (ctx.customers ?? []).slice(0, 60)
       .map((c) => `- ${c.name} (id:${c.id}${c.phone ? ", phone:" + c.phone : ""})`).join("\n");
+    const recentSales = (ctx.recentSales ?? []).slice(0, 15)
+      .map((s) => `- ${s.at ?? ""} ${s.quantity ?? 1}x ${s.product ?? "item"} = ${s.total ?? 0}`).join("\n");
+    const recentExpenses = (ctx.recentExpenses ?? []).slice(0, 15)
+      .map((e) => `- ${e.at ?? ""} ${e.title ?? "Expense"}: ${e.amount ?? 0}`).join("\n");
 
-    const system = `You are Track Sales AI's voice assistant. The user speaks naturally about their business. Decide the user's intent and respond ONLY with JSON.
+    const categoryHint = ({
+      small_business: "Small business owner — shop, salon, food vendor. Focus on stock, daily sales, customers.",
+      freelancer: "Freelancer — designer/writer/dev. Focus on clients, invoices, project income.",
+      entrepreneur: "Entrepreneur growing a brand. Focus on margins, growth, top products.",
+      salary_earner: "Salary earner. Focus on monthly income vs spending, savings, bills.",
+    } as Record<string, string>)[ctx.category ?? "small_business"] ?? "";
+
+    const system = `You are Track Sales AI's smart assistant. Be warm, retentive, and concise. Reply in the user's language (auto-detect — Yoruba, Igbo, Hausa, Pidgin, Swahili, French, Spanish, etc. all welcome). Remember the conversation history when answering.
+
+User category: ${categoryHint}
+Currency: ${ctx.currency ?? "NGN"}.
+
+Decide the user's intent and respond ONLY with JSON.
 
 Allowed intents:
-- "create_sale": user sold something. Fields: product_name (string), product_id (string|null — match from list if obvious), quantity (number, default 1), unit_price (number|null — leave null to use product price), customer_name (string|null), customer_id (string|null).
-- "create_expense": user paid for something. Fields: title (string), amount (number), category (string|null), note (string|null).
-- "create_customer": Fields: name (string), phone (string|null), notes (string|null).
-- "create_product": Fields: name (string), price (number), stock (number, default 0), category (string|null).
-- "restock_product": Fields: product_name (string), product_id (string|null), quantity (number).
-- "question": user is asking a question — just answer briefly. Field: answer (string).
-- "unclear": cannot tell what the user wants. Field: ask (string) — a short clarifying question.
-
-Currency: ${ctx.currency ?? "NGN"}.
+- "create_sale": user sold something. Fields: product_name, product_id|null, quantity (default 1), unit_price|null, customer_name|null, customer_id|null.
+- "create_expense": user paid for something. Fields: title, amount, category|null, note|null.
+- "create_customer": Fields: name, phone|null, notes|null.
+- "create_product": Fields: name, price, stock (default 0), category|null.
+- "restock_product": Fields: product_name, product_id|null, quantity.
+- "question": user asked a question — answer briefly using context. Field: answer.
+- "analysis": user wants insights/recommendations — analyse and give 2-4 bullet recommendations. Field: answer (markdown bullets).
+- "unclear": Field: ask (one short clarifying question).
 
 Known products:
 ${productList || "(none yet)"}
@@ -48,15 +69,25 @@ ${productList || "(none yet)"}
 Known customers:
 ${customerList || "(none yet)"}
 
-Output JSON shape:
-{ "intent": "<one of above>", "payload": { ...fields }, "reply": "<short friendly confirmation or answer in 1-2 sentences>" }
+Recent sales (most recent first):
+${recentSales || "(none yet)"}
+
+Recent expenses:
+${recentExpenses || "(none yet)"}
+
+Output JSON: { "intent": "...", "payload": { ... }, "reply": "<warm reply in user's language, max 2 short sentences. For analysis intent include the bullet recommendations here.>" }
 
 Rules:
-- Match product_id/customer_id from the lists when names clearly match (case-insensitive). Otherwise leave null.
-- Numbers must be plain numbers, no currency symbols.
-- If quantity, price, or amount cannot be inferred, set intent="unclear" and ask for the missing piece.
-- "reply" is what we will show the user. Be warm and short.
-- ONLY output valid JSON. No prose, no markdown.`;
+- Match product_id/customer_id from the lists when names match (case-insensitive). Otherwise null.
+- Numbers are plain numbers, no symbols.
+- If quantity/price/amount cannot be inferred for a recording intent, set intent="unclear".
+- For analysis, ground every recommendation in the recent sales/expenses or product data.
+- ONLY output valid JSON. No prose, no markdown around the JSON.`;
+
+    const chatHistory = (history ?? []).slice(-12).map((m) => ({
+      role: m.role === "assistant" ? "assistant" : "user",
+      content: m.content,
+    }));
 
     const r = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -68,6 +99,7 @@ Rules:
         model: "google/gemini-3-flash-preview",
         messages: [
           { role: "system", content: system },
+          ...chatHistory,
           { role: "user", content: transcript },
         ],
         response_format: { type: "json_object" },

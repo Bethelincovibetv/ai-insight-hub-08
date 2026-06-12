@@ -1,15 +1,34 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import logo from "@/assets/logo.png";
 
 const links = [
   { to: "/", label: "Home" },
   { to: "/pricing", label: "Pricing" },
   { to: "/faq", label: "FAQ" },
+  { to: "/api-docs", label: "Developers" },
   { to: "/contact", label: "Contact" },
 ] as const;
+
+async function shareApp() {
+  const url = typeof window !== "undefined" ? window.location.origin : "https://tracksalesai.com";
+  const data = {
+    title: "Track Sales AI",
+    text: "Run your hustle with clarity. Track sales, expenses and stock — with an AI helper.",
+    url,
+  };
+  try {
+    if (typeof navigator !== "undefined" && (navigator as any).share) {
+      await (navigator as any).share(data);
+    } else {
+      await navigator.clipboard.writeText(`${data.text} ${url}`);
+      toast.success("Invite link copied!");
+    }
+  } catch { /* user cancelled */ }
+}
 
 export function LandingNav() {
   const [open, setOpen] = useState(false);
@@ -36,6 +55,9 @@ export function LandingNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={shareApp} className="hidden sm:inline-flex">
+            <Share2 className="mr-1.5 h-4 w-4" /> Invite
+          </Button>
           <Button asChild size="sm">
             <Link to="/auth">Sign in</Link>
           </Button>
@@ -65,6 +87,13 @@ export function LandingNav() {
                 {l.label}
               </Link>
             ))}
+            <button
+              type="button"
+              onClick={() => { setOpen(false); shareApp(); }}
+              className="flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <Share2 className="h-4 w-4" /> Invite a friend
+            </button>
           </nav>
         </div>
       )}

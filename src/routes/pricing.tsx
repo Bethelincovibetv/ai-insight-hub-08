@@ -81,15 +81,15 @@ function PricingPage() {
       badge: "Most popular",
     },
     {
-      key: "yearly",
-      name: "Yearly",
+      key: "annual",
+      name: "Annual",
       tagline: "Best value for committed hustlers",
       priceUsd: usd * 12,
       priceNgn: ngn * 12,
       period: "per year",
-      cta: "Choose yearly",
+      cta: "Choose Annual",
       highlight: false,
-      badge: "Save with annual",
+      badge: "Save with Annual",
     },
   ];
 
@@ -162,7 +162,7 @@ function PricingPage() {
                 className="mt-6"
                 variant={p.highlight ? "default" : "outline"}
               >
-                <Link to="/auth">
+                <Link to="/auth" search={{ plan: p.key } as never}>
                   {p.cta} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>

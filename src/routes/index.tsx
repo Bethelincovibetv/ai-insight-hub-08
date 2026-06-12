@@ -81,6 +81,7 @@ function Landing() {
   const navigate = useNavigate();
   const { isEnabled } = usePlatformSettings();
   const [heroVideoId, setHeroVideoId] = useState<string | null>(null);
+  const [heroMedia, setHeroMedia] = useState<{ type: string; url: string | null }>({ type: "youtube", url: null });
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard" });
@@ -89,10 +90,13 @@ function Landing() {
   useEffect(() => {
     supabase
       .from("landing_settings")
-      .select("hero_video_url")
+      .select("hero_video_url, hero_media_url, hero_media_type")
       .eq("id", true)
       .maybeSingle()
-      .then(({ data }) => setHeroVideoId(extractYouTubeId(data?.hero_video_url ?? "")));
+      .then(({ data }) => {
+        setHeroVideoId(extractYouTubeId(data?.hero_video_url ?? ""));
+        setHeroMedia({ type: data?.hero_media_type ?? "youtube", url: data?.hero_media_url ?? null });
+      });
   }, []);
 
 
@@ -158,7 +162,11 @@ function Landing() {
             </div>
           </div>
           <div className="relative">
-            {heroVideoId ? (
+            {heroMedia.type === "video" && heroMedia.url ? (
+              <video src={heroMedia.url} autoPlay muted loop playsInline className="aspect-video w-full rounded-2xl border object-cover shadow-2xl" />
+            ) : heroMedia.type === "image" && heroMedia.url ? (
+              <img src={heroMedia.url} alt="Track Sales AI hero" className="rounded-2xl border shadow-2xl" />
+            ) : heroVideoId ? (
               <div className="overflow-hidden rounded-2xl border shadow-2xl aspect-video bg-black">
                 <iframe
                   src={`https://www.youtube.com/embed/${heroVideoId}?rel=0`}
@@ -170,13 +178,7 @@ function Landing() {
                 />
               </div>
             ) : (
-              <img
-                src={heroImage}
-                alt="Track Sales AI business dashboard preview"
-                width={1536}
-                height={1024}
-                className="rounded-2xl border shadow-2xl"
-              />
+              <img src={heroImage} alt="Track Sales AI business dashboard preview" width={1536} height={1024} className="rounded-2xl border shadow-2xl" />
             )}
           </div>
         </div>

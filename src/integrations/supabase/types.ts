@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       appointments: {
         Row: {
           created_at: string
@@ -422,18 +455,24 @@ export type Database = {
       }
       landing_settings: {
         Row: {
+          hero_media_type: string
+          hero_media_url: string | null
           hero_video_url: string | null
           id: boolean
           updated_at: string
           updated_by: string | null
         }
         Insert: {
+          hero_media_type?: string
+          hero_media_url?: string | null
           hero_video_url?: string | null
           id?: boolean
           updated_at?: string
           updated_by?: string | null
         }
         Update: {
+          hero_media_type?: string
+          hero_media_url?: string | null
           hero_video_url?: string | null
           id?: boolean
           updated_at?: string
@@ -586,6 +625,7 @@ export type Database = {
           note: string | null
           payer_name: string | null
           reference: string | null
+          requested_plan: string | null
           reviewed_at: string | null
           reviewed_by: string | null
           status: string
@@ -599,6 +639,7 @@ export type Database = {
           note?: string | null
           payer_name?: string | null
           reference?: string | null
+          requested_plan?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
@@ -612,6 +653,7 @@ export type Database = {
           note?: string | null
           payer_name?: string | null
           reference?: string | null
+          requested_plan?: string | null
           reviewed_at?: string | null
           reviewed_by?: string | null
           status?: string
@@ -1015,6 +1057,7 @@ export type Database = {
       }
       support_threads: {
         Row: {
+          ai_autoreply: boolean
           created_at: string
           id: string
           last_message_at: string
@@ -1023,6 +1066,7 @@ export type Database = {
           subject: string
         }
         Insert: {
+          ai_autoreply?: boolean
           created_at?: string
           id?: string
           last_message_at?: string
@@ -1031,6 +1075,7 @@ export type Database = {
           subject?: string
         }
         Update: {
+          ai_autoreply?: boolean
           created_at?: string
           id?: string
           last_message_at?: string
@@ -1093,6 +1138,7 @@ export type Database = {
       }
       user_settings: {
         Row: {
+          business_category: string
           email_notifications: boolean
           push_notifications: boolean
           theme: string
@@ -1101,6 +1147,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          business_category?: string
           email_notifications?: boolean
           push_notifications?: boolean
           theme?: string
@@ -1109,6 +1156,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          business_category?: string
           email_notifications?: boolean
           push_notifications?: boolean
           theme?: string
