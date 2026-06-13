@@ -105,6 +105,12 @@ function Insights() {
   const [exporting, setExporting] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceOut, setVoiceOut] = useState(true);
+  const [lang, setLang] = useState<string>(() => {
+    if (typeof window === "undefined") return "auto";
+    return localStorage.getItem("ai_lang") || "auto";
+  });
+  const langCfg = useMemo(() => LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0], [lang]);
+  useEffect(() => { try { localStorage.setItem("ai_lang", lang); } catch { /* noop */ } }, [lang]);
   const recogRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
