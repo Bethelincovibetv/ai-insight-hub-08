@@ -335,6 +335,14 @@ function Insights() {
           </div>
         </div>
         <div className="flex items-center gap-1">
+          <Select value={lang} onValueChange={setLang}>
+            <SelectTrigger className="h-9 w-[130px]" title="AI language">
+              <span className="flex items-center gap-1.5 truncate"><Languages className="h-3.5 w-3.5" /><SelectValue /></span>
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((l) => (<SelectItem key={l.code} value={l.code}>{l.label}</SelectItem>))}
+            </SelectContent>
+          </Select>
           <Button variant="outline" size="icon" onClick={() => setVoiceOut((v) => !v)} title={voiceOut ? "Mute AI voice" : "Unmute AI voice"}>
             {voiceOut ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </Button>
