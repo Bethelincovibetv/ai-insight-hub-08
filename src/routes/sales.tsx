@@ -192,6 +192,54 @@ function Sales() {
     }
   };
 
+  const [exportMonth, setExportMonth] = useState<string>(() => new Date().toISOString().slice(0, 7));
+
+  const csvEscape = (v: unknown) => {
+    if (v === null || v === undefined) return "";
+    const s = String(v);
+    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+
+  const onExportMonth = () => {
+    const [y, m] = exportMonth.split("-").map(Number);
+    if (!y || !m) {
+      toast.error("Pick a month");
+      return;
+    }
+    const start = new Date(y, m - 1, 1);
+    const end = new Date(y, m, 1);
+    const rows = items.filter((s) => {
+      const d = new Date(s.sold_at);
+      return d >= start && d < end;
+    });
+    if (rows.length === 0) {
+      toast.error("No sales in that month");
+      return;
+    }
+    const header = ["Date", "Product", "Customer", "Quantity", "Unit price", "Total", "Status"];
+    const body = rows.map((s) =>
+      [
+        new Date(s.sold_at).toISOString(),
+        s.products?.name ?? "",
+        s.customers?.name ?? "",
+        s.quantity,
+        s.unit_price,
+        s.total,
+        s.status,
+      ].map(csvEscape).join(","),
+    );
+    const total = rows.reduce((sum, r) => sum + Number(r.total || 0), 0);
+    const csv = [header.join(","), ...body, "", `Total,,,,,${total},`].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sales-${exportMonth}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${rows.length} sales`);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -199,12 +247,22 @@ function Sales() {
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Sales</h1>
           <p className="text-sm text-muted-foreground">{items.length} recorded</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button disabled={products.length === 0}>
-              <Plus className="mr-2 h-4 w-4" /> New sale
-            </Button>
-          </DialogTrigger>
+        <div className="flex flex-wrap items-center gap-2">
+          <Input
+            type="month"
+            value={exportMonth}
+            onChange={(e) => setExportMonth(e.target.value)}
+            className="h-9 w-[150px]"
+          />
+          <Button variant="outline" onClick={onExportMonth}>
+            <Download className="mr-2 h-4 w-4" /> Export
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button disabled={products.length === 0}>
+                <Plus className="mr-2 h-4 w-4" /> New sale
+              </Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Record a sale</DialogTitle>
