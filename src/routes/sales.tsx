@@ -387,6 +387,7 @@ function Sales() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {items.length === 0 ? (
