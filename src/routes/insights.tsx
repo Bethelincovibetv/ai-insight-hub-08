@@ -133,7 +133,7 @@ function Insights() {
     setBubbles((cur) => [...cur, { ...b, id: bubbleId(), at: timeLabel() }]);
     if (b.from === "ai") {
       try { audioRef.current?.play().catch(() => {}); } catch { /* noop */ }
-      if (voiceOut) speak(b.text);
+      if (voiceOut) speak(b.text, langCfg.bcp47 || undefined);
     }
   };
 
