@@ -210,6 +210,13 @@ function AuthPage() {
                 <Button type="submit" className="w-full" disabled={submitting}>
                   {submitting ? "Signing in..." : "Sign in"}
                 </Button>
+                <button
+                  type="button"
+                  onClick={() => { setForgotEmail(""); setForgotOpen(true); }}
+                  className="block w-full text-center text-sm text-primary hover:underline"
+                >
+                  Forgot password?
+                </button>
               </form>
             </TabsContent>
 
