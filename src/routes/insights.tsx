@@ -144,7 +144,7 @@ function Insights() {
     }
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     const r = new SR();
-    r.lang = navigator.language || "en-US";
+    r.lang = langCfg.bcp47 || navigator.language || "en-US";
     r.interimResults = false;
     r.maxAlternatives = 1;
     r.onresult = (e: any) => {
