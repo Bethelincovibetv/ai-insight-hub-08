@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle, Volume2, VolumeX } from "lucide-react";
+import { Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle, Volume2, VolumeX, Languages } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
 import { useAccess } from "@/hooks/useAccess";
 
@@ -58,7 +59,23 @@ function timeLabel() { return new Date().toLocaleTimeString([], { hour: "2-digit
 // Tiny built-in "pop" sound (data URI WAV) for incoming messages
 const MSG_SOUND = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
 
-function speak(text: string) {
+const LANGUAGES: { code: string; label: string; bcp47: string }[] = [
+  { code: "auto", label: "Auto-detect", bcp47: "" },
+  { code: "en", label: "English", bcp47: "en-US" },
+  { code: "pidgin", label: "Nigerian Pidgin", bcp47: "en-NG" },
+  { code: "yo", label: "Yoruba", bcp47: "yo-NG" },
+  { code: "ig", label: "Igbo", bcp47: "ig-NG" },
+  { code: "ha", label: "Hausa", bcp47: "ha-NG" },
+  { code: "sw", label: "Swahili", bcp47: "sw-KE" },
+  { code: "fr", label: "French", bcp47: "fr-FR" },
+  { code: "es", label: "Spanish", bcp47: "es-ES" },
+  { code: "pt", label: "Portuguese", bcp47: "pt-PT" },
+  { code: "ar", label: "Arabic", bcp47: "ar-SA" },
+  { code: "zh", label: "Chinese", bcp47: "zh-CN" },
+  { code: "hi", label: "Hindi", bcp47: "hi-IN" },
+];
+
+function speak(text: string, bcp47?: string) {
   if (typeof window === "undefined") return;
   try {
     const synth = window.speechSynthesis;
@@ -67,9 +84,9 @@ function speak(text: string) {
     const clean = text.replace(/[*_`#>\-]/g, "").slice(0, 400);
     const u = new SpeechSynthesisUtterance(clean);
     u.rate = 1; u.pitch = 1; u.volume = 1;
-    // pick a voice in the navigator language if available
-    const lang = navigator.language || "en-US";
-    const voice = synth.getVoices().find((v) => v.lang?.startsWith(lang.slice(0, 2)));
+    const lang = bcp47 || navigator.language || "en-US";
+    u.lang = lang;
+    const voice = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
     if (voice) u.voice = voice;
     synth.speak(u);
   } catch { /* noop */ }
@@ -88,6 +105,12 @@ function Insights() {
   const [exporting, setExporting] = useState(false);
   const [listening, setListening] = useState(false);
   const [voiceOut, setVoiceOut] = useState(true);
+  const [lang, setLang] = useState<string>(() => {
+    if (typeof window === "undefined") return "auto";
+    return localStorage.getItem("ai_lang") || "auto";
+  });
+  const langCfg = useMemo(() => LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0], [lang]);
+  useEffect(() => { try { localStorage.setItem("ai_lang", lang); } catch { /* noop */ } }, [lang]);
   const recogRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -110,7 +133,7 @@ function Insights() {
     setBubbles((cur) => [...cur, { ...b, id: bubbleId(), at: timeLabel() }]);
     if (b.from === "ai") {
       try { audioRef.current?.play().catch(() => {}); } catch { /* noop */ }
-      if (voiceOut) speak(b.text);
+      if (voiceOut) speak(b.text, langCfg.bcp47 || undefined);
     }
   };
 
@@ -121,7 +144,7 @@ function Insights() {
     }
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     const r = new SR();
-    r.lang = navigator.language || "en-US";
+    r.lang = langCfg.bcp47 || navigator.language || "en-US";
     r.interimResults = false;
     r.maxAlternatives = 1;
     r.onresult = (e: any) => {
@@ -262,7 +285,7 @@ function Insights() {
         .filter((b) => b.from === "me" || b.from === "ai")
         .map((b) => ({ role: b.from === "me" ? "user" : "assistant", content: b.text }));
       const { data, error } = await supabase.functions.invoke("voice-action", {
-        body: { transcript: q, context, history },
+        body: { transcript: q, context, history, language: langCfg.code === "auto" ? undefined : langCfg.label },
       });
       if (error) throw error;
       const res = data as AIResponse;
@@ -312,6 +335,14 @@ function Insights() {
           </div>
         </div>
         <div className="flex items-center gap-1">
+          <Select value={lang} onValueChange={setLang}>
+            <SelectTrigger className="h-9 w-[130px]" title="AI language">
+              <span className="flex items-center gap-1.5 truncate"><Languages className="h-3.5 w-3.5" /><SelectValue /></span>
+            </SelectTrigger>
+            <SelectContent>
+              {LANGUAGES.map((l) => (<SelectItem key={l.code} value={l.code}>{l.label}</SelectItem>))}
+            </SelectContent>
+          </Select>
           <Button variant="outline" size="icon" onClick={() => setVoiceOut((v) => !v)} title={voiceOut ? "Mute AI voice" : "Unmute AI voice"}>
             {voiceOut ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </Button>
