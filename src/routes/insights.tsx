@@ -58,7 +58,23 @@ function timeLabel() { return new Date().toLocaleTimeString([], { hour: "2-digit
 // Tiny built-in "pop" sound (data URI WAV) for incoming messages
 const MSG_SOUND = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
 
-function speak(text: string) {
+const LANGUAGES: { code: string; label: string; bcp47: string }[] = [
+  { code: "auto", label: "Auto-detect", bcp47: "" },
+  { code: "en", label: "English", bcp47: "en-US" },
+  { code: "pidgin", label: "Nigerian Pidgin", bcp47: "en-NG" },
+  { code: "yo", label: "Yoruba", bcp47: "yo-NG" },
+  { code: "ig", label: "Igbo", bcp47: "ig-NG" },
+  { code: "ha", label: "Hausa", bcp47: "ha-NG" },
+  { code: "sw", label: "Swahili", bcp47: "sw-KE" },
+  { code: "fr", label: "French", bcp47: "fr-FR" },
+  { code: "es", label: "Spanish", bcp47: "es-ES" },
+  { code: "pt", label: "Portuguese", bcp47: "pt-PT" },
+  { code: "ar", label: "Arabic", bcp47: "ar-SA" },
+  { code: "zh", label: "Chinese", bcp47: "zh-CN" },
+  { code: "hi", label: "Hindi", bcp47: "hi-IN" },
+];
+
+function speak(text: string, bcp47?: string) {
   if (typeof window === "undefined") return;
   try {
     const synth = window.speechSynthesis;
@@ -67,9 +83,9 @@ function speak(text: string) {
     const clean = text.replace(/[*_`#>\-]/g, "").slice(0, 400);
     const u = new SpeechSynthesisUtterance(clean);
     u.rate = 1; u.pitch = 1; u.volume = 1;
-    // pick a voice in the navigator language if available
-    const lang = navigator.language || "en-US";
-    const voice = synth.getVoices().find((v) => v.lang?.startsWith(lang.slice(0, 2)));
+    const lang = bcp47 || navigator.language || "en-US";
+    u.lang = lang;
+    const voice = synth.getVoices().find((v) => v.lang?.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
     if (voice) u.voice = voice;
     synth.speak(u);
   } catch { /* noop */ }
