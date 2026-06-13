@@ -432,6 +432,18 @@ function Sales() {
                   </tr>
                 ))}
               </tbody>
+              <tfoot className="border-t bg-muted/40">
+                <tr>
+                  <td colSpan={3} className="px-4 py-3 text-sm font-semibold">Total</td>
+                  <td className="px-4 py-3 text-right text-sm font-semibold">
+                    {items.reduce((n, s) => n + Number(s.quantity || 0), 0)}
+                  </td>
+                  <td className="px-4 py-3 text-right text-sm font-bold">
+                    {format(items.reduce((sum, s) => sum + Number(s.total || 0), 0))}
+                  </td>
+                  <td />
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>
