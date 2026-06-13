@@ -47,7 +47,10 @@ serve(async (req) => {
       salary_earner: "Salary earner. Focus on monthly income vs spending, savings, bills.",
     } as Record<string, string>)[ctx.category ?? "small_business"] ?? "";
 
-    const system = `You are Track Sales AI's smart assistant. Be warm, retentive, and concise. Reply in the user's language (auto-detect — Yoruba, Igbo, Hausa, Pidgin, Swahili, French, Spanish, etc. all welcome). Remember the conversation history when answering.
+    const langLine = language
+      ? `ALWAYS reply in ${language}. Do not switch languages even if the user types in another language — translate as needed.`
+      : `Reply in the user's language (auto-detect — Yoruba, Igbo, Hausa, Pidgin, Swahili, French, Spanish, etc. all welcome).`;
+    const system = `You are Track Sales AI's smart assistant. Be warm, retentive, and concise. ${langLine} Remember the conversation history when answering.
 
 User category: ${categoryHint}
 Currency: ${ctx.currency ?? "NGN"}.
