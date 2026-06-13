@@ -285,7 +285,7 @@ function Insights() {
         .filter((b) => b.from === "me" || b.from === "ai")
         .map((b) => ({ role: b.from === "me" ? "user" : "assistant", content: b.text }));
       const { data, error } = await supabase.functions.invoke("voice-action", {
-        body: { transcript: q, context, history },
+        body: { transcript: q, context, history, language: langCfg.code === "auto" ? undefined : langCfg.label },
       });
       if (error) throw error;
       const res = data as AIResponse;
