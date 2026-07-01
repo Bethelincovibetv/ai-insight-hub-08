@@ -5,3 +5,6 @@ verify_jwt = true
 
 [functions.voice-action]
 verify_jwt = false
+
+[functions.security-reset]
+verify_jwt = false

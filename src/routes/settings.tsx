@@ -13,8 +13,9 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
-import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut } from "lucide-react";
+import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut, KeyRound } from "lucide-react";
 import { toast } from "sonner";
+import { SaveSecurityAnswers } from "@/components/SecurityAnswers";
 
 export const Route = createFileRoute("/settings")({
   component: () => (
@@ -245,6 +246,14 @@ function Settings() {
         </div>
         <div><Label>Timezone</Label><Input value={settings.timezone} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} /></div>
         <Button onClick={saveSettings}>Save preferences</Button>
+      </Card>
+
+      <Card className="p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-primary" />
+          <h2 className="font-semibold">Security questions</h2>
+        </div>
+        <SaveSecurityAnswers />
       </Card>
 
       <Card className="p-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

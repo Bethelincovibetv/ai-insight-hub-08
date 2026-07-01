@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { RecoverWithSecurityAnswers } from "@/components/SecurityAnswers";
 import {
   Select,
   SelectContent,
@@ -301,29 +302,40 @@ function AuthPage() {
       </div>
 
       <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Reset your password</DialogTitle>
           </DialogHeader>
-          <form onSubmit={onForgot} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="forgot-email">Email</Label>
-              <Input
-                id="forgot-email"
-                type="email"
-                value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
-                placeholder="you@example.com"
-                required
-              />
-              <p className="text-xs text-muted-foreground">
-                We'll email you a secure link to set a new password.
-              </p>
-            </div>
-            <Button type="submit" className="w-full" disabled={sendingReset}>
-              {sendingReset ? "Sending..." : "Send reset link"}
-            </Button>
-          </form>
+          <Tabs defaultValue="questions" className="mt-2">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="questions">Security questions</TabsTrigger>
+              <TabsTrigger value="email">Email link</TabsTrigger>
+            </TabsList>
+            <TabsContent value="questions" className="mt-4">
+              <RecoverWithSecurityAnswers onDone={() => setForgotOpen(false)} />
+            </TabsContent>
+            <TabsContent value="email" className="mt-4">
+              <form onSubmit={onForgot} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-email">Email</Label>
+                  <Input
+                    id="forgot-email"
+                    type="email"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    required
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    We'll email you a secure link to set a new password.
+                  </p>
+                </div>
+                <Button type="submit" className="w-full" disabled={sendingReset}>
+                  {sendingReset ? "Sending..." : "Send reset link"}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
         </DialogContent>
       </Dialog>
     </div>
