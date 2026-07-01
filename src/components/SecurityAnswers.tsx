@@ -1,11 +1,12 @@
 // Small helper component reused in Auth and Settings to set/reset password
 // using three security questions. Public flow (no auth): pass mode="recover" with email.
 // Authenticated flow (settings): pass mode="save" for the user to store their answers.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const SECURITY_QUESTIONS = {
@@ -22,15 +23,18 @@ export function SaveSecurityAnswers() {
   const [hasExisting, setHasExisting] = useState<boolean | null>(null);
   const [editing, setEditing] = useState(false);
 
-  useState(() => {
+  useEffect(() => {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const { data } = await supabase.from("security_answers").select("user_id").eq("user_id", u.user.id).maybeSingle();
+      const { data } = await supabase
+        .from("security_answers")
+        .select("user_id")
+        .eq("user_id", u.user.id)
+        .maybeSingle();
       setHasExisting(!!data);
     })();
-    return undefined;
-  });
+  }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
