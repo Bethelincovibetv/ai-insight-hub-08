@@ -924,6 +924,33 @@ export type Database = {
           },
         ]
       }
+      security_answers: {
+        Row: {
+          age_hash: string
+          created_at: string
+          mother_name_hash: string
+          teacher_name_hash: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          age_hash: string
+          created_at?: string
+          mother_name_hash: string
+          teacher_name_hash: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          age_hash?: string
+          created_at?: string
+          mother_name_hash?: string
+          teacher_name_hash?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       social_links: {
         Row: {
           active: boolean
