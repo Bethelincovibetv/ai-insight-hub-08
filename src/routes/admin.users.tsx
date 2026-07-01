@@ -5,10 +5,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCurrency } from "@/lib/currency";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { KeyRound, Search } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/admin/users")({
@@ -36,6 +39,23 @@ function AdminUsers() {
   const [rows, setRows] = useState<Row[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [pwdOpen, setPwdOpen] = useState<{ id: string; name: string } | null>(null);
+  const [newPwd, setNewPwd] = useState("");
+  const [savingPwd, setSavingPwd] = useState(false);
+
+  const setPassword = async () => {
+    if (!pwdOpen) return;
+    if (newPwd.length < 6) return toast.error("Password must be at least 6 characters");
+    setSavingPwd(true);
+    const { data, error } = await supabase.functions.invoke("security-reset", {
+      body: { action: "admin_set_password", user_id: pwdOpen.id, new_password: newPwd },
+    });
+    setSavingPwd(false);
+    const err = error?.message || (data as { error?: string })?.error;
+    if (err) return toast.error(err);
+    toast.success(`Password updated for ${pwdOpen.name}`);
+    setPwdOpen(null); setNewPwd("");
+  };
 
   const load = async () => {
     setLoading(true);
@@ -106,6 +126,7 @@ function AdminUsers() {
                   <TableHead className="text-right">Products</TableHead>
                   <TableHead className="text-right">Sales</TableHead>
                   <TableHead className="text-right">Expenses</TableHead>
+                  <TableHead className="text-right">Password</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
