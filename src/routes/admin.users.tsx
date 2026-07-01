@@ -152,6 +152,11 @@ function AdminUsers() {
                     <TableCell className="text-right">{u.products}</TableCell>
                     <TableCell className="text-right">{format(u.sales_total)}</TableCell>
                     <TableCell className="text-right">{format(u.expenses_total)}</TableCell>
+                    <TableCell className="text-right">
+                      <Button size="sm" variant="outline" onClick={() => { setNewPwd(""); setPwdOpen({ id: u.id, name: u.full_name ?? u.business_name ?? "user" }); }}>
+                        <KeyRound className="h-3.5 w-3.5 mr-1" /> Set
+                      </Button>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -159,6 +164,23 @@ function AdminUsers() {
           )}
         </Card>
       </div>
+
+      <Dialog open={!!pwdOpen} onOpenChange={(o) => !o && setPwdOpen(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Set password for {pwdOpen?.name}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label>New password</Label>
+            <Input type="text" value={newPwd} onChange={(e) => setNewPwd(e.target.value)} placeholder="At least 6 characters" />
+            <p className="text-xs text-muted-foreground">The user should change it after signing in.</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPwdOpen(null)}>Cancel</Button>
+            <Button onClick={setPassword} disabled={savingPwd}>{savingPwd ? "Saving..." : "Update password"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </AdminShell>
   );
 }
