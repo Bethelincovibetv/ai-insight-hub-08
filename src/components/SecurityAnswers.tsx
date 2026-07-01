@@ -19,6 +19,18 @@ export function SaveSecurityAnswers() {
   const [teacher, setTeacher] = useState("");
   const [age, setAge] = useState("");
   const [busy, setBusy] = useState(false);
+  const [hasExisting, setHasExisting] = useState<boolean | null>(null);
+  const [editing, setEditing] = useState(false);
+
+  useState(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data } = await supabase.from("security_answers").select("user_id").eq("user_id", u.user.id).maybeSingle();
+      setHasExisting(!!data);
+    })();
+    return undefined;
+  });
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
