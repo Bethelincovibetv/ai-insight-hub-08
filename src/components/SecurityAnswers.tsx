@@ -59,28 +59,59 @@ export function SaveSecurityAnswers() {
     });
     setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success("Security answers saved");
+    toast.success(hasExisting ? "Security answers updated" : "Security answers saved");
     setMother(""); setTeacher(""); setAge("");
+    setHasExisting(true);
+    setEditing(false);
   };
+
+  // Already set, not editing — show status + "Update" button
+  if (hasExisting && !editing) {
+    return (
+      <div className="space-y-3">
+        <div className="flex items-start gap-2 rounded-lg border bg-emerald-50 dark:bg-emerald-950/30 p-3 text-sm">
+          <CheckCircle2 className="h-4 w-4 mt-0.5 text-emerald-600 shrink-0" />
+          <div>
+            <p className="font-medium text-emerald-900 dark:text-emerald-100">Your security questions are set</p>
+            <p className="text-xs text-emerald-800/80 dark:text-emerald-200/80">
+              You can use them to reset your password without email.
+            </p>
+          </div>
+        </div>
+        <Button variant="outline" onClick={() => setEditing(true)}>Update answers</Button>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <p className="text-xs text-muted-foreground">
-        Use these to reset your password without email. Answers are stored as a one-way hash — we can't read them.
-      </p>
+      <ol className="text-xs text-muted-foreground space-y-1 list-decimal pl-4">
+        <li>Answer the three questions below with things only you know.</li>
+        <li>We store a one-way hash — nobody, including us, can read them back.</li>
+        <li>Use these answers on the sign-in page's "Forgot password" to set a new password.</li>
+      </ol>
       <div className="space-y-1.5">
         <Label>{SECURITY_QUESTIONS.mother}</Label>
-        <Input value={mother} onChange={(e) => setMother(e.target.value)} placeholder="e.g. Mary" />
+        <Input value={mother} onChange={(e) => setMother(e.target.value)} placeholder="e.g. Mary" autoComplete="off" />
       </div>
       <div className="space-y-1.5">
         <Label>{SECURITY_QUESTIONS.teacher}</Label>
-        <Input value={teacher} onChange={(e) => setTeacher(e.target.value)} placeholder="e.g. Mrs. Adamu" />
+        <Input value={teacher} onChange={(e) => setTeacher(e.target.value)} placeholder="e.g. Mrs. Adamu" autoComplete="off" />
       </div>
       <div className="space-y-1.5">
         <Label>{SECURITY_QUESTIONS.age}</Label>
-        <Input value={age} onChange={(e) => setAge(e.target.value)} inputMode="numeric" placeholder="e.g. 32" />
+        <Input value={age} onChange={(e) => setAge(e.target.value)} inputMode="numeric" placeholder="e.g. 32" autoComplete="off" />
       </div>
-      <Button type="submit" disabled={busy}>{busy ? "Saving..." : "Save answers"}</Button>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={busy}>
+          {busy ? "Saving..." : hasExisting ? "Update answers" : "Save answers"}
+        </Button>
+        {hasExisting && (
+          <Button type="button" variant="ghost" onClick={() => { setEditing(false); setMother(""); setTeacher(""); setAge(""); }}>
+            Cancel
+          </Button>
+        )}
+      </div>
     </form>
   );
 }
