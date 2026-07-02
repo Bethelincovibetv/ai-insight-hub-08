@@ -361,10 +361,13 @@ function Invoices() {
                     <TableCell><Badge variant={statusColor(inv.status)}>{inv.status}</Badge></TableCell>
                     <TableCell className="text-right">{format(inv.total)}</TableCell>
                     <TableCell className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => downloadPdf(inv)}>
+                      <Button variant="ghost" size="icon" onClick={() => printPdf(inv)} title="Print">
+                        <Printer className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => downloadPdf(inv)} title="Download PDF">
                         <Download className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => onDelete(inv.id)}>
+                      <Button variant="ghost" size="icon" onClick={() => onDelete(inv.id)} title="Delete">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>
