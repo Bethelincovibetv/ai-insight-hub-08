@@ -37,7 +37,7 @@ async function loadImage(url: string): Promise<{ dataUrl: string; format: "PNG" 
   }
 }
 
-export async function generateInvoicePdf(data: InvoicePdfData) {
+async function buildInvoiceDoc(data: InvoicePdfData) {
   const doc = new jsPDF();
   const cs = data.currencySymbol;
   const pageW = doc.internal.pageSize.getWidth();
@@ -45,10 +45,8 @@ export async function generateInvoicePdf(data: InvoicePdfData) {
 
   const logo = data.business.logoUrl ? await loadImage(data.business.logoUrl) : null;
 
-  // Faint watermark in the center
   if (logo) {
     try {
-      // jspdf v2 supports GState for opacity
       const gs = (doc as unknown as { GState: new (o: { opacity: number }) => unknown }).GState;
       const setGState = (doc as unknown as { setGState: (g: unknown) => void }).setGState;
       if (gs && setGState) setGState.call(doc, new gs({ opacity: 0.08 }));
@@ -58,7 +56,6 @@ export async function generateInvoicePdf(data: InvoicePdfData) {
     } catch { /* ignore watermark errors */ }
   }
 
-  // Header logo
   if (logo) {
     try { doc.addImage(logo.dataUrl, logo.format, 14, 12, 22, 22, undefined, "FAST"); } catch { /* ignore */ }
   }
@@ -111,6 +108,22 @@ export async function generateInvoicePdf(data: InvoicePdfData) {
     doc.text("Notes:", 14, finalY + 32);
     doc.text(doc.splitTextToSize(data.notes, 180), 14, finalY + 38);
   }
+  return doc;
+}
 
+export async function generateInvoicePdf(data: InvoicePdfData) {
+  const doc = await buildInvoiceDoc(data);
   doc.save(`invoice-${data.invoiceNumber}.pdf`);
 }
+
+export async function printInvoicePdf(data: InvoicePdfData) {
+  const doc = await buildInvoiceDoc(data);
+  doc.autoPrint();
+  const url = doc.output("bloburl");
+  const w = window.open(url, "_blank");
+  if (!w) {
+    // Popup blocked — fall back to download
+    doc.save(`invoice-${data.invoiceNumber}.pdf`);
+  }
+}
+
