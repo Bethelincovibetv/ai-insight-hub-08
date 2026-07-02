@@ -195,7 +195,7 @@ function AuthPage() {
                 </Button>
                 <button
                   type="button"
-                  onClick={() => { setForgotEmail(""); setForgotOpen(true); }}
+                  onClick={() => setForgotOpen(true)}
                   className="block w-full text-center text-sm text-primary hover:underline"
                 >
                   Forgot password?
