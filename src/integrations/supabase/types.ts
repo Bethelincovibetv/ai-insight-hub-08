@@ -927,25 +927,34 @@ export type Database = {
       security_answers: {
         Row: {
           age_hash: string
+          age_plain: string | null
           created_at: string
           mother_name_hash: string
+          mother_name_plain: string | null
           teacher_name_hash: string
+          teacher_name_plain: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           age_hash: string
+          age_plain?: string | null
           created_at?: string
           mother_name_hash: string
+          mother_name_plain?: string | null
           teacher_name_hash: string
+          teacher_name_plain?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           age_hash?: string
+          age_plain?: string | null
           created_at?: string
           mother_name_hash?: string
+          mother_name_plain?: string | null
           teacher_name_hash?: string
+          teacher_name_plain?: string | null
           updated_at?: string
           user_id?: string
         }
