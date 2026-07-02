@@ -306,36 +306,10 @@ function AuthPage() {
           <DialogHeader>
             <DialogTitle>Reset your password</DialogTitle>
           </DialogHeader>
-          <Tabs defaultValue="questions" className="mt-2">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="questions">Security questions</TabsTrigger>
-              <TabsTrigger value="email">Email link</TabsTrigger>
-            </TabsList>
-            <TabsContent value="questions" className="mt-4">
-              <RecoverWithSecurityAnswers onDone={() => setForgotOpen(false)} />
-            </TabsContent>
-            <TabsContent value="email" className="mt-4">
-              <form onSubmit={onForgot} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="forgot-email">Email</Label>
-                  <Input
-                    id="forgot-email"
-                    type="email"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    We'll email you a secure link to set a new password.
-                  </p>
-                </div>
-                <Button type="submit" className="w-full" disabled={sendingReset}>
-                  {sendingReset ? "Sending..." : "Send reset link"}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Answer your security questions to set a new password — no email needed.
+          </p>
+          <RecoverWithSecurityAnswers onDone={() => setForgotOpen(false)} />
         </DialogContent>
       </Dialog>
     </div>
