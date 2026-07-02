@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Plus, Trash2, Download, Check, ChevronsUpDown } from "lucide-react";
+import { Plus, Trash2, Download, Printer, Check, ChevronsUpDown } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { toast } from "sonner";
-import { generateInvoicePdf } from "@/lib/invoicePdf";
+import { generateInvoicePdf, printInvoicePdf, type InvoicePdfData } from "@/lib/invoicePdf";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/invoices")({
@@ -161,7 +161,7 @@ function Invoices() {
     load();
   };
 
-  const downloadPdf = async (inv: Invoice) => {
+  const buildPdfData = async (inv: Invoice): Promise<InvoicePdfData> => {
     const [{ data: its }, { data: cust }, { data: profile }] = await Promise.all([
       supabase.from("invoice_items").select("description,quantity,unit_price,total").eq("invoice_id", inv.id),
       inv.customer_id
@@ -169,7 +169,7 @@ function Invoices() {
         : Promise.resolve({ data: null }),
       supabase.from("profiles").select("business_name,phone,address,avatar_url").eq("id", inv.user_id).maybeSingle(),
     ]);
-    await generateInvoicePdf({
+    return {
       invoiceNumber: inv.invoice_number,
       issueDate: inv.issue_date,
       dueDate: inv.due_date,
@@ -189,8 +189,11 @@ function Invoices() {
       total: inv.total,
       notes: inv.notes,
       currencySymbol: symbol,
-    });
+    };
   };
+
+  const downloadPdf = async (inv: Invoice) => generateInvoicePdf(await buildPdfData(inv));
+  const printPdf = async (inv: Invoice) => printInvoicePdf(await buildPdfData(inv));
 
   const statusColor = (s: string) =>
     s === "paid" ? "default" : s === "overdue" ? "destructive" : s === "sent" ? "secondary" : "outline";
@@ -358,10 +361,13 @@ function Invoices() {
                     <TableCell><Badge variant={statusColor(inv.status)}>{inv.status}</Badge></TableCell>
                     <TableCell className="text-right">{format(inv.total)}</TableCell>
                     <TableCell className="flex justify-end gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => downloadPdf(inv)}>
+                      <Button variant="ghost" size="icon" onClick={() => printPdf(inv)} title="Print">
+                        <Printer className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="icon" onClick={() => downloadPdf(inv)} title="Download PDF">
                         <Download className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="icon" onClick={() => onDelete(inv.id)}>
+                      <Button variant="ghost" size="icon" onClick={() => onDelete(inv.id)} title="Delete">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>

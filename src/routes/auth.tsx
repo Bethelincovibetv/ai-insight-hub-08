@@ -51,27 +51,8 @@ function AuthPage() {
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
-  const [forgotEmail, setForgotEmail] = useState("");
-  const [sendingReset, setSendingReset] = useState(false);
 
-  const onForgot = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const email = forgotEmail.trim();
-    if (!z.string().email().safeParse(email).success) {
-      toast.error("Enter a valid email");
-      return;
-    }
-    setSendingReset(true);
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
-    setSendingReset(false);
-    if (error) toast.error(error.message);
-    else {
-      toast.success("Check your inbox for a reset link");
-      setForgotOpen(false);
-    }
-  };
+
 
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard" });
@@ -214,7 +195,7 @@ function AuthPage() {
                 </Button>
                 <button
                   type="button"
-                  onClick={() => { setForgotEmail(""); setForgotOpen(true); }}
+                  onClick={() => setForgotOpen(true)}
                   className="block w-full text-center text-sm text-primary hover:underline"
                 >
                   Forgot password?
@@ -306,36 +287,10 @@ function AuthPage() {
           <DialogHeader>
             <DialogTitle>Reset your password</DialogTitle>
           </DialogHeader>
-          <Tabs defaultValue="questions" className="mt-2">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="questions">Security questions</TabsTrigger>
-              <TabsTrigger value="email">Email link</TabsTrigger>
-            </TabsList>
-            <TabsContent value="questions" className="mt-4">
-              <RecoverWithSecurityAnswers onDone={() => setForgotOpen(false)} />
-            </TabsContent>
-            <TabsContent value="email" className="mt-4">
-              <form onSubmit={onForgot} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="forgot-email">Email</Label>
-                  <Input
-                    id="forgot-email"
-                    type="email"
-                    value={forgotEmail}
-                    onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="you@example.com"
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    We'll email you a secure link to set a new password.
-                  </p>
-                </div>
-                <Button type="submit" className="w-full" disabled={sendingReset}>
-                  {sendingReset ? "Sending..." : "Send reset link"}
-                </Button>
-              </form>
-            </TabsContent>
-          </Tabs>
+          <p className="mb-3 text-sm text-muted-foreground">
+            Answer your security questions to set a new password — no email needed.
+          </p>
+          <RecoverWithSecurityAnswers onDone={() => setForgotOpen(false)} />
         </DialogContent>
       </Dialog>
     </div>
