@@ -21,8 +21,12 @@ import {
 } from "@/components/ui/select";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    next: typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//") ? s.next : undefined,
+  }),
   component: AuthPage,
 });
+
 
 const signInSchema = z.object({
   email: z.string().trim().email({ message: "Invalid email" }).max(255),
@@ -43,6 +47,7 @@ const signUpSchema = signInSchema.extend({
 function AuthPage() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const { next } = Route.useSearch();
   const [submitting, setSubmitting] = useState(false);
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [gender, setGender] = useState<string>("");
@@ -55,8 +60,12 @@ function AuthPage() {
 
 
   useEffect(() => {
-    if (!loading && user) navigate({ to: "/dashboard" });
-  }, [user, loading, navigate]);
+    if (!loading && user) {
+      if (next) window.location.href = next;
+      else navigate({ to: "/dashboard" });
+    }
+  }, [user, loading, navigate, next]);
+
 
   const onPickAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
