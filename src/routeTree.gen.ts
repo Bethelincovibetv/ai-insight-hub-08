@@ -21,6 +21,7 @@ import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as InsightsRouteImport } from './routes/insights'
 import { Route as HelpRouteImport } from './routes/help'
@@ -51,6 +52,10 @@ import { Route as AdminLandingRouteImport } from './routes/admin.landing'
 import { Route as AdminInvoicesRouteImport } from './routes/admin.invoices'
 import { Route as AdminFeedbackRouteImport } from './routes/admin.feedback'
 import { Route as AdminExpensesRouteImport } from './routes/admin.expenses'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
@@ -110,6 +115,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InvoicesRoute = InvoicesRouteImport.update({
@@ -262,6 +272,29 @@ const AdminExpensesRoute = AdminExpensesRouteImport.update({
   path: '/expenses',
   getParentRoute: () => AdminRoute,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -279,6 +312,7 @@ export interface FileRoutesByFullPath {
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
+  '/mcp': typeof McpRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -291,6 +325,8 @@ export interface FileRoutesByFullPath {
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/invoices': typeof AdminInvoicesRoute
@@ -306,6 +342,8 @@ export interface FileRoutesByFullPath {
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -323,6 +361,7 @@ export interface FileRoutesByTo {
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
+  '/mcp': typeof McpRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -335,6 +374,8 @@ export interface FileRoutesByTo {
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/invoices': typeof AdminInvoicesRoute
@@ -350,6 +391,8 @@ export interface FileRoutesByTo {
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -368,6 +411,7 @@ export interface FileRoutesById {
   '/help': typeof HelpRoute
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
+  '/mcp': typeof McpRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -380,6 +424,8 @@ export interface FileRoutesById {
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/expenses': typeof AdminExpensesRoute
   '/admin/feedback': typeof AdminFeedbackRoute
   '/admin/invoices': typeof AdminInvoicesRoute
@@ -395,6 +441,8 @@ export interface FileRoutesById {
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -414,6 +462,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insights'
     | '/invoices'
+    | '/mcp'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -426,6 +475,8 @@ export interface FileRouteTypes {
     | '/support-inbox'
     | '/tax'
     | '/team'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/expenses'
     | '/admin/feedback'
     | '/admin/invoices'
@@ -441,6 +492,8 @@ export interface FileRouteTypes {
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -458,6 +511,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insights'
     | '/invoices'
+    | '/mcp'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -470,6 +524,8 @@ export interface FileRouteTypes {
     | '/support-inbox'
     | '/tax'
     | '/team'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/expenses'
     | '/admin/feedback'
     | '/admin/invoices'
@@ -485,6 +541,8 @@ export interface FileRouteTypes {
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
   id:
     | '__root__'
     | '/'
@@ -502,6 +560,7 @@ export interface FileRouteTypes {
     | '/help'
     | '/insights'
     | '/invoices'
+    | '/mcp'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -514,6 +573,8 @@ export interface FileRouteTypes {
     | '/support-inbox'
     | '/tax'
     | '/team'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/admin/expenses'
     | '/admin/feedback'
     | '/admin/invoices'
@@ -529,6 +590,8 @@ export interface FileRouteTypes {
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -547,6 +610,7 @@ export interface RootRouteChildren {
   HelpRoute: typeof HelpRoute
   InsightsRoute: typeof InsightsRoute
   InvoicesRoute: typeof InvoicesRoute
+  McpRoute: typeof McpRoute
   NotificationsRoute: typeof NotificationsRouteWithChildren
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
@@ -559,8 +623,12 @@ export interface RootRouteChildren {
   SupportInboxRoute: typeof SupportInboxRoute
   TaxRoute: typeof TaxRoute
   TeamRoute: typeof TeamRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
   RSlugRoute: typeof RSlugRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -647,6 +715,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invoices': {
@@ -859,6 +934,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminExpensesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -922,6 +1025,7 @@ const rootRouteChildren: RootRouteChildren = {
   HelpRoute: HelpRoute,
   InsightsRoute: InsightsRoute,
   InvoicesRoute: InvoicesRoute,
+  McpRoute: McpRoute,
   NotificationsRoute: NotificationsRouteWithChildren,
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
@@ -934,9 +1038,24 @@ const rootRouteChildren: RootRouteChildren = {
   SupportInboxRoute: SupportInboxRoute,
   TaxRoute: TaxRoute,
   TeamRoute: TeamRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ProfileUserIdRoute: ProfileUserIdRoute,
   RSlugRoute: RSlugRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
