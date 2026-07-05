@@ -49,7 +49,7 @@ export function SaveSecurityAnswers({ onSaved }: { onSaved?: () => void }) {
   const [busy, setBusy] = useState(false);
   const [hasExisting, setHasExisting] = useState<boolean | null>(null);
   const [editing, setEditing] = useState(false);
-  const [showOld, setShowOld] = useState(false);
+  const [showOld, setShowOld] = useState(true);
 
   useEffect(() => {
     (async () => {
