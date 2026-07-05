@@ -113,6 +113,8 @@ export function SaveSecurityAnswers({ onSaved }: { onSaved?: () => void }) {
     return <p className="text-sm text-muted-foreground">Security questions are currently disabled by the admin.</p>;
   }
 
+  const mask = (s: string) => (s ? "•".repeat(Math.min(10, Math.max(3, s.length))) : "—");
+
   if (hasExisting && !editing) {
     return (
       <div className="space-y-3">
@@ -125,12 +127,26 @@ export function SaveSecurityAnswers({ onSaved }: { onSaved?: () => void }) {
             </p>
           </div>
         </div>
+        <div className="rounded-lg border bg-muted/40 p-3 text-xs space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="font-medium text-muted-foreground">Your current answers</span>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowOld((v) => !v)}>
+              {showOld ? <><EyeOff className="mr-1 h-3.5 w-3.5" /> Hide</> : <><Eye className="mr-1 h-3.5 w-3.5" /> Show</>}
+            </Button>
+          </div>
+          <div className="grid gap-1">
+            {enabled.mother && <div>Mother: <span className="font-mono">{showOld ? (oldMother || "—") : mask(oldMother)}</span></div>}
+            {enabled.teacher && <div>Teacher: <span className="font-mono">{showOld ? (oldTeacher || "—") : mask(oldTeacher)}</span></div>}
+            {enabled.age && <div>Age: <span className="font-mono">{showOld ? (oldAge || "—") : mask(oldAge)}</span></div>}
+          </div>
+          {!oldMother && !oldTeacher && !oldAge && (
+            <p className="text-muted-foreground italic">Your saved answers can't be displayed (older record). Click Update answers to set them again.</p>
+          )}
+        </div>
         <Button variant="outline" onClick={() => setEditing(true)}>Update answers</Button>
       </div>
     );
   }
-
-  const mask = (s: string) => (s ? "•".repeat(Math.min(10, Math.max(3, s.length))) : "—");
 
   return (
     <form onSubmit={submit} className="space-y-3">
