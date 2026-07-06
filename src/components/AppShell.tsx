@@ -24,6 +24,7 @@ import {
   Calculator,
   LifeBuoy,
   Calendar,
+  Trophy,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
