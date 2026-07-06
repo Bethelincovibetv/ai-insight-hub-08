@@ -15,6 +15,7 @@ import { Route as SupportInboxRouteImport } from './routes/support-inbox'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SalesRouteImport } from './routes/sales'
+import { Route as SalaryRouteImport } from './routes/salary'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ProductsRouteImport } from './routes/products'
@@ -85,6 +86,11 @@ const SettingsRoute = SettingsRouteImport.update({
 const SalesRoute = SalesRouteImport.update({
   id: '/sales',
   path: '/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalaryRoute = SalaryRouteImport.update({
+  id: '/salary',
+  path: '/salary',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -319,6 +325,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/salary': typeof SalaryRoute
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
@@ -368,6 +375,7 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/salary': typeof SalaryRoute
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
@@ -418,6 +426,7 @@ export interface FileRoutesById {
   '/products': typeof ProductsRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/salary': typeof SalaryRoute
   '/sales': typeof SalesRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
@@ -469,6 +478,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/reset-password'
+    | '/salary'
     | '/sales'
     | '/settings'
     | '/subscription'
@@ -518,6 +528,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/reset-password'
+    | '/salary'
     | '/sales'
     | '/settings'
     | '/subscription'
@@ -567,6 +578,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/reports'
     | '/reset-password'
+    | '/salary'
     | '/sales'
     | '/settings'
     | '/subscription'
@@ -617,6 +629,7 @@ export interface RootRouteChildren {
   ProductsRoute: typeof ProductsRoute
   ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SalaryRoute: typeof SalaryRoute
   SalesRoute: typeof SalesRoute
   SettingsRoute: typeof SettingsRoute
   SubscriptionRoute: typeof SubscriptionRoute
@@ -673,6 +686,13 @@ declare module '@tanstack/react-router' {
       path: '/sales'
       fullPath: '/sales'
       preLoaderRoute: typeof SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/salary': {
+      id: '/salary'
+      path: '/salary'
+      fullPath: '/salary'
+      preLoaderRoute: typeof SalaryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -1032,6 +1052,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsRoute: ProductsRoute,
   ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SalaryRoute: SalaryRoute,
   SalesRoute: SalesRoute,
   SettingsRoute: SettingsRoute,
   SubscriptionRoute: SubscriptionRoute,
