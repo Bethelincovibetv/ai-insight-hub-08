@@ -53,7 +53,6 @@ const baseNav = [
   { to: "/tax", label: "Tax Calculator", icon: Calculator, key: null },
   { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
   { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
-  { to: "/top-earners", label: "Top Earners", icon: Trophy, key: "reports" },
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
