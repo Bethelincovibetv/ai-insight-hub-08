@@ -36,5 +36,10 @@ export function useProfile() {
       });
   }, [effectiveOwnerId, accessLoading]);
 
-  return { profile, loading, isRestaurant: profile?.industry === "restaurant" };
+  return {
+    profile,
+    loading,
+    isRestaurant: profile?.industry === "restaurant",
+    isSalaryEarner: profile?.industry === "salary_earner",
+  };
 }

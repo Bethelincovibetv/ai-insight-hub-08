@@ -53,7 +53,6 @@ const baseNav = [
   { to: "/tax", label: "Tax Calculator", icon: Calculator, key: null },
   { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
   { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
-  { to: "/top-earners", label: "Top Earners", icon: Trophy, key: "reports" },
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
@@ -70,9 +69,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isSupportAdmin, canUseFeature, isStaff } = useAccess();
   const { isActive, loading: subLoading } = useSubscription();
-  const { isRestaurant, profile } = useProfile();
+  const { isRestaurant, isSalaryEarner, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox", "/salary"]);
   const nav = [
     ...baseNav.slice(0, 4),
     ...(isRestaurant
@@ -90,6 +89,9 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
               ]
             : []),
         ]
+      : []),
+    ...(isSalaryEarner
+      ? [{ to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: null }]
       : []),
     ...baseNav.slice(4),
     ...(isSupportAdmin && !isAdmin

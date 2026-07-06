@@ -39,7 +39,7 @@ const signUpSchema = signInSchema.extend({
   gender: z.enum(["male", "female", "other", "prefer_not"], {
     message: "Please select an option",
   }),
-  industry: z.enum(["restaurant", "retail", "services", "other"], {
+  industry: z.enum(["restaurant", "retail", "services", "salary_earner", "other"], {
     message: "Please select your industry",
   }),
 });
@@ -257,6 +257,7 @@ function AuthPage() {
                       <SelectItem value="restaurant">Restaurant / Food</SelectItem>
                       <SelectItem value="retail">Retail / Shop</SelectItem>
                       <SelectItem value="services">Services / Bookings</SelectItem>
+                      <SelectItem value="salary_earner">Salary Earner / Employee</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
