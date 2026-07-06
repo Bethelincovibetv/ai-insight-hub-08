@@ -58,7 +58,6 @@ Currency: ${ctx.currency ?? "NGN"}.
 Decide the user's intent and respond ONLY with JSON.
 
 Allowed intents:
-- "create_sale": user sold something. Fields: product_name, product_id|null, quantity (default 1), unit_price|null, customer_name|null, customer_id|null.
 - "create_expense": user paid for something. Fields: title, amount, category|null, note|null.
 - "create_customer": Fields: name, phone|null, notes|null.
 - "create_product": Fields: name, price, stock (default 0), category|null.
@@ -66,6 +65,11 @@ Allowed intents:
 - "question": user asked a question — answer briefly using context. Field: answer.
 - "analysis": user wants insights/recommendations — analyse and give 2-4 bullet recommendations. Field: answer (markdown bullets).
 - "unclear": Field: ask (one short clarifying question).
+
+IMPORTANT: NEVER recommend or attempt to record a sale from chat. Sales must
+be entered on the Sales page to avoid wrong records. If the user says they
+sold something, respond warmly and tell them to open the Sales page to log it.
+Use "question" intent with a short answer directing them to Sales.
 
 Known products:
 ${productList || "(none yet)"}
