@@ -9,7 +9,6 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TopEarnersRouteImport } from './routes/top-earners'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TaxRouteImport } from './routes/tax'
 import { Route as SupportInboxRouteImport } from './routes/support-inbox'
@@ -58,11 +57,6 @@ import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 
-const TopEarnersRoute = TopEarnersRouteImport.update({
-  id: '/top-earners',
-  path: '/top-earners',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TeamRoute = TeamRouteImport.update({
   id: '/team',
   path: '/team',
@@ -331,7 +325,6 @@ export interface FileRoutesByFullPath {
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
-  '/top-earners': typeof TopEarnersRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/expenses': typeof AdminExpensesRoute
@@ -381,7 +374,6 @@ export interface FileRoutesByTo {
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
-  '/top-earners': typeof TopEarnersRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/expenses': typeof AdminExpensesRoute
@@ -432,7 +424,6 @@ export interface FileRoutesById {
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
-  '/top-earners': typeof TopEarnersRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/admin/expenses': typeof AdminExpensesRoute
@@ -484,7 +475,6 @@ export interface FileRouteTypes {
     | '/support-inbox'
     | '/tax'
     | '/team'
-    | '/top-earners'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/expenses'
@@ -534,7 +524,6 @@ export interface FileRouteTypes {
     | '/support-inbox'
     | '/tax'
     | '/team'
-    | '/top-earners'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/expenses'
@@ -584,7 +573,6 @@ export interface FileRouteTypes {
     | '/support-inbox'
     | '/tax'
     | '/team'
-    | '/top-earners'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
     | '/admin/expenses'
@@ -635,7 +623,6 @@ export interface RootRouteChildren {
   SupportInboxRoute: typeof SupportInboxRoute
   TaxRoute: typeof TaxRoute
   TeamRoute: typeof TeamRoute
-  TopEarnersRoute: typeof TopEarnersRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ProfileUserIdRoute: typeof ProfileUserIdRoute
@@ -646,13 +633,6 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/top-earners': {
-      id: '/top-earners'
-      path: '/top-earners'
-      fullPath: '/top-earners'
-      preLoaderRoute: typeof TopEarnersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/team': {
       id: '/team'
       path: '/team'
@@ -1058,7 +1038,6 @@ const rootRouteChildren: RootRouteChildren = {
   SupportInboxRoute: SupportInboxRoute,
   TaxRoute: TaxRoute,
   TeamRoute: TeamRoute,
-  TopEarnersRoute: TopEarnersRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
