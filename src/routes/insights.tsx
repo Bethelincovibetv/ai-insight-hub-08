@@ -39,10 +39,11 @@ interface AIResponse {
 
 const suggestions = [
   "Analyse my last 30 days of sales",
-  "I just sold 2 hair kits for 5000 to Jane",
+  "Which products are my top earners?",
   "Paid 2000 for transport today",
   "What should I restock first?",
 ];
+
 
 function downloadCsv(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
@@ -295,7 +296,17 @@ function Insights() {
       }
       addBubble({ from: "ai", text: res.reply || "Done." });
 
-      const actionIntents: Intent[] = ["create_sale", "create_expense", "create_customer", "create_product", "restock_product"];
+      // NOTE: create_sale is intentionally excluded from auto-execution.
+      // Sales must be recorded from the Sales page to avoid wrong records via chat.
+      if (res.intent === "create_sale") {
+        addBubble({
+          from: "system",
+          text: "To keep your books accurate, please record sales from the Sales page instead of chat.",
+          status: "ok",
+        });
+        return;
+      }
+      const actionIntents: Intent[] = ["create_expense", "create_customer", "create_product", "restock_product"];
       if (actionIntents.includes(res.intent)) {
         const result = await executeIntent(res.intent, res.payload ?? {});
         addBubble({ from: "system", text: result.msg, status: result.ok ? "ok" : "error" });
