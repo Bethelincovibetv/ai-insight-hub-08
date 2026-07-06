@@ -39,10 +39,11 @@ interface AIResponse {
 
 const suggestions = [
   "Analyse my last 30 days of sales",
-  "I just sold 2 hair kits for 5000 to Jane",
+  "Which products are my top earners?",
   "Paid 2000 for transport today",
   "What should I restock first?",
 ];
+
 
 function downloadCsv(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
