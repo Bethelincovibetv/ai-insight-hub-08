@@ -257,6 +257,7 @@ function AuthPage() {
                       <SelectItem value="restaurant">Restaurant / Food</SelectItem>
                       <SelectItem value="retail">Retail / Shop</SelectItem>
                       <SelectItem value="services">Services / Bookings</SelectItem>
+                      <SelectItem value="salary_earner">Salary Earner / Employee</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
