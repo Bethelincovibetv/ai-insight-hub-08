@@ -123,21 +123,8 @@ function AuthPage() {
       await supabase.from("profiles").update({ industry: parsed.data.industry }).eq("id", data.user.id);
     }
 
-    // Upload avatar if provided
-    if (avatarFile && data.user) {
-      const ext = avatarFile.name.split(".").pop() || "jpg";
-      const path = `${data.user.id}/avatar.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("avatars")
-        .upload(path, avatarFile, { upsert: true, contentType: avatarFile.type });
-      if (!upErr) {
-        const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
-        await supabase
-          .from("profiles")
-          .update({ avatar_url: pub.publicUrl })
-          .eq("id", data.user.id);
-      }
-    }
+
+
 
     setSubmitting(false);
     toast.success("Account created! You're signed in.");
