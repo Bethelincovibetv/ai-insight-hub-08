@@ -40,7 +40,10 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { RecoverySetupPrompt } from "@/components/RecoverySetupPrompt";
 import { cn } from "@/lib/utils";
+import { useOnlineUsers } from "@/hooks/useOnlineUsers";
 import logo from "@/assets/logo.png";
+
+const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
 const baseNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
@@ -110,23 +113,26 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           if (isStaff && item.key && !canUseFeature(item.key)) return false;
           return true;
         })
-        .map((item) => {
+        .map((item, i) => {
           const { to, label, icon: Icon } = item;
           const external = (item as { external?: boolean }).external;
           const active =
             !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
           const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
+          const grad = GRADS[i % GRADS.length];
           const className = cn(
-            "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+            "nav-chip-hover group flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
             active
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+              ? "bg-white/10 text-white"
+              : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-white",
           );
           const inner = (
             <>
-              <span className="flex items-center gap-3">
-                <Icon className="h-4 w-4" />
-                {label}
+              <span className="flex min-w-0 items-center gap-3">
+                <span className={cn("nav-chip", grad)}>
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="truncate">{label}</span>
               </span>
               {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
             </>
@@ -254,6 +260,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex-1 min-w-[140px]">
               <GlobalSearch />
             </div>
+            <OnlineIndicator />
             <NotificationBell />
             <CurrencySwitcher />
             <Link
@@ -269,6 +276,25 @@ export function AppShell({ children }: { children: ReactNode }) {
         <MobileBottomNav />
       </div>
       <RecoverySetupPrompt />
+    </div>
+  );
+}
+
+function OnlineIndicator() {
+  const count = useOnlineUsers();
+  const { isEnabled } = usePlatformSettings();
+  if (!isEnabled("online_count")) return null;
+  return (
+    <div
+      className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs font-medium shadow-sm"
+      title={`${count} user${count === 1 ? "" : "s"} online now`}
+    >
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+      </span>
+      <span className="tabular-nums">{count}</span>
+      <span className="hidden sm:inline text-muted-foreground">online</span>
     </div>
   );
 }

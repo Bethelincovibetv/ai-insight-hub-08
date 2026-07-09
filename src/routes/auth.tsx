@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { Upload, User } from "lucide-react";
+import { useEffect, useState } from "react";
 import logo from "@/assets/logo.png";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -52,9 +51,6 @@ function AuthPage() {
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [gender, setGender] = useState<string>("");
   const [industry, setIndustry] = useState<string>("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
 
 
@@ -65,22 +61,6 @@ function AuthPage() {
       else navigate({ to: "/dashboard" });
     }
   }, [user, loading, navigate, next]);
-
-
-  const onPickAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Photo must be smaller than 5MB");
-      return;
-    }
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file");
-      return;
-    }
-    setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
-  };
 
   const onSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -143,21 +123,8 @@ function AuthPage() {
       await supabase.from("profiles").update({ industry: parsed.data.industry }).eq("id", data.user.id);
     }
 
-    // Upload avatar if provided
-    if (avatarFile && data.user) {
-      const ext = avatarFile.name.split(".").pop() || "jpg";
-      const path = `${data.user.id}/avatar.${ext}`;
-      const { error: upErr } = await supabase.storage
-        .from("avatars")
-        .upload(path, avatarFile, { upsert: true, contentType: avatarFile.type });
-      if (!upErr) {
-        const { data: pub } = supabase.storage.from("avatars").getPublicUrl(path);
-        await supabase
-          .from("profiles")
-          .update({ avatar_url: pub.publicUrl })
-          .eq("id", data.user.id);
-      }
-    }
+
+
 
     setSubmitting(false);
     toast.success("Account created! You're signed in.");
@@ -214,33 +181,6 @@ function AuthPage() {
 
             <TabsContent value="signup" className="mt-6">
               <form onSubmit={onSignUp} className="space-y-4">
-                {/* Avatar upload */}
-                <div className="flex flex-col items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border bg-muted/40 transition-colors hover:border-primary"
-                    aria-label="Upload profile photo"
-                  >
-                    {avatarPreview ? (
-                      <img src={avatarPreview} alt="Profile preview" className="h-full w-full object-cover" />
-                    ) : (
-                      <User className="h-7 w-7 text-muted-foreground" />
-                    )}
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                      <Upload className="h-5 w-5 text-white" />
-                    </span>
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={onPickAvatar}
-                  />
-                  <span className="text-xs text-muted-foreground">Add a profile photo (optional)</span>
-                </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Full name</Label>
                   <Input id="signup-name" name="fullName" required maxLength={100} placeholder="Jane Doe" />

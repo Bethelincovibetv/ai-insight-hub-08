@@ -17,6 +17,7 @@ import {
   CreditCard,
   Share2,
   Globe,
+  Eye,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -25,11 +26,13 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { NotificationBell } from "@/components/NotificationBell";
 import { cn } from "@/lib/utils";
-import logo from "@/assets/logo.png";
+
+const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
 const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean }[] = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/users", label: "Users & Businesses", icon: Users },
+  { to: "/admin/visitors", label: "Site Visitors", icon: Eye },
   { to: "/admin/products", label: "Products", icon: Package },
   { to: "/admin/sales", label: "Sales", icon: TrendingUp },
   { to: "/admin/expenses", label: "Expenses", icon: Receipt },
@@ -47,27 +50,30 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
   return (
     <nav className="flex flex-col gap-1 p-3">
-      {adminNav.map(({ to, label, icon: Icon, exact }) => {
+      {adminNav.map(({ to, label, icon: Icon, exact }, i) => {
         const active = exact ? location.pathname === to : location.pathname === to || location.pathname.startsWith(to + "/");
+        const grad = GRADS[i % GRADS.length];
         return (
           <Link
             key={to}
             to={to as "/admin"}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+              "nav-chip-hover group flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
+              active ? "bg-white/10 text-white" : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-white",
             )}
           >
-            <Icon className="h-4 w-4" />
-            {label}
+            <span className={cn("nav-chip", grad)}>
+              <Icon className="h-4 w-4" />
+            </span>
+            <span className="truncate">{label}</span>
           </Link>
         );
       })}
       <Link
         to="/dashboard"
         onClick={onNavigate}
-        className="mt-3 flex items-center gap-3 rounded-lg border-t pt-4 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+        className="mt-3 flex items-center gap-3 rounded-lg border-t px-3 py-2 pt-4 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4" /> Back to my business
       </Link>
