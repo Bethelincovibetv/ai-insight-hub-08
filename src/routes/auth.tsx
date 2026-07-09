@@ -51,9 +51,6 @@ function AuthPage() {
   const [tab, setTab] = useState<"signin" | "signup">("signin");
   const [gender, setGender] = useState<string>("");
   const [industry, setIndustry] = useState<string>("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [forgotOpen, setForgotOpen] = useState(false);
 
 
@@ -64,22 +61,6 @@ function AuthPage() {
       else navigate({ to: "/dashboard" });
     }
   }, [user, loading, navigate, next]);
-
-
-  const onPickAvatar = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      toast.error("Photo must be smaller than 5MB");
-      return;
-    }
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please choose an image file");
-      return;
-    }
-    setAvatarFile(file);
-    setAvatarPreview(URL.createObjectURL(file));
-  };
 
   const onSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
