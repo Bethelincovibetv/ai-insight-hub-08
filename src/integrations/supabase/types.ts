@@ -703,6 +703,7 @@ export type Database = {
           enabled: boolean
           feature_key: string
           label: string
+          show_online_count: boolean
           updated_at: string
           updated_by: string | null
         }
@@ -711,6 +712,7 @@ export type Database = {
           enabled?: boolean
           feature_key: string
           label: string
+          show_online_count?: boolean
           updated_at?: string
           updated_by?: string | null
         }
@@ -719,6 +721,7 @@ export type Database = {
           enabled?: boolean
           feature_key?: string
           label?: string
+          show_online_count?: boolean
           updated_at?: string
           updated_by?: string | null
         }
@@ -960,6 +963,42 @@ export type Database = {
         }
         Relationships: []
       }
+      site_visits: {
+        Row: {
+          country: string | null
+          created_at: string
+          device: string | null
+          id: string
+          path: string
+          referrer: string | null
+          session_id: string
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          path: string
+          referrer?: string | null
+          session_id: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          country?: string | null
+          created_at?: string
+          device?: string | null
+          id?: string
+          path?: string
+          referrer?: string | null
+          session_id?: string
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       social_links: {
         Row: {
           active: boolean
@@ -1058,30 +1097,49 @@ export type Database = {
       }
       support_messages: {
         Row: {
+          attachment_name: string | null
+          attachment_type: string | null
+          attachment_url: string | null
           content: string
           created_at: string
           id: string
+          reply_to_id: string | null
           sender_id: string
           sender_role: string
           thread_id: string
         }
         Insert: {
+          attachment_name?: string | null
+          attachment_type?: string | null
+          attachment_url?: string | null
           content: string
           created_at?: string
           id?: string
+          reply_to_id?: string | null
           sender_id: string
           sender_role?: string
           thread_id: string
         }
         Update: {
+          attachment_name?: string | null
+          attachment_type?: string | null
+          attachment_url?: string | null
           content?: string
           created_at?: string
           id?: string
+          reply_to_id?: string | null
           sender_id?: string
           sender_role?: string
           thread_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "support_messages_reply_to_id_fkey"
+            columns: ["reply_to_id"]
+            isOneToOne: false
+            referencedRelation: "support_messages"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "support_messages_thread_id_fkey"
             columns: ["thread_id"]
