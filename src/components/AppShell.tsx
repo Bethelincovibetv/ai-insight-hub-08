@@ -40,7 +40,10 @@ import { NotificationBell } from "@/components/NotificationBell";
 import { GlobalSearch } from "@/components/GlobalSearch";
 import { RecoverySetupPrompt } from "@/components/RecoverySetupPrompt";
 import { cn } from "@/lib/utils";
+import { useOnlineUsers } from "@/hooks/useOnlineUsers";
 import logo from "@/assets/logo.png";
+
+const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
 const baseNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
