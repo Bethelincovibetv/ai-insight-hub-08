@@ -6,6 +6,7 @@ import { PlatformSettingsProvider } from "@/hooks/usePlatformSettings";
 import { Toaster } from "@/components/ui/sonner";
 import { PWAInstallPrompt } from "@/components/PWAInstallPrompt";
 import { PWARegister } from "@/components/PWARegister";
+import { VisitorTracker } from "@/components/VisitorTracker";
 
 import appCss from "../styles.css?url";
 
