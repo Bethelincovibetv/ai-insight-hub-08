@@ -113,23 +113,26 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           if (isStaff && item.key && !canUseFeature(item.key)) return false;
           return true;
         })
-        .map((item) => {
+        .map((item, i) => {
           const { to, label, icon: Icon } = item;
           const external = (item as { external?: boolean }).external;
           const active =
             !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
           const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
+          const grad = GRADS[i % GRADS.length];
           const className = cn(
-            "flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+            "nav-chip-hover group flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
             active
-              ? "bg-accent text-accent-foreground"
-              : "text-muted-foreground hover:bg-accent/50 hover:text-foreground",
+              ? "bg-white/10 text-white"
+              : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-white",
           );
           const inner = (
             <>
-              <span className="flex items-center gap-3">
-                <Icon className="h-4 w-4" />
-                {label}
+              <span className="flex min-w-0 items-center gap-3">
+                <span className={cn("nav-chip", grad)}>
+                  <Icon className="h-4 w-4" />
+                </span>
+                <span className="truncate">{label}</span>
               </span>
               {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
             </>
