@@ -181,33 +181,6 @@ function AuthPage() {
 
             <TabsContent value="signup" className="mt-6">
               <form onSubmit={onSignUp} className="space-y-4">
-                {/* Avatar upload */}
-                <div className="flex flex-col items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="group relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-dashed border-border bg-muted/40 transition-colors hover:border-primary"
-                    aria-label="Upload profile photo"
-                  >
-                    {avatarPreview ? (
-                      <img src={avatarPreview} alt="Profile preview" className="h-full w-full object-cover" />
-                    ) : (
-                      <User className="h-7 w-7 text-muted-foreground" />
-                    )}
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                      <Upload className="h-5 w-5 text-white" />
-                    </span>
-                  </button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={onPickAvatar}
-                  />
-                  <span className="text-xs text-muted-foreground">Add a profile photo (optional)</span>
-                </div>
-
                 <div className="space-y-2">
                   <Label htmlFor="signup-name">Full name</Label>
                   <Input id="signup-name" name="fullName" required maxLength={100} placeholder="Jane Doe" />
