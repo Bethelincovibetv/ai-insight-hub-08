@@ -106,6 +106,7 @@ function RootComponent() {
         <CurrencyProvider>
           <PlatformSettingsProvider>
             <GlobalAccessGate>
+              <VisitorTracker />
               <Outlet />
             </GlobalAccessGate>
             <Toaster richColors position="top-right" />
