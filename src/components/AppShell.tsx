@@ -280,6 +280,25 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
+function OnlineIndicator() {
+  const count = useOnlineUsers();
+  const { isEnabled } = usePlatformSettings();
+  if (!isEnabled("online_count")) return null;
+  return (
+    <div
+      className="flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs font-medium shadow-sm"
+      title={`${count} user${count === 1 ? "" : "s"} online now`}
+    >
+      <span className="relative flex h-2 w-2">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+        <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+      </span>
+      <span className="tabular-nums">{count}</span>
+      <span className="hidden sm:inline text-muted-foreground">online</span>
+    </div>
+  );
+}
+
 const bottomNav = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
   { to: "/sales", label: "Sales", icon: TrendingUp },
