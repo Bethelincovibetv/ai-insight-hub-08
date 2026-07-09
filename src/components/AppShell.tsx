@@ -260,6 +260,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex-1 min-w-[140px]">
               <GlobalSearch />
             </div>
+            <OnlineIndicator />
             <NotificationBell />
             <CurrencySwitcher />
             <Link
