@@ -22,6 +22,7 @@ import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as InsightsRouteImport } from './routes/insights'
@@ -125,6 +126,11 @@ const OrdersRoute = OrdersRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const McpRoute = McpRouteImport.update({
@@ -345,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/mcp': typeof McpRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -399,6 +406,7 @@ export interface FileRoutesByTo {
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/mcp': typeof McpRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -454,6 +462,7 @@ export interface FileRoutesById {
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/mcp': typeof McpRoute
+  '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -510,6 +519,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/invoices'
     | '/mcp'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -564,6 +574,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/invoices'
     | '/mcp'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -618,6 +629,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/invoices'
     | '/mcp'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -673,6 +685,7 @@ export interface RootRouteChildren {
   InsightsRoute: typeof InsightsRoute
   InvoicesRoute: typeof InvoicesRoute
   McpRoute: typeof McpRoute
+  MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRouteWithChildren
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
@@ -785,6 +798,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mcp': {
@@ -1140,6 +1160,7 @@ const rootRouteChildren: RootRouteChildren = {
   InsightsRoute: InsightsRoute,
   InvoicesRoute: InvoicesRoute,
   McpRoute: McpRoute,
+  MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRouteWithChildren,
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
