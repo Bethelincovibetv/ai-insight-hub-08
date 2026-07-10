@@ -42,6 +42,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
+import { Route as CommunityThreadIdRouteImport } from './routes/community.$threadId'
 import { Route as AdminVisitorsRouteImport } from './routes/admin.visitors'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
@@ -225,6 +226,11 @@ const NotificationsIdRoute = NotificationsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => NotificationsRoute,
 } as any)
+const CommunityThreadIdRoute = CommunityThreadIdRouteImport.update({
+  id: '/$threadId',
+  path: '/$threadId',
+  getParentRoute: () => CommunityRoute,
+} as any)
 const AdminVisitorsRoute = AdminVisitorsRouteImport.update({
   id: '/visitors',
   path: '/visitors',
@@ -320,7 +326,7 @@ export interface FileRoutesByFullPath {
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -360,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/visitors': typeof AdminVisitorsRoute
+  '/community/$threadId': typeof CommunityThreadIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
@@ -372,7 +379,7 @@ export interface FileRoutesByTo {
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -412,6 +419,7 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/visitors': typeof AdminVisitorsRoute
+  '/community/$threadId': typeof CommunityThreadIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
@@ -425,7 +433,7 @@ export interface FileRoutesById {
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
-  '/community': typeof CommunityRoute
+  '/community': typeof CommunityRouteWithChildren
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -465,6 +473,7 @@ export interface FileRoutesById {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/visitors': typeof AdminVisitorsRoute
+  '/community/$threadId': typeof CommunityThreadIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
@@ -519,6 +528,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/visitors'
+    | '/community/$threadId'
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
@@ -571,6 +581,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/visitors'
+    | '/community/$threadId'
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
@@ -623,6 +634,7 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/visitors'
+    | '/community/$threadId'
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
@@ -636,7 +648,7 @@ export interface RootRouteChildren {
   AppointmentsRoute: typeof AppointmentsRoute
   AuthRoute: typeof AuthRoute
   ChatRoute: typeof ChatRoute
-  CommunityRoute: typeof CommunityRoute
+  CommunityRoute: typeof CommunityRouteWithChildren
   ContactRoute: typeof ContactRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
@@ -902,6 +914,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsIdRouteImport
       parentRoute: typeof NotificationsRoute
     }
+    '/community/$threadId': {
+      id: '/community/$threadId'
+      path: '/$threadId'
+      fullPath: '/community/$threadId'
+      preLoaderRoute: typeof CommunityThreadIdRouteImport
+      parentRoute: typeof CommunityRoute
+    }
     '/admin/visitors': {
       id: '/admin/visitors'
       path: '/visitors'
@@ -1058,6 +1077,18 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface CommunityRouteChildren {
+  CommunityThreadIdRoute: typeof CommunityThreadIdRoute
+}
+
+const CommunityRouteChildren: CommunityRouteChildren = {
+  CommunityThreadIdRoute: CommunityThreadIdRoute,
+}
+
+const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
+  CommunityRouteChildren,
+)
+
 interface NotificationsRouteChildren {
   NotificationsIdRoute: typeof NotificationsIdRoute
 }
@@ -1076,7 +1107,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppointmentsRoute: AppointmentsRoute,
   AuthRoute: AuthRoute,
   ChatRoute: ChatRoute,
-  CommunityRoute: CommunityRoute,
+  CommunityRoute: CommunityRouteWithChildren,
   ContactRoute: ContactRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
