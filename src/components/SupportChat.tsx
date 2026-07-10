@@ -439,3 +439,47 @@ export function SupportChat({ agentRole = "support" as "support" | "admin" }: { 
     </div>
   );
 }
+
+function SwipeReplyRow({
+  children,
+  onReply,
+  mine,
+}: {
+  children: React.ReactNode;
+  onReply: () => void;
+  mine: boolean;
+}) {
+  const [dx, setDx] = useState(0);
+  const startX = useRef<number | null>(null);
+  const fired = useRef(false);
+  const THRESHOLD = 60;
+
+  return (
+    <div
+      style={{ transform: `translateX(${dx}px)`, transition: startX.current === null ? "transform 180ms ease" : "none" }}
+      className="relative"
+      onTouchStart={(e) => {
+        startX.current = e.touches[0].clientX;
+        fired.current = false;
+      }}
+      onTouchMove={(e) => {
+        if (startX.current === null) return;
+        const delta = e.touches[0].clientX - startX.current;
+        // swipe right for others' messages, left for mine (WhatsApp behavior)
+        const constrained = mine ? Math.min(0, Math.max(delta, -100)) : Math.max(0, Math.min(delta, 100));
+        setDx(constrained);
+        if (!fired.current && Math.abs(constrained) >= THRESHOLD) {
+          fired.current = true;
+          if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(15);
+          onReply();
+        }
+      }}
+      onTouchEnd={() => {
+        startX.current = null;
+        setDx(0);
+      }}
+    >
+      {children}
+    </div>
+  );
+}
