@@ -202,9 +202,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
+  const { isStaff } = useAccess();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
   const accessReady = !loading && !adminLoading && !subLoading;
-  const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
+  const locked = accessReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {
