@@ -22,6 +22,7 @@ import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as InvoicesRouteImport } from './routes/invoices'
 import { Route as InsightsRouteImport } from './routes/insights'
@@ -33,6 +34,8 @@ import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConnectRouteImport } from './routes/connect'
+import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
@@ -41,6 +44,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RSlugRouteImport } from './routes/r.$slug'
 import { Route as ProfileUserIdRouteImport } from './routes/profile.$userId'
 import { Route as NotificationsIdRouteImport } from './routes/notifications.$id'
+import { Route as MessagesUserIdRouteImport } from './routes/messages.$userId'
+import { Route as CommunityThreadIdRouteImport } from './routes/community.$threadId'
 import { Route as AdminVisitorsRouteImport } from './routes/admin.visitors'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSupportRouteImport } from './routes/admin.support'
@@ -124,6 +129,11 @@ const NotificationsRoute = NotificationsRouteImport.update({
   path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MessagesRoute = MessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const McpRoute = McpRouteImport.update({
   id: '/mcp',
   path: '/mcp',
@@ -179,6 +189,16 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConnectRoute = ConnectRouteImport.update({
+  id: '/connect',
+  path: '/connect',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityRoute = CommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
@@ -218,6 +238,16 @@ const NotificationsIdRoute = NotificationsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => NotificationsRoute,
+} as any)
+const MessagesUserIdRoute = MessagesUserIdRouteImport.update({
+  id: '/$userId',
+  path: '/$userId',
+  getParentRoute: () => MessagesRoute,
+} as any)
+const CommunityThreadIdRoute = CommunityThreadIdRouteImport.update({
+  id: '/$threadId',
+  path: '/$threadId',
+  getParentRoute: () => CommunityRoute,
 } as any)
 const AdminVisitorsRoute = AdminVisitorsRouteImport.update({
   id: '/visitors',
@@ -314,6 +344,8 @@ export interface FileRoutesByFullPath {
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
+  '/community': typeof CommunityRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -325,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/mcp': typeof McpRoute
+  '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -353,6 +386,8 @@ export interface FileRoutesByFullPath {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/visitors': typeof AdminVisitorsRoute
+  '/community/$threadId': typeof CommunityThreadIdRoute
+  '/messages/$userId': typeof MessagesUserIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
@@ -365,6 +400,8 @@ export interface FileRoutesByTo {
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
+  '/community': typeof CommunityRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -376,6 +413,7 @@ export interface FileRoutesByTo {
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/mcp': typeof McpRoute
+  '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -404,6 +442,8 @@ export interface FileRoutesByTo {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/visitors': typeof AdminVisitorsRoute
+  '/community/$threadId': typeof CommunityThreadIdRoute
+  '/messages/$userId': typeof MessagesUserIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
@@ -417,6 +457,8 @@ export interface FileRoutesById {
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/chat': typeof ChatRoute
+  '/community': typeof CommunityRouteWithChildren
+  '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/dashboard': typeof DashboardRoute
@@ -428,6 +470,7 @@ export interface FileRoutesById {
   '/insights': typeof InsightsRoute
   '/invoices': typeof InvoicesRoute
   '/mcp': typeof McpRoute
+  '/messages': typeof MessagesRouteWithChildren
   '/notifications': typeof NotificationsRouteWithChildren
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
@@ -456,6 +499,8 @@ export interface FileRoutesById {
   '/admin/support': typeof AdminSupportRoute
   '/admin/users': typeof AdminUsersRoute
   '/admin/visitors': typeof AdminVisitorsRoute
+  '/community/$threadId': typeof CommunityThreadIdRoute
+  '/messages/$userId': typeof MessagesUserIdRoute
   '/notifications/$id': typeof NotificationsIdRoute
   '/profile/$userId': typeof ProfileUserIdRoute
   '/r/$slug': typeof RSlugRoute
@@ -470,6 +515,8 @@ export interface FileRouteTypes {
     | '/appointments'
     | '/auth'
     | '/chat'
+    | '/community'
+    | '/connect'
     | '/contact'
     | '/customers'
     | '/dashboard'
@@ -481,6 +528,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/invoices'
     | '/mcp'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -509,6 +557,8 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/visitors'
+    | '/community/$threadId'
+    | '/messages/$userId'
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
@@ -521,6 +571,8 @@ export interface FileRouteTypes {
     | '/appointments'
     | '/auth'
     | '/chat'
+    | '/community'
+    | '/connect'
     | '/contact'
     | '/customers'
     | '/dashboard'
@@ -532,6 +584,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/invoices'
     | '/mcp'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -560,6 +613,8 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/visitors'
+    | '/community/$threadId'
+    | '/messages/$userId'
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
@@ -572,6 +627,8 @@ export interface FileRouteTypes {
     | '/appointments'
     | '/auth'
     | '/chat'
+    | '/community'
+    | '/connect'
     | '/contact'
     | '/customers'
     | '/dashboard'
@@ -583,6 +640,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/invoices'
     | '/mcp'
+    | '/messages'
     | '/notifications'
     | '/orders'
     | '/pricing'
@@ -611,6 +669,8 @@ export interface FileRouteTypes {
     | '/admin/support'
     | '/admin/users'
     | '/admin/visitors'
+    | '/community/$threadId'
+    | '/messages/$userId'
     | '/notifications/$id'
     | '/profile/$userId'
     | '/r/$slug'
@@ -624,6 +684,8 @@ export interface RootRouteChildren {
   AppointmentsRoute: typeof AppointmentsRoute
   AuthRoute: typeof AuthRoute
   ChatRoute: typeof ChatRoute
+  CommunityRoute: typeof CommunityRouteWithChildren
+  ConnectRoute: typeof ConnectRoute
   ContactRoute: typeof ContactRoute
   CustomersRoute: typeof CustomersRoute
   DashboardRoute: typeof DashboardRoute
@@ -635,6 +697,7 @@ export interface RootRouteChildren {
   InsightsRoute: typeof InsightsRoute
   InvoicesRoute: typeof InvoicesRoute
   McpRoute: typeof McpRoute
+  MessagesRoute: typeof MessagesRouteWithChildren
   NotificationsRoute: typeof NotificationsRouteWithChildren
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
@@ -749,6 +812,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/messages': {
+      id: '/messages'
+      path: '/messages'
+      fullPath: '/messages'
+      preLoaderRoute: typeof MessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mcp': {
       id: '/mcp'
       path: '/mcp'
@@ -826,6 +896,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/connect': {
+      id: '/connect'
+      path: '/connect'
+      fullPath: '/connect'
+      preLoaderRoute: typeof ConnectRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community': {
+      id: '/community'
+      path: '/community'
+      fullPath: '/community'
+      preLoaderRoute: typeof CommunityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/chat': {
       id: '/chat'
       path: '/chat'
@@ -881,6 +965,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/notifications/$id'
       preLoaderRoute: typeof NotificationsIdRouteImport
       parentRoute: typeof NotificationsRoute
+    }
+    '/messages/$userId': {
+      id: '/messages/$userId'
+      path: '/$userId'
+      fullPath: '/messages/$userId'
+      preLoaderRoute: typeof MessagesUserIdRouteImport
+      parentRoute: typeof MessagesRoute
+    }
+    '/community/$threadId': {
+      id: '/community/$threadId'
+      path: '/$threadId'
+      fullPath: '/community/$threadId'
+      preLoaderRoute: typeof CommunityThreadIdRouteImport
+      parentRoute: typeof CommunityRoute
     }
     '/admin/visitors': {
       id: '/admin/visitors'
@@ -1038,6 +1136,30 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface CommunityRouteChildren {
+  CommunityThreadIdRoute: typeof CommunityThreadIdRoute
+}
+
+const CommunityRouteChildren: CommunityRouteChildren = {
+  CommunityThreadIdRoute: CommunityThreadIdRoute,
+}
+
+const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
+  CommunityRouteChildren,
+)
+
+interface MessagesRouteChildren {
+  MessagesUserIdRoute: typeof MessagesUserIdRoute
+}
+
+const MessagesRouteChildren: MessagesRouteChildren = {
+  MessagesUserIdRoute: MessagesUserIdRoute,
+}
+
+const MessagesRouteWithChildren = MessagesRoute._addFileChildren(
+  MessagesRouteChildren,
+)
+
 interface NotificationsRouteChildren {
   NotificationsIdRoute: typeof NotificationsIdRoute
 }
@@ -1056,6 +1178,8 @@ const rootRouteChildren: RootRouteChildren = {
   AppointmentsRoute: AppointmentsRoute,
   AuthRoute: AuthRoute,
   ChatRoute: ChatRoute,
+  CommunityRoute: CommunityRouteWithChildren,
+  ConnectRoute: ConnectRoute,
   ContactRoute: ContactRoute,
   CustomersRoute: CustomersRoute,
   DashboardRoute: DashboardRoute,
@@ -1067,6 +1191,7 @@ const rootRouteChildren: RootRouteChildren = {
   InsightsRoute: InsightsRoute,
   InvoicesRoute: InvoicesRoute,
   McpRoute: McpRoute,
+  MessagesRoute: MessagesRouteWithChildren,
   NotificationsRoute: NotificationsRouteWithChildren,
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,

@@ -25,6 +25,9 @@ import {
   LifeBuoy,
   Calendar,
   Trophy,
+  Users2,
+  Globe2,
+  Send as SendIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -61,6 +64,9 @@ const baseNav = [
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
   { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
   { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
+  { to: "/community", label: "Community", icon: Users2, key: null },
+  { to: "/connect", label: "Connect", icon: Globe2, key: null },
+  { to: "/messages", label: "Messages", icon: SendIcon, key: null },
   { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
   { to: "/subscription", label: "Subscription", icon: CreditCard, key: null },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
@@ -74,7 +80,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, isSalaryEarner, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox", "/salary"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox", "/salary", "/community", "/connect", "/messages"]);
   const nav = [
     ...baseNav.slice(0, 4),
     ...(isRestaurant
@@ -118,7 +124,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           const external = (item as { external?: boolean }).external;
           const active =
             !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
-          const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
+          const locked = authReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(to);
           const grad = GRADS[i % GRADS.length];
           const className = cn(
             "nav-chip-hover group flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
@@ -202,9 +208,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
+  const { isStaff } = useAccess();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
   const accessReady = !loading && !adminLoading && !subLoading;
-  const locked = accessReady && !isAdmin && !isActive && !allowedWhenLocked.has(location.pathname);
+  const locked = accessReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(location.pathname);
 
   useEffect(() => {
     if (!loading && !user) {

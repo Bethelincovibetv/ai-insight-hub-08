@@ -282,73 +282,75 @@ export function SupportChat({ agentRole = "support" as "support" | "admin" }: { 
                   const isAi = m.sender_role === "ai";
                   const replied = m.reply_to_id ? messages.find((x) => x.id === m.reply_to_id) : null;
                   return (
-                    <div key={m.id} className={cn("group flex w-full items-end gap-1", mine ? "justify-end" : "justify-start")}>
-                      {!mine && (
-                        <button
-                          type="button"
-                          onClick={() => setReplyTo(m)}
-                          className="opacity-0 transition-opacity group-hover:opacity-100"
-                          title="Reply"
-                        >
-                          <Reply className="h-3.5 w-3.5 text-slate-500" />
-                        </button>
-                      )}
-                      <div
-                        className={cn(
-                          "relative max-w-[82%] rounded-2xl px-3 py-1.5 text-sm shadow-sm",
-                          mine ? "rounded-tr-sm text-slate-900" : isAi ? "rounded-tl-sm bg-violet-50 text-slate-900" : "rounded-tl-sm bg-white text-slate-900",
-                        )}
-                        style={mine ? { background: "#DCF8C6" } : undefined}
-                      >
-                        {replied && (
-                          <div className="mb-1 rounded border-l-2 border-primary/60 bg-black/5 px-2 py-1 text-[11px]">
-                            <div className="font-medium text-primary">
-                              {replied.sender_role === agentRole ? "You" : replied.sender_role === "ai" ? "AI" : "Business"}
-                            </div>
-                            <div className="line-clamp-2 opacity-80">{replied.content || replied.attachment_name}</div>
-                          </div>
-                        )}
-                        {isAi && (
-                          <div className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-medium uppercase text-violet-700">
-                            <Sparkles className="h-2.5 w-2.5" /> AI
-                          </div>
-                        )}
-                        {m.attachment_url && m.attachment_type?.startsWith("image/") && (
-                          <a href={m.attachment_url} target="_blank" rel="noreferrer">
-                            <img
-                              src={m.attachment_url}
-                              alt={m.attachment_name ?? "attachment"}
-                              className="mb-1 max-h-64 rounded-md object-cover"
-                            />
-                          </a>
-                        )}
-                        {m.attachment_url && !m.attachment_type?.startsWith("image/") && (
-                          <a
-                            href={m.attachment_url}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="mb-1 flex items-center gap-2 rounded-md border bg-white/60 p-2 text-xs hover:bg-white"
+                    <SwipeReplyRow key={m.id} onReply={() => setReplyTo(m)} mine={mine}>
+                      <div className={cn("group flex w-full items-end gap-1", mine ? "justify-end" : "justify-start")}>
+                        {!mine && (
+                          <button
+                            type="button"
+                            onClick={() => setReplyTo(m)}
+                            className="opacity-0 transition-opacity group-hover:opacity-100"
+                            title="Reply"
                           >
-                            <ImageIcon className="h-4 w-4" />
-                            <span className="truncate">{m.attachment_name ?? "Attachment"}</span>
-                          </a>
+                            <Reply className="h-3.5 w-3.5 text-slate-500" />
+                          </button>
                         )}
-                        {m.content && <p className="whitespace-pre-wrap break-words leading-snug">{m.content}</p>}
-                        <div className="mt-0.5 text-right text-[10px] text-slate-500">
-                          {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                        </div>
-                      </div>
-                      {mine && (
-                        <button
-                          type="button"
-                          onClick={() => setReplyTo(m)}
-                          className="opacity-0 transition-opacity group-hover:opacity-100"
-                          title="Reply"
+                        <div
+                          className={cn(
+                            "relative max-w-[82%] rounded-2xl px-3 py-1.5 text-sm shadow-sm",
+                            mine ? "rounded-tr-sm text-slate-900" : isAi ? "rounded-tl-sm bg-violet-50 text-slate-900" : "rounded-tl-sm bg-white text-slate-900",
+                          )}
+                          style={mine ? { background: "#DCF8C6" } : undefined}
                         >
-                          <Reply className="h-3.5 w-3.5 text-slate-500" />
-                        </button>
-                      )}
-                    </div>
+                          {replied && (
+                            <div className="mb-1 rounded border-l-2 border-primary/60 bg-black/5 px-2 py-1 text-[11px]">
+                              <div className="font-medium text-primary">
+                                {replied.sender_role === agentRole ? "You" : replied.sender_role === "ai" ? "AI" : "Business"}
+                              </div>
+                              <div className="line-clamp-2 opacity-80">{replied.content || replied.attachment_name}</div>
+                            </div>
+                          )}
+                          {isAi && (
+                            <div className="mb-0.5 inline-flex items-center gap-1 text-[10px] font-medium uppercase text-violet-700">
+                              <Sparkles className="h-2.5 w-2.5" /> AI
+                            </div>
+                          )}
+                          {m.attachment_url && m.attachment_type?.startsWith("image/") && (
+                            <a href={m.attachment_url} target="_blank" rel="noreferrer">
+                              <img
+                                src={m.attachment_url}
+                                alt={m.attachment_name ?? "attachment"}
+                                className="mb-1 max-h-64 rounded-md object-cover"
+                              />
+                            </a>
+                          )}
+                          {m.attachment_url && !m.attachment_type?.startsWith("image/") && (
+                            <a
+                              href={m.attachment_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="mb-1 flex items-center gap-2 rounded-md border bg-white/60 p-2 text-xs hover:bg-white"
+                            >
+                              <ImageIcon className="h-4 w-4" />
+                              <span className="truncate">{m.attachment_name ?? "Attachment"}</span>
+                            </a>
+                          )}
+                          {m.content && <p className="whitespace-pre-wrap break-words leading-snug">{m.content}</p>}
+                          <div className="mt-0.5 text-right text-[10px] text-slate-500">
+                            {new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                          </div>
+                        </div>
+                        {mine && (
+                          <button
+                            type="button"
+                            onClick={() => setReplyTo(m)}
+                            className="opacity-0 transition-opacity group-hover:opacity-100"
+                            title="Reply"
+                          >
+                            <Reply className="h-3.5 w-3.5 text-slate-500" />
+                          </button>
+                        )}
+                      </div>
+                    </SwipeReplyRow>
                   );
                 })
               )}
@@ -434,6 +436,50 @@ export function SupportChat({ agentRole = "support" as "support" | "admin" }: { 
           </div>
         )}
       </Card>
+    </div>
+  );
+}
+
+function SwipeReplyRow({
+  children,
+  onReply,
+  mine,
+}: {
+  children: React.ReactNode;
+  onReply: () => void;
+  mine: boolean;
+}) {
+  const [dx, setDx] = useState(0);
+  const startX = useRef<number | null>(null);
+  const fired = useRef(false);
+  const THRESHOLD = 60;
+
+  return (
+    <div
+      style={{ transform: `translateX(${dx}px)`, transition: startX.current === null ? "transform 180ms ease" : "none" }}
+      className="relative"
+      onTouchStart={(e) => {
+        startX.current = e.touches[0].clientX;
+        fired.current = false;
+      }}
+      onTouchMove={(e) => {
+        if (startX.current === null) return;
+        const delta = e.touches[0].clientX - startX.current;
+        // swipe right for others' messages, left for mine (WhatsApp behavior)
+        const constrained = mine ? Math.min(0, Math.max(delta, -100)) : Math.max(0, Math.min(delta, 100));
+        setDx(constrained);
+        if (!fired.current && Math.abs(constrained) >= THRESHOLD) {
+          fired.current = true;
+          if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate?.(15);
+          onReply();
+        }
+      }}
+      onTouchEnd={() => {
+        startX.current = null;
+        setDx(0);
+      }}
+    >
+      {children}
     </div>
   );
 }

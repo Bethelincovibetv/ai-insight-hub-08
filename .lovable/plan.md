@@ -1,70 +1,58 @@
-This is a large, multi-part request. I'll group it into phases so we can ship reliably. Please confirm or reprioritize before I start building.
+# Plan: Staff access, realtime chats, community threads, and UI polish
 
-## Phase 1 — Quick wins (UI/cleanup)
+This is a large multi-feature request. I'll ship it in one pass, grouped into 6 focused areas.
 
-1. Remove the "Developer" link from the landing page navigation.
-2. Remove the profile photo upload step from registration.
-3. Make the main app sidebar menu buttons colorful / 3D-styled (gradient + shadow + hover lift), keeping current brand palette.
-4. Apply the same colorful/3D treatment to the Admin sidebar menu.
-5. Fix AI chat (Insights) mobile layout so bubbles/input never overflow horizontally on 360px screens; restyle bubbles WhatsApp-style (tail, tight spacing, own-message right aligned in primary, others left in muted).
+## 1. Staff inherit owner's plan (unlock)
 
-##  Visitor tracking
+- `useAccess` / `useSubscription`: when the signed-in user is a staff member of a business (`business_members.member_user_id = auth.uid()`), resolve the subscription/plan from the **owner** (`business_owner_for(auth.uid())`), not the staff user.
+- Result: assigned staff can access every feature the owner has, without their own subscription. Lock screen is skipped for staff.
 
-- New `site_visits` table (id, path, session_id, user_id nullable, referrer, user_agent, country nullable, created_at) with RLS: insert allowed for anon+auth, select only for admins.
-- Lightweight client tracker in `__root.tsx` that logs one row per route change (dedupes per session+path within 30 min).
-- New admin route `/admin/visitors` with:
-  - KPI cards: Total visits, Unique sessions, Signed-in visits, Today / 7d / 30d.
-  - Line chart of visits over time (recharts).
-  - Top pages, top referrers, device breakdown.
-- Link added to Admin sidebar.
+## 2. Admin shell polish
 
-## Phase 2 — Real-time online users
+- `AdminShell`: make the side/nav scrollable (`overflow-y-auto` on the menu container, sticky header) so admin can scroll top ↔ bottom on long menus.
+- Add a persistent "← Back to user portal" button in the admin header that routes to `/dashboard`.
 
-- New `presence` channel via Supabase Realtime (`supabase.channel('online', { config: { presence: { key: userId } } })`).
-- Small "N online" indicator in AppShell header for every signed-in user.
-- Admin toggle in `platform_settings` (`show_online_count boolean`) — when off, hide the indicator for everyone.
-- Toggle lives in `/admin/settings`.
+## 3. Visitor tracking — verify & fix
 
-## Phase 2 — Support desk (WhatsApp-style)
+- Confirm `VisitorTracker` fires on every route change (subscribe to router location, not just mount).
+- De-dupe by `session_id + path` within a 30-min window client-side to avoid double-counting SPA transitions.
+- Ensure `/admin/visitors` query orders correctly and handles empty state.
 
-- In `support_messages`, add: `reply_to_id uuid null`, `attachment_url text null`, `attachment_type text null`.
-- New storage bucket `support-attachments` (private, signed URLs).
-- Rework support agent inbox (`/admin/support` or `/support-inbox`) into two-pane WhatsApp layout:
-  - Left: thread list showing business avatar (profiles.avatar_url), business_name, last message preview, unread badge, timestamp.
-  - Right: chat pane — bubbles left/right, own = primary, other = muted, message tails, timestamps, read receipts.
-- Features:
-  - Swipe-to-reply on mobile (touch drag) + click-to-reply on desktop; quoted message shown above composer and as a quoted block in the sent message.
-  - Emoji picker (emoji-mart or emoji-picker-react).
-  - Image/file upload with preview and inline rendering.
-  - Auto-scroll, "typing…" indicator (presence-based), realtime new-message subscription already exists — extend it.
-- Apply same bubble styling to the user-facing `/chat` view.
+## 4. Realtime + WhatsApp-style polish for Support & AI chats
 
-## Phase 3— Staff login + row-level scoping
+- Enable Realtime on `support_messages` (already added) and subscribe in `SupportChat` via `postgres_changes` filtered by `thread_id`, appending new rows live. Teardown in cleanup.
+- Bubble styling refresh: rounded "tail" corners, tighter mobile widths (`max-w-[80%]`), timestamps inside bubble, own = `bg-primary text-primary-foreground`, other = `bg-muted`.
+- **Swipe-to-reply** gesture: touch/drag a bubble > 60px right → sets `replyTo`, shows quoted preview above composer. Same component reused by `/chat` (AI) and `/support-inbox` + `/admin/support`.
+- AI chat (`/chat`): apply the same `SupportChat`-style bubbles, keep messages within mobile viewport (`w-full max-w-full overflow-hidden`, `break-words`), add reply-quote support for context re-injection to the model.
 
-- Staff already provisioned via `manage-staff` edge function. Confirm staff can sign in with their provided password (they can — Supabase auth user is created). Add a "Staff Login" hint on `/auth`.
-- Audit RLS on all business tables (sales, expenses, customers, products, invoices, orders, appointments) to ensure staff see only the owner's rows via `is_member_of(owner_id, auth.uid())`. Add missing policies where needed.
-- Verify `useAccess` gates UI features by `staffMembership.allowed_features`.
+## 5. Community — user-to-user chat & industry filters
 
-## Phase 4— Expanded role management
+- New tables:
+  - `community_threads` (id, author_id, title, body, category, industry, pinned, created_at)
+  - `community_replies` (id, thread_id, author_id, body, created_at)
+  - `direct_messages` (id, sender_id, recipient_id, body, read_at, created_at) with Realtime enabled
+- RLS:
+  - Threads/replies: any authenticated user can SELECT + INSERT own; author can UPDATE/DELETE own; admins can moderate.
+  - DMs: sender or recipient can SELECT; sender can INSERT.
+- New routes:
+  - `/community` — feed of threads, filters by industry & category, "New post" composer, admin-pinned "Updates from the team" posts appear on top.
+  - `/community/$threadId` — thread detail + replies (Realtime).
+  - `/connect` — browse users by industry/category (from `profiles.industry`), search by business name, "Message" button opens `/messages/$userId`.
+  - `/messages` and `/messages/$userId` — WhatsApp-style DM, Realtime, reuses the chat bubble component.
+- AppShell: add "Community", "Connect", "Messages" nav entries.
 
-- Extend `app_role` enum: add `support_admin` (exists), plus granular admin scopes: `admin_users`, `admin_billing`, `admin_content`, `admin_support`, `admin_visitors`.
-- New admin page `/admin/roles` where a full `admin` can:
-  - Search users, assign/revoke any role from the enum.
-  - See a matrix of who has what.
-- Update `AdminShell` nav gating so each admin page requires its specific role via `has_role`.
+## 6. Small cleanups
 
-## Technical notes
+- Remove old "record a sale" suggestion pill from AI chat suggestions (keeps the intent enabled server-side, only hides the pill).
+- Fix any horizontal overflow in `/chat` on 360px viewport.
 
-- All schema changes in one migration per phase with proper GRANTs.
-- Realtime: enable publication on new tables that need it (`support_messages` already, add `notifications` if not, `site_visits` not needed).
-- Colorful menu = new CSS token set (`--menu-grad-1..N`) mapped to nav items; no hardcoded colors in components.
-- Storage bucket for support attachments = private + signed URLs, with RLS policies scoping by thread ownership.
+## Technical notes (for the record)
 
-## Questions before I start
+- Realtime enabled via `ALTER PUBLICATION supabase_realtime ADD TABLE ...` for `support_messages`, `direct_messages`, `community_replies`, `community_threads`.
+- All new `public` tables ship with `GRANT` + RLS + policies in the same migration.
+- Chat bubble + swipe-to-reply extracted into `src/components/ChatBubble.tsx` and `src/components/ChatComposer.tsx` for reuse across AI, Support, and DMs.
+- Staff-plan resolution: add `useEffectivePlanOwnerId()` hook that returns `business_owner_for(auth.uid())` and feed it into `useSubscription` / `useAccess`.
 
-1. Should I do all 6 phases in this turn (large change, ~15–20 files), or ship Phase 1+2+3 now and the rest next turn?
-2. For the colorful/3D menu — do you want a **vibrant multi-color** look (each menu item a different gradient) or **single brand gradient** with 3D depth? I'll default to multi-color per item since you said "colorful".
-3. For visitor tracking, is anonymous (no cookie consent banner) OK, or do you need a consent prompt first? Defaulting to anonymous session-id in localStorage.
-4. New admin roles — is the list above (`admin_users`, `admin_billing`, `admin_content`, `admin_support`, `admin_visitors`) the right split, or do you want different scopes? 
+## Scope check
 
-Do  phase aside from 6🙏
+This is ~15–20 files + 1 migration. If you'd rather split it, say "do phase 1–3 only" and I'll ship staff-unlock + admin scroll + realtime support first, then community + DMs next turn. Otherwise I proceed with everything.
