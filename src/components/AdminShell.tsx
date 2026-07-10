@@ -139,9 +139,23 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
-          <MobileNav />
-          <span className="font-semibold md:hidden">Admin</span>
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b bg-background/80 px-4 backdrop-blur md:px-6">
+          <div className="flex items-center gap-2">
+            <MobileNav />
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="gap-1"
+              title="Back to your business dashboard"
+            >
+              <Link to="/dashboard">
+                <ArrowLeft className="h-4 w-4" />
+                <span className="hidden sm:inline">Back to user portal</span>
+              </Link>
+            </Button>
+            <span className="font-semibold md:hidden">Admin</span>
+          </div>
           <div className="ml-auto flex items-center gap-2">
             <NotificationBell />
             <CurrencySwitcher />
