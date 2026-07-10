@@ -80,7 +80,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, isSalaryEarner, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox", "/salary"]);
+  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox", "/salary", "/community", "/connect", "/messages"]);
   const nav = [
     ...baseNav.slice(0, 4),
     ...(isRestaurant
