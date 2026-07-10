@@ -25,6 +25,9 @@ import {
   LifeBuoy,
   Calendar,
   Trophy,
+  Users2,
+  Globe2,
+  Send as SendIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
