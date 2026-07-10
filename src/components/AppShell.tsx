@@ -118,7 +118,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           const external = (item as { external?: boolean }).external;
           const active =
             !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
-          const locked = authReady && !isAdmin && !isActive && !allowedWhenLocked.has(to);
+          const locked = authReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(to);
           const grad = GRADS[i % GRADS.length];
           const className = cn(
             "nav-chip-hover group flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
