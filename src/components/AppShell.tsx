@@ -113,14 +113,14 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     ...baseNav.slice(0, 4),
     ...(isRestaurant
       ? [
-          { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: null },
+          { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: "orders" },
           ...(profile?.storefront_slug
             ? [
                 {
                   to: `/r/${profile.storefront_slug}` as const,
                   label: "View Storefront",
                   icon: Store,
-                  key: null,
+                  key: "storefront",
                   external: true as const,
                 },
               ]
@@ -128,7 +128,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         ]
       : []),
     ...(isSalaryEarner
-      ? [{ to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: null }]
+      ? [{ to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: "salary" }]
       : []),
     ...baseNav.slice(4),
     ...(isSupportAdmin && !isAdmin
@@ -139,14 +139,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1 p-3">
       {nav
         .filter((item) => {
-          // Admins see everything
-          if (isAdmin) return true;
-          // Platform-wide toggle gates everyone else
+          // Platform-wide toggle hides the feature for EVERYONE, admins included
           if (item.key && !isEnabled(item.key)) return false;
           // Staff only sees features the owner assigned to them
           if (isStaff && item.key && !canUseFeature(item.key)) return false;
           return true;
         })
+
         .map((item, i) => {
           const { to, label, icon: Icon } = item;
           const external = (item as { external?: boolean }).external;
