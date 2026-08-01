@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { OnlineBusinesses } from "@/components/OnlineBusinesses";
+import { DashboardSlider } from "@/components/DashboardSlider";
 
 export const Route = createFileRoute("/dashboard")({
   component: () => (
@@ -72,6 +73,8 @@ function Dashboard() {
 
   return (
     <div className="space-y-6">
+      <DashboardSlider />
+
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Dashboard</h1>
