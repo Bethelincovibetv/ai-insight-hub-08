@@ -49,14 +49,14 @@ import logo from "@/assets/logo.png";
 const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
 const baseNav = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
   { to: "/customers", label: "Customers", icon: Users, key: "customers" },
-  { to: "/groups", label: "Customer Groups", icon: Users, key: "customers" },
+  { to: "/groups", label: "Customer Groups", icon: Users, key: "groups" },
   { to: "/products", label: "Products", icon: Package, key: "products" },
   { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
   { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
   { to: "/invoices", label: "Invoices", icon: FileText, key: "invoices" },
-  { to: "/tax", label: "Tax Calculator", icon: Calculator, key: null },
+  { to: "/tax", label: "Tax Calculator", icon: Calculator, key: "tax" },
   { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
   { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
@@ -64,13 +64,41 @@ const baseNav = [
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
   { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
   { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
-  { to: "/community", label: "Community", icon: Users2, key: null },
-  { to: "/connect", label: "Connect", icon: Globe2, key: null },
-  { to: "/messages", label: "Messages", icon: SendIcon, key: null },
+  { to: "/community", label: "Community", icon: Users2, key: "community" },
+  { to: "/connect", label: "Connect", icon: Globe2, key: "connect" },
+  { to: "/messages", label: "Messages", icon: SendIcon, key: "messages" },
   { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
-  { to: "/subscription", label: "Subscription", icon: CreditCard, key: null },
+  { to: "/subscription", label: "Subscription", icon: CreditCard, key: "subscription" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
+
+/** Route → platform feature key. Used to block disabled features even by direct URL. */
+export const ROUTE_FEATURE_KEYS: Record<string, string> = {
+  "/dashboard": "dashboard",
+  "/customers": "customers",
+  "/groups": "groups",
+  "/products": "products",
+  "/sales": "sales",
+  "/expenses": "expenses",
+  "/invoices": "invoices",
+  "/tax": "tax",
+  "/appointments": "appointments",
+  "/reports": "reports",
+  "/team": "team",
+  "/insights": "insights",
+  "/notifications": "notifications",
+  "/feedback": "feedback",
+  "/chat": "chat",
+  "/community": "community",
+  "/connect": "connect",
+  "/messages": "messages",
+  "/help": "help",
+  "/subscription": "subscription",
+  "/settings": "settings",
+  "/orders": "orders",
+  "/salary": "salary",
+};
+
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
