@@ -366,6 +366,8 @@ const bottomNav = [
 
 function MobileBottomNav() {
   const location = useLocation();
+  const { isEnabled } = usePlatformSettings();
+  const { isStaff, canUseFeature } = useAccess();
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
 
@@ -383,6 +385,14 @@ function MobileBottomNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const items = bottomNav.filter(({ to }) => {
+    const key = ROUTE_FEATURE_KEYS[to];
+    if (!key) return true;
+    if (!isEnabled(key)) return false;
+    if (isStaff && !canUseFeature(key)) return false;
+    return true;
+  });
+
   return (
     <nav
       aria-label="Quick navigation"
@@ -392,8 +402,12 @@ function MobileBottomNav() {
       )}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {bottomNav.map(({ to, label, icon: Icon }) => {
+      <ul
+        className="mx-auto grid max-w-md"
+        style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 1)}, minmax(0, 1fr))` }}
+      >
+        {items.map(({ to, label, icon: Icon }) => {
+
           const active = location.pathname === to || location.pathname.startsWith(to + "/");
           return (
             <li key={to}>
