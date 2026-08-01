@@ -179,7 +179,17 @@ function Settings() {
         </div>
         <div>
           <Label>What kind of business do you run?</Label>
-          <Select value={profile.industry || ""} onValueChange={(v) => setProfile({ ...profile, industry: v })}>
+          <Select
+            value={profile.industry || ""}
+            onValueChange={async (v) => {
+              setProfile({ ...profile, industry: v });
+              if (!user) return;
+              const { error } = await supabase.from("profiles").update({ industry: v }).eq("id", user.id);
+              if (error) toast.error("Could not save your category");
+              else toast.success("Business category saved");
+            }}
+          >
+
             <SelectTrigger className="mt-1"><SelectValue placeholder="Select industry" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="retail">Retail / Shop</SelectItem>
