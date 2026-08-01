@@ -235,10 +235,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
-  const { isStaff } = useAccess();
+  const { isStaff, canUseFeature } = useAccess();
+  const { isEnabled, loading: flagsLoading } = usePlatformSettings();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
   const accessReady = !loading && !adminLoading && !subLoading;
   const locked = accessReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(location.pathname);
+  const routeKey = ROUTE_FEATURE_KEYS[location.pathname] ?? null;
+  const featureBlocked =
+    !flagsLoading &&
+    !!routeKey &&
+    (!isEnabled(routeKey) || (isStaff && !canUseFeature(routeKey)));
+
 
   useEffect(() => {
     if (!loading && !user) {
