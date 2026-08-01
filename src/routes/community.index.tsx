@@ -14,7 +14,7 @@ import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 import { useIsAdmin } from "@/hooks/useAdmin";
 
-export const Route = createFileRoute("/community")({
+export const Route = createFileRoute("/community/")({
   component: () => (
     <AppShell>
       <Community />
