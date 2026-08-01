@@ -313,7 +313,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </header>
-        <main className="flex-1 overflow-auto p-4 pb-24 md:p-8 md:pb-8">{children}</main>
+        <main className="flex-1 overflow-auto p-4 pb-24 md:p-8 md:pb-8">
+          {featureBlocked ? (
+            <div className="mx-auto max-w-md rounded-2xl border bg-card p-8 text-center shadow-sm">
+              <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
+              <h2 className="mt-3 text-lg font-semibold">Feature unavailable</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                This feature is currently turned off for your account.
+              </p>
+              <Button className="mt-4" onClick={() => navigate({ to: "/dashboard" })}>
+                Back to dashboard
+              </Button>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+
         <MobileBottomNav />
       </div>
       <RecoverySetupPrompt />
