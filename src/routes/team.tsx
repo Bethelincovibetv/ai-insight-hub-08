@@ -64,20 +64,30 @@ interface Member {
 const FEATURE_OPTIONS: { key: string; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
   { key: "customers", label: "Customers" },
+  { key: "groups", label: "Customer Groups" },
   { key: "products", label: "Products" },
   { key: "sales", label: "Sales" },
   { key: "orders", label: "Orders" },
+  { key: "storefront", label: "Storefront" },
   { key: "expenses", label: "Expenses" },
   { key: "invoices", label: "Invoices" },
+  { key: "appointments", label: "Appointments" },
   { key: "reports", label: "Reports" },
   { key: "insights", label: "AI Insights" },
   { key: "tax", label: "Tax Calculator" },
+  { key: "team", label: "Team" },
   { key: "notifications", label: "Notifications" },
   { key: "feedback", label: "Feedback" },
   { key: "chat", label: "Customer Support" },
+  { key: "community", label: "Community" },
+  { key: "connect", label: "Connect" },
+  { key: "messages", label: "Messages" },
+  { key: "salary", label: "Salary Dashboard" },
+  { key: "subscription", label: "Subscription" },
   { key: "help", label: "How-to Guide" },
   { key: "settings", label: "Settings" },
 ];
+
 
 interface FormState {
   full_name: string;
