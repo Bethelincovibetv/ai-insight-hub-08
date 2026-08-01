@@ -49,14 +49,14 @@ import logo from "@/assets/logo.png";
 const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
 const baseNav = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: null },
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
   { to: "/customers", label: "Customers", icon: Users, key: "customers" },
-  { to: "/groups", label: "Customer Groups", icon: Users, key: "customers" },
+  { to: "/groups", label: "Customer Groups", icon: Users, key: "groups" },
   { to: "/products", label: "Products", icon: Package, key: "products" },
   { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
   { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
   { to: "/invoices", label: "Invoices", icon: FileText, key: "invoices" },
-  { to: "/tax", label: "Tax Calculator", icon: Calculator, key: null },
+  { to: "/tax", label: "Tax Calculator", icon: Calculator, key: "tax" },
   { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
   { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
@@ -64,13 +64,41 @@ const baseNav = [
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
   { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
   { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
-  { to: "/community", label: "Community", icon: Users2, key: null },
-  { to: "/connect", label: "Connect", icon: Globe2, key: null },
-  { to: "/messages", label: "Messages", icon: SendIcon, key: null },
+  { to: "/community", label: "Community", icon: Users2, key: "community" },
+  { to: "/connect", label: "Connect", icon: Globe2, key: "connect" },
+  { to: "/messages", label: "Messages", icon: SendIcon, key: "messages" },
   { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
-  { to: "/subscription", label: "Subscription", icon: CreditCard, key: null },
+  { to: "/subscription", label: "Subscription", icon: CreditCard, key: "subscription" },
   { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
 ] as const;
+
+/** Route → platform feature key. Used to block disabled features even by direct URL. */
+export const ROUTE_FEATURE_KEYS: Record<string, string> = {
+  "/dashboard": "dashboard",
+  "/customers": "customers",
+  "/groups": "groups",
+  "/products": "products",
+  "/sales": "sales",
+  "/expenses": "expenses",
+  "/invoices": "invoices",
+  "/tax": "tax",
+  "/appointments": "appointments",
+  "/reports": "reports",
+  "/team": "team",
+  "/insights": "insights",
+  "/notifications": "notifications",
+  "/feedback": "feedback",
+  "/chat": "chat",
+  "/community": "community",
+  "/connect": "connect",
+  "/messages": "messages",
+  "/help": "help",
+  "/subscription": "subscription",
+  "/settings": "settings",
+  "/orders": "orders",
+  "/salary": "salary",
+};
+
 
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const location = useLocation();
@@ -85,14 +113,14 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     ...baseNav.slice(0, 4),
     ...(isRestaurant
       ? [
-          { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: null },
+          { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: "orders" },
           ...(profile?.storefront_slug
             ? [
                 {
                   to: `/r/${profile.storefront_slug}` as const,
                   label: "View Storefront",
                   icon: Store,
-                  key: null,
+                  key: "storefront",
                   external: true as const,
                 },
               ]
@@ -100,7 +128,7 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
         ]
       : []),
     ...(isSalaryEarner
-      ? [{ to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: null }]
+      ? [{ to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: "salary" }]
       : []),
     ...baseNav.slice(4),
     ...(isSupportAdmin && !isAdmin
@@ -111,14 +139,13 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     <nav className="flex flex-col gap-1 p-3">
       {nav
         .filter((item) => {
-          // Admins see everything
-          if (isAdmin) return true;
-          // Platform-wide toggle gates everyone else
+          // Platform-wide toggle hides the feature for EVERYONE, admins included
           if (item.key && !isEnabled(item.key)) return false;
           // Staff only sees features the owner assigned to them
           if (isStaff && item.key && !canUseFeature(item.key)) return false;
           return true;
         })
+
         .map((item, i) => {
           const { to, label, icon: Icon } = item;
           const external = (item as { external?: boolean }).external;
@@ -208,10 +235,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { isAdmin, loading: adminLoading } = useIsAdmin();
   const { isActive, loading: subLoading } = useSubscription();
-  const { isStaff } = useAccess();
+  const { isStaff, canUseFeature } = useAccess();
+  const { isEnabled, loading: flagsLoading } = usePlatformSettings();
   const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox"]);
   const accessReady = !loading && !adminLoading && !subLoading;
   const locked = accessReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(location.pathname);
+  const routeKey = ROUTE_FEATURE_KEYS[location.pathname] ?? null;
+  const featureBlocked =
+    !flagsLoading &&
+    !!routeKey &&
+    (!isEnabled(routeKey) || (isStaff && !canUseFeature(routeKey)));
+
 
   useEffect(() => {
     if (!loading && !user) {
@@ -279,7 +313,23 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           </div>
         </header>
-        <main className="flex-1 overflow-auto p-4 pb-24 md:p-8 md:pb-8">{children}</main>
+        <main className="flex-1 overflow-auto p-4 pb-24 md:p-8 md:pb-8">
+          {featureBlocked ? (
+            <div className="mx-auto max-w-md rounded-2xl border bg-card p-8 text-center shadow-sm">
+              <Lock className="mx-auto h-8 w-8 text-muted-foreground" />
+              <h2 className="mt-3 text-lg font-semibold">Feature unavailable</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                This feature is currently turned off for your account.
+              </p>
+              <Button className="mt-4" onClick={() => navigate({ to: "/dashboard" })}>
+                Back to dashboard
+              </Button>
+            </div>
+          ) : (
+            children
+          )}
+        </main>
+
         <MobileBottomNav />
       </div>
       <RecoverySetupPrompt />
@@ -316,6 +366,8 @@ const bottomNav = [
 
 function MobileBottomNav() {
   const location = useLocation();
+  const { isEnabled } = usePlatformSettings();
+  const { isStaff, canUseFeature } = useAccess();
   const [hidden, setHidden] = useState(false);
   const lastY = useRef(0);
 
@@ -333,6 +385,14 @@ function MobileBottomNav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const items = bottomNav.filter(({ to }) => {
+    const key = ROUTE_FEATURE_KEYS[to];
+    if (!key) return true;
+    if (!isEnabled(key)) return false;
+    if (isStaff && !canUseFeature(key)) return false;
+    return true;
+  });
+
   return (
     <nav
       aria-label="Quick navigation"
@@ -342,8 +402,12 @@ function MobileBottomNav() {
       )}
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-5">
-        {bottomNav.map(({ to, label, icon: Icon }) => {
+      <ul
+        className="mx-auto grid max-w-md"
+        style={{ gridTemplateColumns: `repeat(${Math.max(items.length, 1)}, minmax(0, 1fr))` }}
+      >
+        {items.map(({ to, label, icon: Icon }) => {
+
           const active = location.pathname === to || location.pathname.startsWith(to + "/");
           return (
             <li key={to}>

@@ -34,6 +34,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/lib/currency";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/team")({
@@ -64,20 +65,30 @@ interface Member {
 const FEATURE_OPTIONS: { key: string; label: string }[] = [
   { key: "dashboard", label: "Dashboard" },
   { key: "customers", label: "Customers" },
+  { key: "groups", label: "Customer Groups" },
   { key: "products", label: "Products" },
   { key: "sales", label: "Sales" },
   { key: "orders", label: "Orders" },
+  { key: "storefront", label: "Storefront" },
   { key: "expenses", label: "Expenses" },
   { key: "invoices", label: "Invoices" },
+  { key: "appointments", label: "Appointments" },
   { key: "reports", label: "Reports" },
   { key: "insights", label: "AI Insights" },
   { key: "tax", label: "Tax Calculator" },
+  { key: "team", label: "Team" },
   { key: "notifications", label: "Notifications" },
   { key: "feedback", label: "Feedback" },
   { key: "chat", label: "Customer Support" },
+  { key: "community", label: "Community" },
+  { key: "connect", label: "Connect" },
+  { key: "messages", label: "Messages" },
+  { key: "salary", label: "Salary Dashboard" },
+  { key: "subscription", label: "Subscription" },
   { key: "help", label: "How-to Guide" },
   { key: "settings", label: "Settings" },
 ];
+
 
 interface FormState {
   full_name: string;
@@ -106,6 +117,9 @@ const emptyForm: FormState = {
 function Team() {
   const { user } = useAuth();
   const { format, currency } = useCurrency();
+  const { isEnabled } = usePlatformSettings();
+  const featureOptions = FEATURE_OPTIONS.filter((f) => isEnabled(f.key));
+
   const [members, setMembers] = useState<Member[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -286,7 +300,7 @@ function Team() {
                   Tick the menus they should see when they log in. Managers always see everything.
                 </p>
                 <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-3">
-                  {FEATURE_OPTIONS.map((f) => (
+                  {featureOptions.map((f) => (
                     <label
                       key={f.key}
                       className="flex cursor-pointer items-center gap-2 text-sm"

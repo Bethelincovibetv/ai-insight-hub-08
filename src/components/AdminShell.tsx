@@ -18,6 +18,7 @@ import {
   Share2,
   Globe,
   Eye,
+  Images,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -43,6 +44,7 @@ const adminNav: { to: string; label: string; icon: typeof LayoutDashboard; exact
   { to: "/admin/notifications", label: "Notifications", icon: Bell },
   { to: "/admin/social-links", label: "Social Links", icon: Share2 },
   { to: "/admin/landing", label: "Landing Page", icon: Globe },
+  { to: "/admin/slides", label: "Dashboard Slides", icon: Images },
   { to: "/admin/settings", label: "Platform Settings", icon: SettingsIcon },
 ];
 
