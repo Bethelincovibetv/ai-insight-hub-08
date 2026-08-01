@@ -14,7 +14,7 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
 
-export const Route = createFileRoute("/notifications")({
+export const Route = createFileRoute("/notifications/")({
   component: () => (
     <AppShell>
       <NotificationsPage />

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Send, Users2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 
-export const Route = createFileRoute("/messages")({
+export const Route = createFileRoute("/messages/")({
   component: () => (
     <AppShell>
       <Messages />
