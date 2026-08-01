@@ -34,6 +34,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/lib/currency";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/team")({
@@ -299,7 +300,7 @@ function Team() {
                   Tick the menus they should see when they log in. Managers always see everything.
                 </p>
                 <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border p-3 sm:grid-cols-3">
-                  {FEATURE_OPTIONS.map((f) => (
+                  {featureOptions.map((f) => (
                     <label
                       key={f.key}
                       className="flex cursor-pointer items-center gap-2 text-sm"
