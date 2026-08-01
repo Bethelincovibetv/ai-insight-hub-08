@@ -116,6 +116,9 @@ const emptyForm: FormState = {
 function Team() {
   const { user } = useAuth();
   const { format, currency } = useCurrency();
+  const { isEnabled } = usePlatformSettings();
+  const featureOptions = FEATURE_OPTIONS.filter((f) => isEnabled(f.key));
+
   const [members, setMembers] = useState<Member[]>([]);
   const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState<FormState>(emptyForm);
