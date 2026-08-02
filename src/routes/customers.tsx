@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, Mail, Phone, Building2 } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BulkActionBar } from "@/components/BulkActionBar";
+import { useSelection } from "@/hooks/useSelection";
+
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -116,6 +120,15 @@ function Customers() {
     }
   };
 
+  const sel = useSelection(items.map((i) => i.id));
+  const bulkDelete = async () => {
+    const { error } = await supabase.from("customers").delete().in("id", sel.ids);
+    if (error) return toast.error(error.message);
+    toast.success(`${sel.count} customer(s) deleted`);
+    sel.clear();
+    load();
+  };
+
   const onDelete = async (id: string) => {
     if (!confirm("Delete this customer?")) return;
     const { error } = await supabase.from("customers").delete().eq("id", id);
@@ -206,15 +219,18 @@ function Customers() {
       ) : (
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
           {items.map((c) => (
-            <div key={c.id} className="rounded-2xl border bg-card p-5 shadow-sm">
+            <div key={c.id} className={`rounded-2xl border bg-card p-5 shadow-sm ${sel.isSelected(c.id) ? "ring-2 ring-primary" : ""}`}>
               <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
+                <div className="flex min-w-0 items-start gap-2">
+                  <Checkbox className="mt-1" checked={sel.isSelected(c.id)} onCheckedChange={() => sel.toggle(c.id)} aria-label="Select customer" />
+                  <div className="min-w-0">
                   <h3 className="truncate font-semibold">{c.name}</h3>
                   {c.company && (
                     <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted-foreground">
                       <Building2 className="h-3 w-3" /> {c.company}
                     </p>
                   )}
+                  </div>
                 </div>
                 <Badge className={`shrink-0 border ${statusTone[c.status] ?? ""}`} variant="outline">
                   {c.status}
@@ -251,6 +267,8 @@ function Customers() {
           ))}
         </div>
       )}
+
+      <BulkActionBar count={sel.count} label="customer" onClear={sel.clear} onDelete={bulkDelete} />
     </div>
   );
 }

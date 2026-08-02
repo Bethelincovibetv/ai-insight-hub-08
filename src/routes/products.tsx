@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, AlertTriangle, PackagePlus, ImageIcon, Upload } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BulkActionBar } from "@/components/BulkActionBar";
+import { useSelection } from "@/hooks/useSelection";
+
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -197,6 +201,15 @@ function Products() {
   };
 
 
+  const sel = useSelection(items.map((i) => i.id));
+  const bulkDelete = async () => {
+    const { error } = await supabase.from("products").delete().in("id", sel.ids);
+    if (error) return toast.error(error.message);
+    toast.success(`${sel.count} product(s) deleted`);
+    sel.clear();
+    load();
+  };
+
   const onDelete = async (id: string) => {
     if (!confirm("Delete this product?")) return;
     const { error } = await supabase.from("products").delete().eq("id", id);
@@ -342,6 +355,9 @@ function Products() {
             <table className="w-full text-sm">
               <thead className="border-b bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                 <tr>
+                  <th className="px-4 py-3 w-10">
+                    <Checkbox checked={sel.allSelected} onCheckedChange={() => sel.toggleAll()} aria-label="Select all products" />
+                  </th>
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="px-4 py-3 font-medium">SKU</th>
                   <th className="px-4 py-3 font-medium text-right">Price</th>
@@ -354,7 +370,10 @@ function Products() {
                 {items.map((p) => {
                   const low = p.stock <= p.low_stock_threshold;
                   return (
-                    <tr key={p.id} className="border-b last:border-0 hover:bg-muted/30">
+                    <tr key={p.id} className={`border-b last:border-0 hover:bg-muted/30 ${sel.isSelected(p.id) ? "bg-muted/40" : ""}`}>
+                      <td className="px-4 py-3">
+                        <Checkbox checked={sel.isSelected(p.id)} onCheckedChange={() => sel.toggle(p.id)} aria-label="Select product" />
+                      </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {p.image_url ? (
@@ -416,6 +435,8 @@ function Products() {
           </div>
         </div>
       )}
+
+      <BulkActionBar count={sel.count} label="product" onClear={sel.clear} onDelete={bulkDelete} />
     </div>
   );
 }

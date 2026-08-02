@@ -3,6 +3,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, Check, ChevronsUpDown, Search, Download } from "lucide-react";
 import { z } from "zod";
 import { toast } from "sonner";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BulkActionBar } from "@/components/BulkActionBar";
+import { useSelection } from "@/hooks/useSelection";
+
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { useAuth } from "@/hooks/useAuth";
@@ -179,6 +183,15 @@ function Sales() {
     setCustomerId("none");
     setUnitPrice(0);
     setSoldAt("");
+    load();
+  };
+
+  const sel = useSelection(items.map((i) => i.id));
+  const bulkDelete = async () => {
+    const { error } = await supabase.from("sales").delete().in("id", sel.ids);
+    if (error) return toast.error(error.message);
+    toast.success(`${sel.count} sale(s) deleted`);
+    sel.clear();
     load();
   };
 
@@ -404,6 +417,9 @@ function Sales() {
             <table className="w-full text-sm">
               <thead className="border-b bg-muted/40 text-left text-xs uppercase text-muted-foreground">
                 <tr>
+                  <th className="px-4 py-3 w-10">
+                    <Checkbox checked={sel.allSelected} onCheckedChange={() => sel.toggleAll()} aria-label="Select all sales" />
+                  </th>
                   <th className="px-4 py-3 font-medium">Date</th>
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="px-4 py-3 font-medium">Customer</th>
@@ -414,7 +430,10 @@ function Sales() {
               </thead>
               <tbody>
                 {items.map((s) => (
-                  <tr key={s.id} className="border-b last:border-0 hover:bg-muted/30">
+                  <tr key={s.id} className={`border-b last:border-0 hover:bg-muted/30 ${sel.isSelected(s.id) ? "bg-muted/40" : ""}`}>
+                    <td className="px-4 py-3">
+                      <Checkbox checked={sel.isSelected(s.id)} onCheckedChange={() => sel.toggle(s.id)} aria-label="Select sale" />
+                    </td>
                     <td className="px-4 py-3 text-muted-foreground">
                       {new Date(s.sold_at).toLocaleDateString()}
                     </td>
@@ -434,7 +453,7 @@ function Sales() {
               </tbody>
               <tfoot className="border-t bg-muted/40">
                 <tr>
-                  <td colSpan={3} className="px-4 py-3 text-sm font-semibold">Total</td>
+                  <td colSpan={4} className="px-4 py-3 text-sm font-semibold">Total</td>
                   <td className="px-4 py-3 text-right text-sm font-semibold">
                     {items.reduce((n, s) => n + Number(s.quantity || 0), 0)}
                   </td>
