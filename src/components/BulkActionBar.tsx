@@ -16,7 +16,7 @@ interface Props {
   count: number;
   label?: string;
   onClear: () => void;
-  onDelete: () => Promise<void> | void;
+  onDelete: () => unknown | Promise<unknown>;
 }
 
 /** Sticky bulk-action bar shown when one or more rows are selected. */
