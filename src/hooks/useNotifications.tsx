@@ -96,9 +96,7 @@ export function useNotifications() {
           const n = payload.new as Notification;
           // Filter on the client because Postgres publication has no row filter for OR.
           const forMe =
-            n.audience === "all" ||
-            n.recipient_user_id === user.id ||
-            n.recipient_user_id === null;
+            (n.audience === "all" && !n.recipient_user_id) || n.recipient_user_id === user.id;
           if (!forMe) return;
           if (seenIds.current.has(n.id)) return;
           seenIds.current.add(n.id);

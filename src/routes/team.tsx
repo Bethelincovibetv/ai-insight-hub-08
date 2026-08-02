@@ -32,6 +32,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
+import { TeamActivity } from "@/components/TeamActivity";
 import { useAuth } from "@/hooks/useAuth";
 import { useCurrency } from "@/lib/currency";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
@@ -425,6 +426,16 @@ function Team() {
           </TableBody>
         </Table>
       </Card>
+
+      {user && (
+        <TeamActivity
+          ownerId={user.id}
+          staff={[
+            { id: user.id, name: "You" },
+            ...members.map((m) => ({ id: m.member_user_id, name: m.full_name ?? m.member_email })),
+          ]}
+        />
+      )}
 
       {/* Edit dialog */}
       <Dialog open={!!editing} onOpenChange={(o) => !o && setEditing(null)}>

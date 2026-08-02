@@ -1,19 +1,21 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
+const VISITOR_KEY = "tsa_visitor_id";
 const SESSION_KEY = "tsa_visitor_session";
-const DEDUPE_KEY = "tsa_visitor_last";
-const DEDUPE_MINUTES = 30;
+const LAST_HIT_KEY = "tsa_visitor_last_hit";
+const SESSION_IDLE_MINUTES = 30;
+const PATH_DEDUPE_SECONDS = 20;
 
-function getSessionId(): string {
-  if (typeof window === "undefined") return "ssr";
+/** Stable per-browser id (lifetime) used for unique-visitor counts. */
+function getVisitorId(): string {
   try {
-    let id = localStorage.getItem(SESSION_KEY);
+    let id = localStorage.getItem(VISITOR_KEY);
     if (!id) {
       id = crypto.randomUUID();
-      localStorage.setItem(SESSION_KEY, id);
+      localStorage.setItem(VISITOR_KEY, id);
     }
     return id;
   } catch {
@@ -21,46 +23,68 @@ function getSessionId(): string {
   }
 }
 
+/** Session id that rolls over after 30 minutes of inactivity. */
+function getSessionId(): string {
+  try {
+    const now = Date.now();
+    const lastHit = Number(localStorage.getItem(LAST_HIT_KEY) ?? 0);
+    let id = sessionStorage.getItem(SESSION_KEY);
+    if (!id || now - lastHit > SESSION_IDLE_MINUTES * 60_000) {
+      id = crypto.randomUUID();
+      sessionStorage.setItem(SESSION_KEY, id);
+    }
+    localStorage.setItem(LAST_HIT_KEY, String(now));
+    return id;
+  } catch {
+    return getVisitorId();
+  }
+}
+
 function detectDevice(ua: string): string {
-  if (/mobile/i.test(ua)) return "mobile";
-  if (/tablet|ipad/i.test(ua)) return "tablet";
+  if (/ipad|tablet|playbook|silk|(android(?!.*mobile))/i.test(ua)) return "tablet";
+  if (/mobi|iphone|ipod|android|blackberry|windows phone/i.test(ua)) return "mobile";
   return "desktop";
 }
 
 /**
- * Fires a single `site_visits` row per (session, path) every 30 minutes.
- * Anonymous or authenticated — RLS allows insert for all; only admins can read.
+ * Records one `site_visits` row per page view, de-duplicated only against
+ * rapid double-fires (React strict mode / re-renders) so repeat visits and
+ * return sessions are counted accurately.
  */
 export function VisitorTracker() {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
+  const lastSent = useRef<{ path: string; at: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (loading) return;
+
     const path = location.pathname;
-    // dedupe by session+path within window
-    let last: Record<string, number> = {};
-    try {
-      last = JSON.parse(localStorage.getItem(DEDUPE_KEY) || "{}");
-    } catch { /* noop */ }
     const now = Date.now();
-    const prev = last[path] ?? 0;
-    if (now - prev < DEDUPE_MINUTES * 60_000) return;
+
+    // Guard against duplicate fires for the same path within a few seconds.
+    if (lastSent.current && lastSent.current.path === path && now - lastSent.current.at < PATH_DEDUPE_SECONDS * 1000) {
+      return;
+    }
+    lastSent.current = { path, at: now };
 
     const sessionId = getSessionId();
     const ua = navigator.userAgent || "";
-    void supabase.from("site_visits").insert({
-      session_id: sessionId,
-      user_id: user?.id ?? null,
-      path,
-      referrer: document.referrer || null,
-      user_agent: ua,
-      device: detectDevice(ua),
-    });
+    const referrer = document.referrer && !document.referrer.includes(window.location.host) ? document.referrer : null;
 
-    last[path] = now;
-    try { localStorage.setItem(DEDUPE_KEY, JSON.stringify(last)); } catch { /* noop */ }
-  }, [location.pathname, user?.id]);
+    void (async () => {
+      const { error } = await supabase.from("site_visits").insert({
+        session_id: sessionId,
+        user_id: user?.id ?? null,
+        path,
+        referrer,
+        user_agent: ua,
+        device: detectDevice(ua),
+      });
+      if (error) console.warn("visit tracking failed", error.message);
+    })();
+  }, [location.pathname, location.search, user?.id, loading]);
 
   return null;
 }

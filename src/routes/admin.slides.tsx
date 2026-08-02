@@ -42,9 +42,15 @@ function AdminSlides() {
   }, []);
 
   const upload = async (file: File) => {
+    if (!file.type.startsWith("image/")) return toast.error("Please choose an image file");
+    if (file.size > 8 * 1024 * 1024) return toast.error("Image must be smaller than 8MB");
     setUploading(true);
     try {
-      const path = `slides/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "-")}`;
+      const { data: auth } = await supabase.auth.getUser();
+      const uid = auth.user?.id;
+      if (!uid) throw new Error("You must be signed in to upload");
+      // Storage policies require the first folder to be the uploader's id.
+      const path = `${uid}/slides/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "-")}`;
       const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: true });
       if (error) throw error;
       const { data } = supabase.storage.from("product-images").getPublicUrl(path);
