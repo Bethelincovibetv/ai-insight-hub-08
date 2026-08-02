@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, Receipt } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { BulkActionBar } from "@/components/BulkActionBar";
+import { useSelection } from "@/hooks/useSelection";
 import { z } from "zod";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,6 +96,15 @@ function Expenses() {
   const [items, setItems] = useState<Expense[]>([]);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Expense | null>(null);
+  const sel = useSelection(items.map((i) => i.id));
+
+  const bulkDelete = async () => {
+    const { error } = await supabase.from("expenses").delete().in("id", sel.ids);
+    if (error) return toast.error(error.message);
+    toast.success(`${sel.count} expense(s) deleted`);
+    sel.clear();
+    load();
+  };
 
   const load = async () => {
     if (!user) return;
@@ -288,6 +300,9 @@ function Expenses() {
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-10">
+                  <Checkbox checked={sel.allSelected} onCheckedChange={() => sel.toggleAll()} aria-label="Select all" />
+                </TableHead>
                 <TableHead>Date</TableHead>
                 <TableHead>Title</TableHead>
                 <TableHead>Category</TableHead>
@@ -297,7 +312,10 @@ function Expenses() {
             </TableHeader>
             <TableBody>
               {items.map((e) => (
-                <TableRow key={e.id}>
+                <TableRow key={e.id} data-state={sel.isSelected(e.id) ? "selected" : undefined}>
+                  <TableCell>
+                    <Checkbox checked={sel.isSelected(e.id)} onCheckedChange={() => sel.toggle(e.id)} aria-label="Select expense" />
+                  </TableCell>
                   <TableCell className="whitespace-nowrap text-sm text-muted-foreground">
                     {new Date(e.spent_at).toLocaleDateString()}
                   </TableCell>
@@ -331,6 +349,8 @@ function Expenses() {
           </Table>
         )}
       </div>
+
+      <BulkActionBar count={sel.count} label="expense" onClear={sel.clear} onDelete={bulkDelete} />
     </div>
   );
 }
