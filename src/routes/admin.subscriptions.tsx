@@ -14,10 +14,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
 import { format as formatDate } from "date-fns";
+import { planByKey, planMonths } from "@/lib/plans";
 
 export const Route = createFileRoute("/admin/subscriptions")({ component: AdminSubs });
 
-interface Claim { id: string; user_id: string; reference: string | null; amount_paid: number | null; currency: string; payer_name: string | null; note: string | null; status: string; created_at: string; biz?: string }
+interface Claim { id: string; user_id: string; reference: string | null; amount_paid: number | null; currency: string; payer_name: string | null; note: string | null; status: string; created_at: string; requested_plan: string | null; proof_url: string | null; biz?: string }
+
 interface Sub { user_id: string; status: string; active_until: string | null; biz?: string }
 interface Settings { id?: string; bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null }
 
