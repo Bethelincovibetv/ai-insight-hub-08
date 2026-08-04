@@ -109,6 +109,12 @@ export const ROUTE_FEATURE_KEYS: Record<string, string> = {
   "/settings": "settings",
   "/orders": "orders",
   "/salary": "salary",
+  "/suppliers": "suppliers",
+  "/recurring": "recurring",
+  "/budget": "budget",
+  "/savings": "savings",
+  "/bills": "bills",
+
 };
 
 
