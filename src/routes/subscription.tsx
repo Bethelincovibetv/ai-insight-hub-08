@@ -131,8 +131,48 @@ function Subscription() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Choose your plan</CardTitle>
+          <CardDescription>Prices come from the admin-set monthly rate and update automatically.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {PLANS.map((p) => {
+              const selected = plan === p.key;
+              const ngn = pay ? Number(pay.amount_ngn) * p.months : 0;
+              const usd = pay ? Number(pay.amount_usd) * p.months : 0;
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => setPlan(p.key)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "relative rounded-2xl border p-4 text-left transition-shadow hover:shadow-md",
+                    selected ? "border-primary ring-2 ring-primary/40 bg-primary/5" : "bg-card",
+                  )}
+                >
+                  {p.badge && (
+                    <span className="absolute -top-2 right-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">
+                      {p.badge}
+                    </span>
+                  )}
+                  <p className="font-semibold">{p.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{p.tagline}</p>
+                  <p className="mt-3 text-2xl font-bold">{ngn > 0 ? `₦${Math.round(ngn).toLocaleString()}` : `$${usd}`}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {p.months} month{p.months > 1 ? "s" : ""} of full access
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Pay by bank transfer</CardTitle>
-          <CardDescription>Send the exact amount to the account below, then submit your reference.</CardDescription>
+          <CardDescription>Send the exact amount for your selected plan, then upload your proof of payment.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {!pay ? <p className="text-sm text-muted-foreground">Loading…</p> : (
@@ -140,8 +180,8 @@ function Subscription() {
               <Row label="Bank" value={pay.bank_name ?? "—"} />
               <Row label="Account number" value={pay.account_number ?? "—"} onCopy={pay.account_number ? () => copy(pay.account_number!) : undefined} />
               <Row label="Account name" value={pay.account_name ?? "—"} />
-              <Row label="Amount (NGN)" value={`₦${Number(pay.amount_ngn).toLocaleString()}`} onCopy={() => copy(String(pay.amount_ngn))} />
-              <Row label="Amount (USD)" value={`$${pay.amount_usd}`} />
+              <Row label={`Amount to pay (${months} month${months > 1 ? "s" : ""})`} value={`₦${Math.round(planPriceNgn).toLocaleString()}`} onCopy={() => copy(String(Math.round(planPriceNgn)))} />
+              <Row label="Amount (USD)" value={`$${planPriceUsd}`} />
               {pay.instructions && <p className="mt-2 text-xs text-muted-foreground">{pay.instructions}</p>}
             </div>
           )}
@@ -158,17 +198,23 @@ function Subscription() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label>Payer name (as on transfer)</Label>
-              <Input value={payerName} onChange={(e) => setPayerName(e.target.value)} />
+              <Label>Transfer name (name on the transfer)</Label>
+              <Input value={payerName} onChange={(e) => setPayerName(e.target.value)} required />
+            </div>
+            <div className="space-y-1">
+              <Label>Payment proof (screenshot or receipt)</Label>
+              <Input type="file" accept="image/*,application/pdf" onChange={(e) => setProof(e.target.files?.[0] ?? null)} />
+              {proof && <p className="text-xs text-muted-foreground">{proof.name}</p>}
             </div>
             <div className="space-y-1">
               <Label>Note (optional)</Label>
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             </div>
-            <Button type="submit" disabled={submitting}>{submitting ? "Submitting…" : "I have paid — submit claim"}</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? "Submitting…" : "I have paid — submit payment"}</Button>
           </form>
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader><CardTitle>My claims</CardTitle></CardHeader>
