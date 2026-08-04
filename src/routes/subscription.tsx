@@ -20,7 +20,7 @@ export const Route = createFileRoute("/subscription")({
 
 interface PaySettings { bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null }
 interface Sub { status: string; active_until: string | null; plan: string; amount_usd: number }
-interface Claim { id: string; reference: string | null; amount_paid: number | null; currency: string; status: string; created_at: string }
+interface Claim { id: string; reference: string | null; amount_paid: number | null; currency: string; status: string; created_at: string; requested_plan: string | null; proof_url: string | null }
 
 function Subscription() {
   const { user } = useAuth();
@@ -28,25 +28,35 @@ function Subscription() {
   const [pay, setPay] = useState<PaySettings | null>(null);
   const [sub, setSub] = useState<Sub | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [plan, setPlan] = useState<string>("monthly");
   const [reference, setReference] = useState("");
   const [amount, setAmount] = useState("");
   const [payerName, setPayerName] = useState("");
   const [note, setNote] = useState("");
+  const [proof, setProof] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const months = planMonths(plan);
+  const planPriceNgn = pay ? Number(pay.amount_ngn) * months : 0;
+  const planPriceUsd = pay ? Number(pay.amount_usd) * months : 0;
 
   const load = async () => {
     if (!user) return;
     const [{ data: ps }, { data: s }, { data: cs }] = await Promise.all([
       supabase.from("payment_settings").select("*").limit(1).maybeSingle(),
       supabase.from("subscriptions").select("status, active_until, plan, amount_usd").eq("user_id", user.id).maybeSingle(),
-      supabase.from("payment_claims").select("id, reference, amount_paid, currency, status, created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("payment_claims").select("id, reference, amount_paid, currency, status, created_at, requested_plan, proof_url").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
     setPay(ps as PaySettings | null);
     setSub(s as Sub | null);
     setClaims((cs ?? []) as Claim[]);
-    if (ps?.amount_ngn && !amount) setAmount(String(ps.amount_ngn));
   };
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user]);
+
+  // Keep the amount field in sync with the selected plan's admin-set price.
+  useEffect(() => {
+    if (planPriceNgn > 0) setAmount(String(planPriceNgn));
+  }, [planPriceNgn]);
 
   const copy = (txt: string) => { navigator.clipboard.writeText(txt); toast.success("Copied"); };
 
@@ -54,6 +64,15 @@ function Subscription() {
     e.preventDefault();
     if (!user) return;
     setSubmitting(true);
+    let proofUrl: string | null = null;
+    if (proof) {
+      if (proof.size > 5 * 1024 * 1024) { setSubmitting(false); return toast.error("Proof must be under 5MB"); }
+      const ext = proof.name.split(".").pop() ?? "jpg";
+      const path = `${user.id}/payment-proof-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("product-images").upload(path, proof, { upsert: true, contentType: proof.type });
+      if (upErr) { setSubmitting(false); return toast.error(upErr.message); }
+      proofUrl = supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    }
     const { error } = await supabase.from("payment_claims").insert({
       user_id: user.id,
       reference: reference.trim() || null,
@@ -61,15 +80,18 @@ function Subscription() {
       currency: "NGN",
       payer_name: payerName.trim() || null,
       note: note.trim() || null,
+      requested_plan: plan,
+      proof_url: proofUrl,
     });
     setSubmitting(false);
     if (error) toast.error(error.message);
     else {
-      toast.success("Payment claim submitted. Admin will activate shortly.");
-      setReference(""); setNote(""); setPayerName("");
+      toast.success("Payment submitted. Admin will activate your selected plan shortly.");
+      setReference(""); setNote(""); setPayerName(""); setProof(null);
       load();
     }
   };
+
 
   const isActive = sub?.status === "active" && sub.active_until && new Date(sub.active_until) > new Date();
 
