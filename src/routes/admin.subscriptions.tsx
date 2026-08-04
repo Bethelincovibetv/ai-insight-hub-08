@@ -14,10 +14,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
 import { format as formatDate } from "date-fns";
+import { planByKey, planMonths } from "@/lib/plans";
 
 export const Route = createFileRoute("/admin/subscriptions")({ component: AdminSubs });
 
-interface Claim { id: string; user_id: string; reference: string | null; amount_paid: number | null; currency: string; payer_name: string | null; note: string | null; status: string; created_at: string; biz?: string }
+interface Claim { id: string; user_id: string; reference: string | null; amount_paid: number | null; currency: string; payer_name: string | null; note: string | null; status: string; created_at: string; requested_plan: string | null; proof_url: string | null; biz?: string }
+
 interface Sub { user_id: string; status: string; active_until: string | null; biz?: string }
 interface Settings { id?: string; bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null }
 
@@ -64,20 +66,23 @@ function AdminSubs() {
 
   const approveClaim = async (c: Claim) => {
     if (!user) return;
-    const months = promptMonths(1); if (!months) return;
+    // Activate exactly the plan the user selected — no manual plan choice needed.
+    const planKey = c.requested_plan ?? "monthly";
+    const months = planMonths(planKey);
     const now = new Date();
     const { data: existing } = await supabase.from("subscriptions").select("id, active_until").eq("user_id", c.user_id).maybeSingle();
     const base = existing?.active_until && new Date(existing.active_until) > now ? new Date(existing.active_until) : now;
     const newUntil = new Date(base); newUntil.setMonth(newUntil.getMonth() + months);
-    const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: "monthly", amount_usd: 1 };
+    const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: planKey, amount_usd: Number(settings.amount_usd) * months };
     const { error: subErr } = existing
       ? await supabase.from("subscriptions").update(subPayload).eq("user_id", c.user_id)
       : await supabase.from("subscriptions").insert(subPayload);
     if (subErr) { toast.error(subErr.message); return; }
     const { error: clErr } = await supabase.from("payment_claims").update({ status: "approved", reviewed_by: user.id, reviewed_at: now.toISOString() }).eq("id", c.id);
     if (clErr) toast.error(clErr.message);
-    else { toast.success(`Subscription activated for ${months} month(s)`); load(); }
+    else { toast.success(`${planByKey(planKey).name} plan activated (${months} month(s))`); load(); }
   };
+
 
   const rejectClaim = async (c: Claim) => {
     if (!user) return;
@@ -128,7 +133,9 @@ function AdminSubs() {
                     <TableRow>
                       <TableHead>Business</TableHead>
                       <TableHead>Reference</TableHead>
+                      <TableHead>Plan</TableHead>
                       <TableHead>Amount</TableHead>
+                      <TableHead>Proof</TableHead>
                       <TableHead>Payer</TableHead>
                       <TableHead>Submitted</TableHead>
                       <TableHead>Status</TableHead>
@@ -137,13 +144,20 @@ function AdminSubs() {
                   </TableHeader>
                   <TableBody>
                     {claims.length === 0 ? (
-                      <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">No claims.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground">No claims.</TableCell></TableRow>
                     ) : claims.map((c) => (
                       <TableRow key={c.id}>
                         <TableCell className="font-medium">{c.biz}</TableCell>
                         <TableCell>{c.reference ?? "—"}</TableCell>
+                        <TableCell>{planByKey(c.requested_plan).name}</TableCell>
                         <TableCell>{c.currency} {Number(c.amount_paid ?? 0).toLocaleString()}</TableCell>
+                        <TableCell>
+                          {c.proof_url ? (
+                            <a href={c.proof_url} target="_blank" rel="noreferrer" className="text-primary underline">View</a>
+                          ) : "—"}
+                        </TableCell>
                         <TableCell>{c.payer_name ?? "—"}</TableCell>
+
                         <TableCell>{formatDate(new Date(c.created_at), "PP p")}</TableCell>
                         <TableCell><Badge variant={c.status === "approved" ? "default" : c.status === "rejected" ? "destructive" : "secondary"}>{c.status}</Badge></TableCell>
                         <TableCell className="text-right">

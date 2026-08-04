@@ -13,6 +13,9 @@ import { useAccess } from "@/hooks/useAccess";
 import { toast } from "sonner";
 import { Copy, CreditCard } from "lucide-react";
 import { format as formatDate } from "date-fns";
+import { PLANS, planMonths } from "@/lib/plans";
+import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/subscription")({
   component: () => (<AppShell><Subscription /></AppShell>),
@@ -20,7 +23,7 @@ export const Route = createFileRoute("/subscription")({
 
 interface PaySettings { bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null }
 interface Sub { status: string; active_until: string | null; plan: string; amount_usd: number }
-interface Claim { id: string; reference: string | null; amount_paid: number | null; currency: string; status: string; created_at: string }
+interface Claim { id: string; reference: string | null; amount_paid: number | null; currency: string; status: string; created_at: string; requested_plan: string | null; proof_url: string | null }
 
 function Subscription() {
   const { user } = useAuth();
@@ -28,25 +31,35 @@ function Subscription() {
   const [pay, setPay] = useState<PaySettings | null>(null);
   const [sub, setSub] = useState<Sub | null>(null);
   const [claims, setClaims] = useState<Claim[]>([]);
+  const [plan, setPlan] = useState<string>("monthly");
   const [reference, setReference] = useState("");
   const [amount, setAmount] = useState("");
   const [payerName, setPayerName] = useState("");
   const [note, setNote] = useState("");
+  const [proof, setProof] = useState<File | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const months = planMonths(plan);
+  const planPriceNgn = pay ? Number(pay.amount_ngn) * months : 0;
+  const planPriceUsd = pay ? Number(pay.amount_usd) * months : 0;
 
   const load = async () => {
     if (!user) return;
     const [{ data: ps }, { data: s }, { data: cs }] = await Promise.all([
       supabase.from("payment_settings").select("*").limit(1).maybeSingle(),
       supabase.from("subscriptions").select("status, active_until, plan, amount_usd").eq("user_id", user.id).maybeSingle(),
-      supabase.from("payment_claims").select("id, reference, amount_paid, currency, status, created_at").eq("user_id", user.id).order("created_at", { ascending: false }),
+      supabase.from("payment_claims").select("id, reference, amount_paid, currency, status, created_at, requested_plan, proof_url").eq("user_id", user.id).order("created_at", { ascending: false }),
     ]);
     setPay(ps as PaySettings | null);
     setSub(s as Sub | null);
     setClaims((cs ?? []) as Claim[]);
-    if (ps?.amount_ngn && !amount) setAmount(String(ps.amount_ngn));
   };
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user]);
+
+  // Keep the amount field in sync with the selected plan's admin-set price.
+  useEffect(() => {
+    if (planPriceNgn > 0) setAmount(String(planPriceNgn));
+  }, [planPriceNgn]);
 
   const copy = (txt: string) => { navigator.clipboard.writeText(txt); toast.success("Copied"); };
 
@@ -54,6 +67,15 @@ function Subscription() {
     e.preventDefault();
     if (!user) return;
     setSubmitting(true);
+    let proofUrl: string | null = null;
+    if (proof) {
+      if (proof.size > 5 * 1024 * 1024) { setSubmitting(false); return toast.error("Proof must be under 5MB"); }
+      const ext = proof.name.split(".").pop() ?? "jpg";
+      const path = `${user.id}/payment-proof-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("product-images").upload(path, proof, { upsert: true, contentType: proof.type });
+      if (upErr) { setSubmitting(false); return toast.error(upErr.message); }
+      proofUrl = supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    }
     const { error } = await supabase.from("payment_claims").insert({
       user_id: user.id,
       reference: reference.trim() || null,
@@ -61,15 +83,18 @@ function Subscription() {
       currency: "NGN",
       payer_name: payerName.trim() || null,
       note: note.trim() || null,
+      requested_plan: plan,
+      proof_url: proofUrl,
     });
     setSubmitting(false);
     if (error) toast.error(error.message);
     else {
-      toast.success("Payment claim submitted. Admin will activate shortly.");
-      setReference(""); setNote(""); setPayerName("");
+      toast.success("Payment submitted. Admin will activate your selected plan shortly.");
+      setReference(""); setNote(""); setPayerName(""); setProof(null);
       load();
     }
   };
+
 
   const isActive = sub?.status === "active" && sub.active_until && new Date(sub.active_until) > new Date();
 
@@ -106,8 +131,48 @@ function Subscription() {
 
       <Card>
         <CardHeader>
+          <CardTitle>Choose your plan</CardTitle>
+          <CardDescription>Prices come from the admin-set monthly rate and update automatically.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {PLANS.map((p) => {
+              const selected = plan === p.key;
+              const ngn = pay ? Number(pay.amount_ngn) * p.months : 0;
+              const usd = pay ? Number(pay.amount_usd) * p.months : 0;
+              return (
+                <button
+                  key={p.key}
+                  type="button"
+                  onClick={() => setPlan(p.key)}
+                  aria-pressed={selected}
+                  className={cn(
+                    "relative rounded-2xl border p-4 text-left transition-shadow hover:shadow-md",
+                    selected ? "border-primary ring-2 ring-primary/40 bg-primary/5" : "bg-card",
+                  )}
+                >
+                  {p.badge && (
+                    <span className="absolute -top-2 right-3 rounded-full bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase text-primary-foreground">
+                      {p.badge}
+                    </span>
+                  )}
+                  <p className="font-semibold">{p.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{p.tagline}</p>
+                  <p className="mt-3 text-2xl font-bold">{ngn > 0 ? `₦${Math.round(ngn).toLocaleString()}` : `$${usd}`}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {p.months} month{p.months > 1 ? "s" : ""} of full access
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle>Pay by bank transfer</CardTitle>
-          <CardDescription>Send the exact amount to the account below, then submit your reference.</CardDescription>
+          <CardDescription>Send the exact amount for your selected plan, then upload your proof of payment.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {!pay ? <p className="text-sm text-muted-foreground">Loading…</p> : (
@@ -115,8 +180,8 @@ function Subscription() {
               <Row label="Bank" value={pay.bank_name ?? "—"} />
               <Row label="Account number" value={pay.account_number ?? "—"} onCopy={pay.account_number ? () => copy(pay.account_number!) : undefined} />
               <Row label="Account name" value={pay.account_name ?? "—"} />
-              <Row label="Amount (NGN)" value={`₦${Number(pay.amount_ngn).toLocaleString()}`} onCopy={() => copy(String(pay.amount_ngn))} />
-              <Row label="Amount (USD)" value={`$${pay.amount_usd}`} />
+              <Row label={`Amount to pay (${months} month${months > 1 ? "s" : ""})`} value={`₦${Math.round(planPriceNgn).toLocaleString()}`} onCopy={() => copy(String(Math.round(planPriceNgn)))} />
+              <Row label="Amount (USD)" value={`$${planPriceUsd}`} />
               {pay.instructions && <p className="mt-2 text-xs text-muted-foreground">{pay.instructions}</p>}
             </div>
           )}
@@ -133,17 +198,23 @@ function Subscription() {
               </div>
             </div>
             <div className="space-y-1">
-              <Label>Payer name (as on transfer)</Label>
-              <Input value={payerName} onChange={(e) => setPayerName(e.target.value)} />
+              <Label>Transfer name (name on the transfer)</Label>
+              <Input value={payerName} onChange={(e) => setPayerName(e.target.value)} required />
+            </div>
+            <div className="space-y-1">
+              <Label>Payment proof (screenshot or receipt)</Label>
+              <Input type="file" accept="image/*,application/pdf" onChange={(e) => setProof(e.target.files?.[0] ?? null)} />
+              {proof && <p className="text-xs text-muted-foreground">{proof.name}</p>}
             </div>
             <div className="space-y-1">
               <Label>Note (optional)</Label>
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} />
             </div>
-            <Button type="submit" disabled={submitting}>{submitting ? "Submitting…" : "I have paid — submit claim"}</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? "Submitting…" : "I have paid — submit payment"}</Button>
           </form>
         </CardContent>
       </Card>
+
 
       <Card>
         <CardHeader><CardTitle>My claims</CardTitle></CardHeader>
@@ -154,7 +225,12 @@ function Subscription() {
                 <li key={c.id} className="flex items-center justify-between py-2">
                   <div>
                     <div className="font-medium">{c.reference ?? "—"}</div>
-                    <div className="text-xs text-muted-foreground">{formatDate(new Date(c.created_at), "PP p")} · {c.currency} {Number(c.amount_paid ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatDate(new Date(c.created_at), "PP p")} · {c.currency} {Number(c.amount_paid ?? 0).toLocaleString()}
+                      {c.requested_plan ? ` · ${c.requested_plan} plan` : ""}
+                      {c.proof_url ? " · proof attached" : ""}
+                    </div>
+
                   </div>
                   <Badge variant={c.status === "approved" ? "default" : c.status === "rejected" ? "destructive" : "secondary"}>{c.status}</Badge>
                 </li>

@@ -28,6 +28,12 @@ import {
   Users2,
   Globe2,
   Send as SendIcon,
+  Truck,
+  RefreshCw,
+  PiggyBank,
+  Target,
+  BellRing,
+
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
@@ -54,11 +60,17 @@ const baseNav = [
   { to: "/groups", label: "Customer Groups", icon: Users, key: "groups" },
   { to: "/products", label: "Products", icon: Package, key: "products" },
   { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
+  { to: "/suppliers", label: "Suppliers", icon: Truck, key: "suppliers" },
   { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
+  { to: "/recurring", label: "Recurring Expenses", icon: RefreshCw, key: "recurring" },
+  { to: "/budget", label: "Budget Planner", icon: PiggyBank, key: "budget" },
+  { to: "/savings", label: "Savings Goals", icon: Target, key: "savings" },
+  { to: "/bills", label: "Bill Reminders", icon: BellRing, key: "bills" },
   { to: "/invoices", label: "Invoices", icon: FileText, key: "invoices" },
   { to: "/tax", label: "Tax Calculator", icon: Calculator, key: "tax" },
   { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
   { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
+
   { to: "/team", label: "Team", icon: UserCog, key: "team" },
   { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
   { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
@@ -97,6 +109,12 @@ export const ROUTE_FEATURE_KEYS: Record<string, string> = {
   "/settings": "settings",
   "/orders": "orders",
   "/salary": "salary",
+  "/suppliers": "suppliers",
+  "/recurring": "recurring",
+  "/budget": "budget",
+  "/savings": "savings",
+  "/bills": "bills",
+
 };
 
 

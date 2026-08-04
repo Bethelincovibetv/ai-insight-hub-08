@@ -12,12 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TeamRouteImport } from './routes/team'
 import { Route as TaxRouteImport } from './routes/tax'
 import { Route as SupportInboxRouteImport } from './routes/support-inbox'
+import { Route as SuppliersRouteImport } from './routes/suppliers'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as SavingsRouteImport } from './routes/savings'
 import { Route as SalesRouteImport } from './routes/sales'
 import { Route as SalaryRouteImport } from './routes/salary'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as RecurringRouteImport } from './routes/recurring'
 import { Route as ProductsRouteImport } from './routes/products'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as OrdersRouteImport } from './routes/orders'
@@ -34,6 +37,8 @@ import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConnectRouteImport } from './routes/connect'
 import { Route as ChatRouteImport } from './routes/chat'
+import { Route as BudgetRouteImport } from './routes/budget'
+import { Route as BillsRouteImport } from './routes/bills'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -80,6 +85,11 @@ const SupportInboxRoute = SupportInboxRouteImport.update({
   path: '/support-inbox',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuppliersRoute = SuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
   id: '/subscription',
   path: '/subscription',
@@ -88,6 +98,11 @@ const SubscriptionRoute = SubscriptionRouteImport.update({
 const SettingsRoute = SettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SavingsRoute = SavingsRouteImport.update({
+  id: '/savings',
+  path: '/savings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SalesRoute = SalesRouteImport.update({
@@ -108,6 +123,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecurringRoute = RecurringRouteImport.update({
+  id: '/recurring',
+  path: '/recurring',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProductsRoute = ProductsRouteImport.update({
@@ -188,6 +208,16 @@ const ConnectRoute = ConnectRouteImport.update({
 const ChatRoute = ChatRouteImport.update({
   id: '/chat',
   path: '/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BudgetRoute = BudgetRouteImport.update({
+  id: '/budget',
+  path: '/budget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BillsRoute = BillsRouteImport.update({
+  id: '/bills',
+  path: '/bills',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -349,6 +379,8 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
+  '/bills': typeof BillsRoute
+  '/budget': typeof BudgetRoute
   '/chat': typeof ChatRoute
   '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
@@ -365,12 +397,15 @@ export interface FileRoutesByFullPath {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
+  '/recurring': typeof RecurringRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/salary': typeof SalaryRoute
   '/sales': typeof SalesRoute
+  '/savings': typeof SavingsRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/suppliers': typeof SuppliersRoute
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
@@ -406,6 +441,8 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
+  '/bills': typeof BillsRoute
+  '/budget': typeof BudgetRoute
   '/chat': typeof ChatRoute
   '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
@@ -422,12 +459,15 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
+  '/recurring': typeof RecurringRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/salary': typeof SalaryRoute
   '/sales': typeof SalesRoute
+  '/savings': typeof SavingsRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/suppliers': typeof SuppliersRoute
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
@@ -464,6 +504,8 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
+  '/bills': typeof BillsRoute
+  '/budget': typeof BudgetRoute
   '/chat': typeof ChatRoute
   '/connect': typeof ConnectRoute
   '/contact': typeof ContactRoute
@@ -480,12 +522,15 @@ export interface FileRoutesById {
   '/orders': typeof OrdersRoute
   '/pricing': typeof PricingRoute
   '/products': typeof ProductsRoute
+  '/recurring': typeof RecurringRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/salary': typeof SalaryRoute
   '/sales': typeof SalesRoute
+  '/savings': typeof SavingsRoute
   '/settings': typeof SettingsRoute
   '/subscription': typeof SubscriptionRoute
+  '/suppliers': typeof SuppliersRoute
   '/support-inbox': typeof SupportInboxRoute
   '/tax': typeof TaxRoute
   '/team': typeof TeamRoute
@@ -523,6 +568,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/appointments'
     | '/auth'
+    | '/bills'
+    | '/budget'
     | '/chat'
     | '/connect'
     | '/contact'
@@ -539,12 +586,15 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/products'
+    | '/recurring'
     | '/reports'
     | '/reset-password'
     | '/salary'
     | '/sales'
+    | '/savings'
     | '/settings'
     | '/subscription'
+    | '/suppliers'
     | '/support-inbox'
     | '/tax'
     | '/team'
@@ -580,6 +630,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/appointments'
     | '/auth'
+    | '/bills'
+    | '/budget'
     | '/chat'
     | '/connect'
     | '/contact'
@@ -596,12 +648,15 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/products'
+    | '/recurring'
     | '/reports'
     | '/reset-password'
     | '/salary'
     | '/sales'
+    | '/savings'
     | '/settings'
     | '/subscription'
+    | '/suppliers'
     | '/support-inbox'
     | '/tax'
     | '/team'
@@ -637,6 +692,8 @@ export interface FileRouteTypes {
     | '/admin'
     | '/appointments'
     | '/auth'
+    | '/bills'
+    | '/budget'
     | '/chat'
     | '/connect'
     | '/contact'
@@ -653,12 +710,15 @@ export interface FileRouteTypes {
     | '/orders'
     | '/pricing'
     | '/products'
+    | '/recurring'
     | '/reports'
     | '/reset-password'
     | '/salary'
     | '/sales'
+    | '/savings'
     | '/settings'
     | '/subscription'
+    | '/suppliers'
     | '/support-inbox'
     | '/tax'
     | '/team'
@@ -695,6 +755,8 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   AppointmentsRoute: typeof AppointmentsRoute
   AuthRoute: typeof AuthRoute
+  BillsRoute: typeof BillsRoute
+  BudgetRoute: typeof BudgetRoute
   ChatRoute: typeof ChatRoute
   ConnectRoute: typeof ConnectRoute
   ContactRoute: typeof ContactRoute
@@ -711,12 +773,15 @@ export interface RootRouteChildren {
   OrdersRoute: typeof OrdersRoute
   PricingRoute: typeof PricingRoute
   ProductsRoute: typeof ProductsRoute
+  RecurringRoute: typeof RecurringRoute
   ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SalaryRoute: typeof SalaryRoute
   SalesRoute: typeof SalesRoute
+  SavingsRoute: typeof SavingsRoute
   SettingsRoute: typeof SettingsRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  SuppliersRoute: typeof SuppliersRoute
   SupportInboxRoute: typeof SupportInboxRoute
   TaxRoute: typeof TaxRoute
   TeamRoute: typeof TeamRoute
@@ -757,6 +822,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupportInboxRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suppliers': {
+      id: '/suppliers'
+      path: '/suppliers'
+      fullPath: '/suppliers'
+      preLoaderRoute: typeof SuppliersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/subscription': {
       id: '/subscription'
       path: '/subscription'
@@ -769,6 +841,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof SettingsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/savings': {
+      id: '/savings'
+      path: '/savings'
+      fullPath: '/savings'
+      preLoaderRoute: typeof SavingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sales': {
@@ -797,6 +876,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recurring': {
+      id: '/recurring'
+      path: '/recurring'
+      fullPath: '/recurring'
+      preLoaderRoute: typeof RecurringRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/products': {
@@ -909,6 +995,20 @@ declare module '@tanstack/react-router' {
       path: '/chat'
       fullPath: '/chat'
       preLoaderRoute: typeof ChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/budget': {
+      id: '/budget'
+      path: '/budget'
+      fullPath: '/budget'
+      preLoaderRoute: typeof BudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bills': {
+      id: '/bills'
+      path: '/bills'
+      fullPath: '/bills'
+      preLoaderRoute: typeof BillsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -1165,6 +1265,8 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   AppointmentsRoute: AppointmentsRoute,
   AuthRoute: AuthRoute,
+  BillsRoute: BillsRoute,
+  BudgetRoute: BudgetRoute,
   ChatRoute: ChatRoute,
   ConnectRoute: ConnectRoute,
   ContactRoute: ContactRoute,
@@ -1181,12 +1283,15 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersRoute: OrdersRoute,
   PricingRoute: PricingRoute,
   ProductsRoute: ProductsRoute,
+  RecurringRoute: RecurringRoute,
   ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SalaryRoute: SalaryRoute,
   SalesRoute: SalesRoute,
+  SavingsRoute: SavingsRoute,
   SettingsRoute: SettingsRoute,
   SubscriptionRoute: SubscriptionRoute,
+  SuppliersRoute: SuppliersRoute,
   SupportInboxRoute: SupportInboxRoute,
   TaxRoute: TaxRoute,
   TeamRoute: TeamRoute,
