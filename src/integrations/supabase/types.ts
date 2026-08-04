@@ -104,6 +104,81 @@ export type Database = {
         }
         Relationships: []
       }
+      bill_reminders: {
+        Row: {
+          active: boolean
+          amount: number
+          category: string | null
+          created_at: string
+          due_date: string
+          id: string
+          last_paid_at: string | null
+          name: string
+          notes: string | null
+          repeat_interval: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          amount?: number
+          category?: string | null
+          created_at?: string
+          due_date: string
+          id?: string
+          last_paid_at?: string | null
+          name: string
+          notes?: string | null
+          repeat_interval?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          category?: string | null
+          created_at?: string
+          due_date?: string
+          id?: string
+          last_paid_at?: string | null
+          name?: string
+          notes?: string | null
+          repeat_interval?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      budgets: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          limit_amount: number
+          month: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          limit_amount?: number
+          month: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          limit_amount?: number
+          month?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       business_members: {
         Row: {
           active: boolean
@@ -775,6 +850,7 @@ export type Database = {
           id: string
           note: string | null
           payer_name: string | null
+          proof_url: string | null
           reference: string | null
           requested_plan: string | null
           reviewed_at: string | null
@@ -789,6 +865,7 @@ export type Database = {
           id?: string
           note?: string | null
           payer_name?: string | null
+          proof_url?: string | null
           reference?: string | null
           requested_plan?: string | null
           reviewed_at?: string | null
@@ -803,6 +880,7 @@ export type Database = {
           id?: string
           note?: string | null
           payer_name?: string | null
+          proof_url?: string | null
           reference?: string | null
           requested_plan?: string | null
           reviewed_at?: string | null
@@ -1024,6 +1102,48 @@ export type Database = {
         }
         Relationships: []
       }
+      recurring_expenses: {
+        Row: {
+          active: boolean
+          amount: number
+          category: string | null
+          created_at: string
+          id: string
+          next_due_at: string
+          notes: string | null
+          repeat_interval: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          amount?: number
+          category?: string | null
+          created_at?: string
+          id?: string
+          next_due_at: string
+          notes?: string | null
+          repeat_interval?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          amount?: number
+          category?: string | null
+          created_at?: string
+          id?: string
+          next_due_at?: string
+          notes?: string | null
+          repeat_interval?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sales: {
         Row: {
           created_at: string
@@ -1077,6 +1197,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      savings_goals: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          saved_amount: number
+          target_amount: number
+          target_date: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          saved_amount?: number
+          target_amount?: number
+          target_date?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          saved_amount?: number
+          target_amount?: number
+          target_date?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       security_answers: {
         Row: {
@@ -1241,6 +1397,45 @@ export type Database = {
           id?: string
           plan?: string
           status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      suppliers: {
+        Row: {
+          address: string | null
+          company: string | null
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          company?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          phone?: string | null
           updated_at?: string
           user_id?: string
         }
