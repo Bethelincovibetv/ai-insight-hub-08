@@ -64,20 +64,23 @@ function AdminSubs() {
 
   const approveClaim = async (c: Claim) => {
     if (!user) return;
-    const months = promptMonths(1); if (!months) return;
+    // Activate exactly the plan the user selected — no manual plan choice needed.
+    const planKey = c.requested_plan ?? "monthly";
+    const months = planMonths(planKey);
     const now = new Date();
     const { data: existing } = await supabase.from("subscriptions").select("id, active_until").eq("user_id", c.user_id).maybeSingle();
     const base = existing?.active_until && new Date(existing.active_until) > now ? new Date(existing.active_until) : now;
     const newUntil = new Date(base); newUntil.setMonth(newUntil.getMonth() + months);
-    const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: "monthly", amount_usd: 1 };
+    const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: planKey, amount_usd: Number(settings.amount_usd) * months };
     const { error: subErr } = existing
       ? await supabase.from("subscriptions").update(subPayload).eq("user_id", c.user_id)
       : await supabase.from("subscriptions").insert(subPayload);
     if (subErr) { toast.error(subErr.message); return; }
     const { error: clErr } = await supabase.from("payment_claims").update({ status: "approved", reviewed_by: user.id, reviewed_at: now.toISOString() }).eq("id", c.id);
     if (clErr) toast.error(clErr.message);
-    else { toast.success(`Subscription activated for ${months} month(s)`); load(); }
+    else { toast.success(`${planByKey(planKey).name} plan activated (${months} month(s))`); load(); }
   };
+
 
   const rejectClaim = async (c: Claim) => {
     if (!user) return;
