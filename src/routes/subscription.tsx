@@ -225,7 +225,12 @@ function Subscription() {
                 <li key={c.id} className="flex items-center justify-between py-2">
                   <div>
                     <div className="font-medium">{c.reference ?? "—"}</div>
-                    <div className="text-xs text-muted-foreground">{formatDate(new Date(c.created_at), "PP p")} · {c.currency} {Number(c.amount_paid ?? 0).toLocaleString()}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {formatDate(new Date(c.created_at), "PP p")} · {c.currency} {Number(c.amount_paid ?? 0).toLocaleString()}
+                      {c.requested_plan ? ` · ${c.requested_plan} plan` : ""}
+                      {c.proof_url ? " · proof attached" : ""}
+                    </div>
+
                   </div>
                   <Badge variant={c.status === "approved" ? "default" : c.status === "rejected" ? "destructive" : "secondary"}>{c.status}</Badge>
                 </li>
