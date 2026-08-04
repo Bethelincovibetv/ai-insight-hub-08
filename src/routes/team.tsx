@@ -71,7 +71,13 @@ const FEATURE_OPTIONS: { key: string; label: string }[] = [
   { key: "sales", label: "Sales" },
   { key: "orders", label: "Orders" },
   { key: "storefront", label: "Storefront" },
+  { key: "suppliers", label: "Suppliers" },
   { key: "expenses", label: "Expenses" },
+  { key: "recurring", label: "Recurring Expenses" },
+  { key: "budget", label: "Budget Planner" },
+  { key: "savings", label: "Savings Goals" },
+  { key: "bills", label: "Bill Reminders" },
+
   { key: "invoices", label: "Invoices" },
   { key: "appointments", label: "Appointments" },
   { key: "reports", label: "Reports" },
