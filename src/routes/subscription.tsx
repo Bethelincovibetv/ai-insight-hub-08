@@ -13,6 +13,9 @@ import { useAccess } from "@/hooks/useAccess";
 import { toast } from "sonner";
 import { Copy, CreditCard } from "lucide-react";
 import { format as formatDate } from "date-fns";
+import { PLANS, planMonths } from "@/lib/plans";
+import { cn } from "@/lib/utils";
+
 
 export const Route = createFileRoute("/subscription")({
   component: () => (<AppShell><Subscription /></AppShell>),
