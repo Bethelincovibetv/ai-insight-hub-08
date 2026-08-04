@@ -133,7 +133,9 @@ function AdminSubs() {
                     <TableRow>
                       <TableHead>Business</TableHead>
                       <TableHead>Reference</TableHead>
+                      <TableHead>Plan</TableHead>
                       <TableHead>Amount</TableHead>
+                      <TableHead>Proof</TableHead>
                       <TableHead>Payer</TableHead>
                       <TableHead>Submitted</TableHead>
                       <TableHead>Status</TableHead>
@@ -142,13 +144,20 @@ function AdminSubs() {
                   </TableHeader>
                   <TableBody>
                     {claims.length === 0 ? (
-                      <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground">No claims.</TableCell></TableRow>
+                      <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground">No claims.</TableCell></TableRow>
                     ) : claims.map((c) => (
                       <TableRow key={c.id}>
                         <TableCell className="font-medium">{c.biz}</TableCell>
                         <TableCell>{c.reference ?? "—"}</TableCell>
+                        <TableCell>{planByKey(c.requested_plan).name}</TableCell>
                         <TableCell>{c.currency} {Number(c.amount_paid ?? 0).toLocaleString()}</TableCell>
+                        <TableCell>
+                          {c.proof_url ? (
+                            <a href={c.proof_url} target="_blank" rel="noreferrer" className="text-primary underline">View</a>
+                          ) : "—"}
+                        </TableCell>
                         <TableCell>{c.payer_name ?? "—"}</TableCell>
+
                         <TableCell>{formatDate(new Date(c.created_at), "PP p")}</TableCell>
                         <TableCell><Badge variant={c.status === "approved" ? "default" : c.status === "rejected" ? "destructive" : "secondary"}>{c.status}</Badge></TableCell>
                         <TableCell className="text-right">
