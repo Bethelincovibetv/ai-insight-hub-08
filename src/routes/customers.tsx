@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { ContactActions } from "@/components/ContactActions";
 
 export const Route = createFileRoute("/customers")({
   component: () => (
