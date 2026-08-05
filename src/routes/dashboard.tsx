@@ -8,6 +8,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { OnlineBusinesses } from "@/components/OnlineBusinesses";
 import { DashboardSlider } from "@/components/DashboardSlider";
+import { FinancialHealthCard } from "@/components/FinancialHealthCard";
 
 export const Route = createFileRoute("/dashboard")({
   component: () => (
@@ -101,6 +102,8 @@ function Dashboard() {
           </div>
         ))}
       </div>
+
+      <FinancialHealthCard />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border bg-card p-5 shadow-sm">

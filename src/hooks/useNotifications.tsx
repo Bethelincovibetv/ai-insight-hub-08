@@ -43,6 +43,9 @@ function showBrowserNotification(title: string, body: string | null) {
   }
 }
 
+/** Fired whenever a new notification arrives so the bell can animate. */
+export const NOTIFICATION_PING_EVENT = "tracksales:notification";
+
 export function useNotifications() {
   const { user } = useAuth();
   const [items, setItems] = useState<Notification[]>([]);
@@ -61,14 +64,17 @@ export function useNotifications() {
         .select("*")
         .or(`audience.eq.all,recipient_user_id.eq.${user.id}`)
         .order("created_at", { ascending: false })
-        .limit(50);
+        .limit(100);
       if (error) throw error;
-      const { data: reads } = await supabase
-        .from("notification_reads")
-        .select("notification_id")
-        .eq("user_id", user.id);
+      const [{ data: reads }, { data: dismissed }] = await Promise.all([
+        supabase.from("notification_reads").select("notification_id").eq("user_id", user.id),
+        supabase.from("notification_dismissals").select("notification_id").eq("user_id", user.id),
+      ]);
       const readSet = new Set((reads ?? []).map((r) => r.notification_id));
-      const next = (notifs ?? []).map((n) => ({ ...n, read: readSet.has(n.id) }));
+      const hiddenSet = new Set((dismissed ?? []).map((r) => r.notification_id));
+      const next = (notifs ?? [])
+        .filter((n) => !hiddenSet.has(n.id))
+        .map((n) => ({ ...n, read: readSet.has(n.id) }));
       // Track every id we've seen so realtime INSERTs only fire once.
       next.forEach((n) => seenIds.current.add(n.id));
       setItems(next);
@@ -107,8 +113,11 @@ export function useNotifications() {
             duration: 6000,
           });
           showBrowserNotification(n.title, n.body);
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(new CustomEvent(NOTIFICATION_PING_EVENT));
+          }
 
-          setItems((prev) => [{ ...n, read: false }, ...prev].slice(0, 50));
+          setItems((prev) => [{ ...n, read: false }, ...prev].slice(0, 100));
         },
       )
       .subscribe();
@@ -120,21 +129,66 @@ export function useNotifications() {
 
   const markRead = async (id: string) => {
     if (!user) return;
-    await supabase.from("notification_reads").upsert({ notification_id: id, user_id: user.id });
     setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    await supabase
+      .from("notification_reads")
+      .upsert({ notification_id: id, user_id: user.id }, { onConflict: "notification_id,user_id" });
+  };
+
+  const markUnread = async (id: string) => {
+    if (!user) return;
+    setItems((prev) => prev.map((n) => (n.id === id ? { ...n, read: false } : n)));
+    await supabase
+      .from("notification_reads")
+      .delete()
+      .eq("notification_id", id)
+      .eq("user_id", user.id);
   };
 
   const markAllRead = async () => {
     if (!user) return;
     const unread = items.filter((n) => !n.read);
     if (unread.length === 0) return;
+    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
     await supabase
       .from("notification_reads")
-      .upsert(unread.map((n) => ({ notification_id: n.id, user_id: user.id })));
-    setItems((prev) => prev.map((n) => ({ ...n, read: true })));
+      .upsert(
+        unread.map((n) => ({ notification_id: n.id, user_id: user.id })),
+        { onConflict: "notification_id,user_id" },
+      );
+  };
+
+  /** Hide a notification for this user only (admins delete platform-wide elsewhere). */
+  const remove = async (id: string) => {
+    if (!user) return;
+    setItems((prev) => prev.filter((n) => n.id !== id));
+    const { error } = await supabase
+      .from("notification_dismissals")
+      .upsert({ notification_id: id, user_id: user.id }, { onConflict: "notification_id,user_id" });
+    if (error) toast.error(error.message);
+  };
+
+  const removeAll = async () => {
+    if (!user || items.length === 0) return;
+    const rows = items.map((n) => ({ notification_id: n.id, user_id: user.id }));
+    setItems([]);
+    const { error } = await supabase
+      .from("notification_dismissals")
+      .upsert(rows, { onConflict: "notification_id,user_id" });
+    if (error) toast.error(error.message);
   };
 
   const unreadCount = items.filter((n) => !n.read).length;
 
-  return { items, loading, unreadCount, markRead, markAllRead, refresh: load };
+  return {
+    items,
+    loading,
+    unreadCount,
+    markRead,
+    markUnread,
+    markAllRead,
+    remove,
+    removeAll,
+    refresh: load,
+  };
 }
