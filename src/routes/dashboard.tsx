@@ -102,6 +102,8 @@ function Dashboard() {
         ))}
       </div>
 
+      <FinancialHealthCard />
+
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border bg-card p-5 shadow-sm">
           <h3 className="font-semibold">Top products</h3>
