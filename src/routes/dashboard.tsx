@@ -8,6 +8,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { useCurrency } from "@/lib/currency";
 import { OnlineBusinesses } from "@/components/OnlineBusinesses";
 import { DashboardSlider } from "@/components/DashboardSlider";
+import { FinancialHealthCard } from "@/components/FinancialHealthCard";
 
 export const Route = createFileRoute("/dashboard")({
   component: () => (
