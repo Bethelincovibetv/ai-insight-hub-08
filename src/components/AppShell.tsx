@@ -172,10 +172,11 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
           const locked = authReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(to);
           const grad = GRADS[i % GRADS.length];
           const className = cn(
-            "nav-chip-hover group flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors",
+            "nav-chip-hover group relative flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-all duration-200",
+            "hover:translate-x-0.5",
             active
-              ? "bg-white/10 text-white"
-              : "text-sidebar-foreground/80 hover:bg-white/5 hover:text-white",
+              ? "bg-primary/10 font-semibold text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
+              : "text-sidebar-foreground/80 hover:bg-accent hover:text-foreground",
           );
           const inner = (
             <>
