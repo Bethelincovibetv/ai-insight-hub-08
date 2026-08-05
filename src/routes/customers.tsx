@@ -248,7 +248,15 @@ function Customers() {
                   </p>
                 )}
               </div>
+              <div className="mt-3">
+                <ContactActions
+                  phone={c.phone}
+                  email={c.email}
+                  message={`Hi ${c.name}, `}
+                />
+              </div>
               <div className="mt-4 flex justify-end gap-1">
+
                 <Button
                   variant="ghost"
                   size="sm"
