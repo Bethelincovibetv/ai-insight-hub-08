@@ -42,12 +42,49 @@ const categories = [
   { id: "products", label: "Products", icon: Package },
   { id: "sales", label: "Sales", icon: TrendingUp },
   { id: "money", label: "Money", icon: CreditCard },
+  { id: "personal", label: "Personal Finance", icon: Wallet },
   { id: "team", label: "Team", icon: Users },
   { id: "ai", label: "AI & Reports", icon: Sparkles },
   { id: "app", label: "App & Account", icon: Smartphone },
 ] as const;
 
 const guides: Guide[] = [
+  {
+    cat: "personal",
+    q: "How do I plan a monthly budget?",
+    a: "Budget Planner → pick the month, then add a limit for each category (Food, Transport, Rent…). As you record expenses, each category fills up and turns red when you go over. Your Financial Health Score updates automatically.",
+    cta: { to: "/budget", label: "Open Budget Planner" },
+  },
+  {
+    cat: "personal",
+    q: "What is the Financial Health Score?",
+    a: "It blends three things for the current month: how much of your income you keep (savings rate), how well you stay inside your budget limits, and whether you're making progress on savings goals. 75+ is healthy, 50–74 is fair, below 50 needs attention. You'll now see it right on your Dashboard.",
+    cta: { to: "/dashboard", label: "See it on Dashboard" },
+  },
+  {
+    cat: "personal",
+    q: "How do savings goals work?",
+    a: "Savings → New goal. Give it a name (e.g. Rent, Laptop), a target amount and a date. Each time you put money aside, tap Add contribution — the progress bar and your health score both move.",
+    cta: { to: "/savings", label: "Open Savings" },
+  },
+  {
+    cat: "personal",
+    q: "How do I get reminded about bills?",
+    a: "Bills → Add bill. Enter the name, amount and due date, and choose whether it repeats monthly. You'll receive a notification before it's due, and you can mark it Paid in one tap.",
+    cta: { to: "/bills", label: "Open Bills" },
+  },
+  {
+    cat: "personal",
+    q: "How do I manage recurring expenses?",
+    a: "Recurring → add subscriptions, data plans, rent or salaries with their frequency. Tap 'Post to Expenses' when one is charged and it drops into your expense records instantly, so your reports stay accurate.",
+    cta: { to: "/recurring", label: "Open Recurring" },
+  },
+  {
+    cat: "personal",
+    q: "How do I track my salary income?",
+    a: "Salary Dashboard shows your monthly income, spending, and what's left. Add your salary once and it feeds your cash flow, budget and health score every month.",
+    cta: { to: "/salary", label: "Open Salary Dashboard" },
+  },
   {
     cat: "products",
     q: "How do I add my products?",
