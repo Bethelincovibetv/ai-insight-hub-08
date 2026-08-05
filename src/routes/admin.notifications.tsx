@@ -1,25 +1,84 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { useAuth } from "@/hooks/useAuth";
-import { useNotifications } from "@/hooks/useNotifications";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bell } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { BulkActionBar } from "@/components/BulkActionBar";
+import { useSelection } from "@/hooks/useSelection";
+import { Send, Bell, Search, Trash2, Megaphone, User, Loader2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/admin/notifications")({ component: AdminNotifications });
+export const Route = createFileRoute("/admin/notifications")({
+  component: AdminNotifications,
+});
+
+interface Row {
+  id: string;
+  title: string;
+  body: string | null;
+  audience: string;
+  recipient_user_id: string | null;
+  created_at: string;
+}
 
 function AdminNotifications() {
   const { user } = useAuth();
-  const { items, refresh } = useNotifications();
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [q, setQ] = useState("");
+  const [type, setType] = useState("all");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+
+  const load = async () => {
+    setLoading(true);
+    const { data, error } = await supabase
+      .from("notifications")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(500);
+    if (error) toast.error(error.message);
+    setRows((data ?? []) as Row[]);
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    load();
+  }, []);
+
+  const filtered = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (type === "broadcast" && r.audience !== "all") return false;
+      if (type === "direct" && r.audience === "all") return false;
+      if (from && new Date(r.created_at) < new Date(from)) return false;
+      if (to && new Date(r.created_at) > new Date(`${to}T23:59:59`)) return false;
+      if (!needle) return true;
+      return (
+        r.title.toLowerCase().includes(needle) || (r.body ?? "").toLowerCase().includes(needle)
+      );
+    });
+  }, [rows, q, type, from, to]);
+
+  const ids = useMemo(() => filtered.map((r) => r.id), [filtered]);
+  const sel = useSelection(ids);
 
   const onSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,41 +91,190 @@ function AdminNotifications() {
     });
     if (error) return toast.error(error.message);
     toast.success("Sent to all businesses");
-    setTitle(""); setBody("");
-    refresh();
+    setTitle("");
+    setBody("");
+    load();
+  };
+
+  const removeMany = async (target: string[]) => {
+    if (target.length === 0) return;
+    const { error } = await supabase.from("notifications").delete().in("id", target);
+    if (error) return toast.error(error.message);
+    setRows((prev) => prev.filter((r) => !target.includes(r.id)));
+    sel.clear();
+    toast.success(`Deleted ${target.length} notification${target.length > 1 ? "s" : ""}`);
   };
 
   return (
     <AdminShell>
       <div className="space-y-6">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold"><Bell className="h-6 w-6" /> Platform Notifications</h1>
-          <p className="text-sm text-muted-foreground">Broadcast announcements to every business on the platform.</p>
+          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+            <Bell className="h-6 w-6 text-primary" /> Notification Management
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Broadcast announcements and manage every notification on the platform.
+          </p>
         </div>
+
         <Card className="p-5">
           <form onSubmit={onSend} className="space-y-3">
-            <div><Label>Title</Label><Input value={title} onChange={(e) => setTitle(e.target.value)} required /></div>
-            <div><Label>Message</Label><Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={4} /></div>
-            <Button type="submit"><Send className="mr-1 h-4 w-4" /> Send to all businesses</Button>
+            <div>
+              <Label>Title</Label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} required />
+            </div>
+            <div>
+              <Label>Message</Label>
+              <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} />
+            </div>
+            <Button type="submit" className="w-full sm:w-auto">
+              <Send className="mr-1.5 h-4 w-4" /> Send to all businesses
+            </Button>
           </form>
         </Card>
-        <Card>
-          <div className="border-b p-4 font-semibold">Recent</div>
-          {items.length === 0 ? (
-            <p className="p-6 text-center text-muted-foreground">None yet.</p>
+
+        <Card className="p-4">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="relative sm:col-span-2">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Search notifications…"
+                className="pl-9"
+              />
+            </div>
+            <Select value={type} onValueChange={setType}>
+              <SelectTrigger>
+                <SelectValue placeholder="Type" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All types</SelectItem>
+                <SelectItem value="broadcast">Broadcast (all users)</SelectItem>
+                <SelectItem value="direct">Direct (single user)</SelectItem>
+              </SelectContent>
+            </Select>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-[11px] text-muted-foreground">From</Label>
+                <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+              </div>
+              <div>
+                <Label className="text-[11px] text-muted-foreground">To</Label>
+                <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+              </div>
+            </div>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Checkbox
+                checked={sel.allSelected}
+                onCheckedChange={() => sel.toggleAll()}
+                aria-label="Select all"
+              />
+              <span>
+                {filtered.length} shown · {sel.count} selected
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {(q || type !== "all" || from || to) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setQ("");
+                    setType("all");
+                    setFrom("");
+                    setTo("");
+                  }}
+                >
+                  Clear filters
+                </Button>
+              )}
+              <Button
+                variant="destructive"
+                size="sm"
+                disabled={rows.length === 0}
+                onClick={() => {
+                  if (confirm(`Delete ALL ${rows.length} notifications? This cannot be undone.`))
+                    removeMany(rows.map((r) => r.id));
+                }}
+              >
+                <Trash2 className="mr-1.5 h-4 w-4" /> Delete all
+              </Button>
+            </div>
+          </div>
+        </Card>
+
+        <Card className="overflow-hidden">
+          {loading ? (
+            <div className="flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Loading notifications…
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 p-10 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-primary/10 text-primary">
+                <Bell className="h-5 w-5" />
+              </span>
+              <p className="font-medium">No notifications match</p>
+              <p className="text-sm text-muted-foreground">
+                Adjust the filters or send a new announcement.
+              </p>
+            </div>
           ) : (
             <ul className="divide-y">
-              {items.map((n) => (
-                <li key={n.id} className="p-4">
-                  <p className="font-medium">{n.title}</p>
-                  {n.body && <p className="mt-1 text-sm text-muted-foreground">{n.body}</p>}
-                  <p className="mt-1 text-xs text-muted-foreground">{formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}</p>
+              {filtered.map((n) => (
+                <li key={n.id} className="flex items-start gap-3 p-4 transition-colors hover:bg-accent/40">
+                  <Checkbox
+                    checked={sel.isSelected(n.id)}
+                    onCheckedChange={() => sel.toggle(n.id)}
+                    className="mt-1"
+                    aria-label={`Select ${n.title}`}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-medium">{n.title}</p>
+                      <Badge variant={n.audience === "all" ? "default" : "secondary"} className="gap-1">
+                        {n.audience === "all" ? (
+                          <>
+                            <Megaphone className="h-3 w-3" /> Broadcast
+                          </>
+                        ) : (
+                          <>
+                            <User className="h-3 w-3" /> Direct
+                          </>
+                        )}
+                      </Badge>
+                    </div>
+                    {n.body && (
+                      <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{n.body}</p>
+                    )}
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                    </p>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="text-destructive"
+                    onClick={() => removeMany([n.id])}
+                    aria-label="Delete notification"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
                 </li>
               ))}
             </ul>
           )}
         </Card>
       </div>
+
+      <BulkActionBar
+        count={sel.count}
+        onClear={sel.clear}
+        onDelete={() => removeMany(sel.ids)}
+        label="notification"
+      />
     </AdminShell>
   );
 }
