@@ -25,6 +25,8 @@ import {
   CreditCard,
   HelpCircle,
   ArrowRight,
+  Wallet,
+  CalendarDays,
 } from "lucide-react";
 
 export const Route = createFileRoute("/help")({
@@ -157,6 +159,29 @@ const guides: Guide[] = [
     cta: { to: "/reports", label: "Open Reports" },
   },
   {
+    cat: "money",
+    q: "How does real-time currency conversion work?",
+    a: "Pick a currency in the top header and every amount converts using live exchange rates (refreshed hourly). Your records stay stored in Naira, so switching currency never changes your data — only how you view it.",
+  },
+  {
+    cat: "money",
+    q: "How do I call, WhatsApp or email a customer fast?",
+    a: "Every customer card now has Call, WhatsApp and Email buttons. Tap Call to dial, WhatsApp to open a chat with their number pre-filled, or Email to draft a message — no copying numbers.",
+    cta: { to: "/customers", label: "Open Customers" },
+  },
+  {
+    cat: "app",
+    q: "How do I book an appointment?",
+    a: "Appointments → New appointment. Add the title, who it's with, the date and time, and a note. You'll get a notification as it approaches, and you can mark it Completed or Cancelled afterwards.",
+    cta: { to: "/appointments", label: "Open Appointments" },
+  },
+  {
+    cat: "app",
+    q: "How do I manage my notification inbox?",
+    a: "Notifications page: search by keyword, switch between All / Unread / Read, mark items read or unread, delete a single alert, or clear the whole inbox. Tapping a notification opens the full message and links you to where it came from.",
+    cta: { to: "/notifications", label: "Open Notifications" },
+  },
+  {
     cat: "app",
     q: "How do notifications work?",
     a: "The bell icon at the top shows announcements, support replies, new orders, and feedback updates. Tap any notification to open the full message and jump to the source.",
@@ -194,6 +219,7 @@ const catMeta: Record<string, { color: string; icon: typeof BookOpen; image: str
   money: { color: "from-sky-500/15 to-indigo-500/15", icon: Receipt, image: moneyImg, tagline: "Invoices, expenses, tax and currency." },
   team: { color: "from-fuchsia-500/15 to-pink-500/15", icon: Users, image: teamImg, tagline: "Invite staff, chat and assign roles." },
   ai: { color: "from-violet-500/15 to-purple-500/15", icon: Sparkles, image: aiImg, tagline: "Ask the AI, read smart insights." },
+  personal: { color: "from-lime-500/15 to-emerald-500/15", icon: Wallet, image: moneyImg, tagline: "Budgets, savings, bills and salary." },
   app: { color: "from-slate-500/15 to-gray-500/15", icon: Smartphone, image: appImg, tagline: "Notifications, install and account." },
 };
 
