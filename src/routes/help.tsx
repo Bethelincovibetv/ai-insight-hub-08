@@ -26,7 +26,6 @@ import {
   HelpCircle,
   ArrowRight,
   Wallet,
-  CalendarDays,
 } from "lucide-react";
 
 export const Route = createFileRoute("/help")({
