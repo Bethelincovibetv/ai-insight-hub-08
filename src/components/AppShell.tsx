@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate({ to: "/auth" });
+      navigate({ to: "/auth", search: { next: undefined } });
     }
   }, [user, loading, navigate]);
 
@@ -433,12 +433,19 @@ function MobileBottomNav() {
               <Link
                 to={to}
                 className={cn(
-                  "flex flex-col items-center gap-1 py-2 text-[11px] font-medium transition-colors",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "flex flex-col items-center gap-1 px-1 py-2 text-[11px] font-medium transition-all duration-300",
+                  active ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className={cn("h-5 w-5", active && "stroke-[2.5]")} />
-                {label}
+                <span className={cn("tab-3d", active && "tab-3d--active")}>
+                  <Icon
+                    className={cn(
+                      "h-[18px] w-[18px] transition-colors",
+                      active ? "stroke-[2.5] text-primary" : "text-muted-foreground",
+                    )}
+                  />
+                </span>
+                <span className="truncate">{label}</span>
               </Link>
             </li>
           );

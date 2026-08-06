@@ -58,7 +58,7 @@ export function LandingNav() {
             <Share2 className="mr-1.5 h-4 w-4" /> Invite
           </Button>
           <Button asChild size="sm">
-            <Link to="/auth">Sign in</Link>
+            <Link to="/auth" search={{ next: undefined }}>Sign in</Link>
           </Button>
           <button
             type="button"

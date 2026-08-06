@@ -51,6 +51,35 @@ const categories = [
 
 const guides: Guide[] = [
   {
+    cat: "ai",
+    q: "What can the AI Financial Assistant actually do for me?",
+    a: "AI Insights is now a full assistant, not just a chatbot. It reads your real numbers and can act for you: create monthly or weekly budgets, set savings goals and emergency funds, add bill reminders and recurring expenses, record sales, expenses, customers and products, restock items, analyse spending, forecast cash flow and generate weekly/monthly/yearly reports. Anything it creates appears instantly on the matching page (Budget Planner, Savings Goals, Bill Reminders…).",
+    cta: { to: "/insights", label: "Open AI Assistant" },
+  },
+  {
+    cat: "ai",
+    q: "How do I ask the AI to do something?",
+    a: "Type or tap the mic and speak naturally — in English, Pidgin, Yoruba, Igbo, Hausa, French and more. Examples: “Create a ₦100,000 monthly budget”, “Remind me to pay electricity every 25th”, “Help me save ₦500,000 before December”, “Set a sales target of ₦5,000,000”, “Analyse why my profit reduced”, “Recommend products to restock”, “How much can I safely spend this week?”. When the AI performs an action you'll see a green confirmation chip under its reply.",
+    cta: { to: "/insights", label: "Try it now" },
+  },
+  {
+    cat: "ai",
+    q: "Where are the AI Quick Actions and the Overview tab?",
+    a: "On the assistant screen, the coloured tiles at the top (Record income, Record expense, Create budget, Savings goal, Bill reminder, Monthly report, Analyse spending, Forecast cash flow) start a task with one tap. Switch to the Overview tab for your premium finance dashboard: Financial Health Score, monthly income, spending, net profit, budget progress, savings progress, upcoming bills and a 6-month income-vs-spending chart.",
+    cta: { to: "/insights", label: "Open Overview" },
+  },
+  {
+    cat: "ai",
+    q: "Does the assistant remember our previous conversations?",
+    a: "Yes. Your conversation is saved to your account on this device, so the AI remembers the budgets, goals, reminders and targets you discussed and uses them in future advice. Tap the refresh icon in the assistant header to clear the memory and start fresh.",
+  },
+  {
+    cat: "ai",
+    q: "Can the AI read its answers out loud?",
+    a: "Yes — voice output is on by default. Tap the speaker icon in the assistant header to mute or unmute it, and pick a language in the language selector so replies are spoken in that language.",
+  },
+
+  {
     cat: "personal",
     q: "How do I plan a monthly budget?",
     a: "Budget Planner → pick the month, then add a limit for each category (Food, Transport, Rent…). As you record expenses, each category fills up and turns red when you go over. Your Financial Health Score updates automatically.",
