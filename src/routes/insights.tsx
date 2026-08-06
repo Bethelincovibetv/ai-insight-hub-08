@@ -1,6 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle, Volume2, VolumeX, Languages } from "lucide-react";
+import {
+  Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle,
+  Volume2, VolumeX, Languages, LayoutDashboard, MessageSquare, PiggyBank, Target, BellRing,
+  Receipt, TrendingUp, BarChart3, HeartPulse, RefreshCw,
+} from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -9,8 +13,28 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/hooks/useAuth";
 import { useAccess } from "@/hooks/useAccess";
+import { useFinanceSnapshot } from "@/hooks/useFinanceSnapshot";
+import { AiFinanceOverview } from "@/components/AiFinanceOverview";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/insights")({
+  head: () => ({
+    meta: [
+      { title: "AI Financial Assistant · Track Sales AI" },
+      {
+        name: "description",
+        content:
+          "Your AI financial assistant: create budgets, set savings goals, record sales and expenses, forecast cash flow and generate reports by voice or text.",
+      },
+      { property: "og:title", content: "AI Financial Assistant · Track Sales AI" },
+      {
+        property: "og:description",
+        content: "Manage personal and business finances with an AI assistant that acts on your data.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: () => (
     <AppShell>
       <Insights />
@@ -28,23 +52,39 @@ type Bubble = {
 
 type Intent =
   | "create_sale" | "create_expense" | "create_customer" | "create_product" | "restock_product"
-  | "question" | "analysis" | "unclear";
+  | "create_budget" | "create_savings_goal" | "create_bill_reminder" | "create_recurring_expense"
+  | "question" | "analysis" | "report" | "forecast" | "unclear";
 
 interface AIResponse {
   intent: Intent;
   payload: Record<string, unknown>;
   reply: string;
+  suggestions?: string[];
   error?: string;
 }
 
-const suggestions = [
-  "Analyse my last 30 days of sales",
-  "I just sold 2 hair kits for 5000 to Jane",
-  "Paid 2000 for transport today",
-  "What should I restock first?",
+const ACTION_INTENTS: Intent[] = [
+  "create_sale", "create_expense", "create_customer", "create_product", "restock_product",
+  "create_budget", "create_savings_goal", "create_bill_reminder", "create_recurring_expense",
 ];
 
+const QUICK_ACTIONS: { label: string; icon: typeof Receipt; prompt: string; grad: string }[] = [
+  { label: "Record income", icon: TrendingUp, prompt: "I want to record income — ask me what I need to provide.", grad: "grad-3" },
+  { label: "Record expense", icon: Receipt, prompt: "I want to record an expense — ask me for the details.", grad: "grad-8" },
+  { label: "Create budget", icon: BarChart3, prompt: "Create a monthly budget for me based on my income and spending.", grad: "grad-2" },
+  { label: "Savings goal", icon: Target, prompt: "Help me set a savings goal I can realistically reach.", grad: "grad-5" },
+  { label: "Bill reminder", icon: BellRing, prompt: "Set a bill reminder for me — ask what bill and when.", grad: "grad-6" },
+  { label: "Monthly report", icon: FileSpreadsheet, prompt: "Generate my monthly financial report.", grad: "grad-1" },
+  { label: "Analyse spending", icon: PiggyBank, prompt: "Analyse my spending this month and show where I can save.", grad: "grad-4" },
+  { label: "Forecast cash flow", icon: HeartPulse, prompt: "Forecast my cash flow for the rest of the month.", grad: "grad-7" },
+];
 
+const defaultSuggestions = [
+  "Analyse my last 30 days",
+  "Create a 100,000 monthly budget",
+  "Remind me to pay electricity every 25th",
+  "What should I restock first?",
+];
 
 function downloadCsv(filename: string, content: string) {
   const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
@@ -57,8 +97,9 @@ function downloadCsv(filename: string, content: string) {
 
 function bubbleId() { return Math.random().toString(36).slice(2); }
 function timeLabel() { return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+function today() { return new Date().toISOString().slice(0, 10); }
+function currentMonth() { return new Date().toISOString().slice(0, 7); }
 
-// Tiny built-in "pop" sound (data URI WAV) for incoming messages
 const MSG_SOUND = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAESsAACJWAAACABAAZGF0YQAAAAA=";
 
 const LANGUAGES: { code: string; label: string; bcp47: string }[] = [
@@ -94,15 +135,24 @@ function speak(text: string, bcp47?: string) {
   } catch { /* noop */ }
 }
 
+const GREETING: Bubble = {
+  id: "greeting",
+  from: "ai",
+  text: "Hi 👋 I'm your AI Financial Assistant. I can analyse your money, create budgets and savings goals, set bill reminders, record sales and expenses, forecast cash flow and generate reports — just ask, by voice or text, in any language.",
+  at: timeLabel(),
+};
+
 function Insights() {
   const { user } = useAuth();
   const { effectiveOwnerId } = useAccess();
   const ownerId = effectiveOwnerId ?? user?.id ?? null;
+  const memoryKey = ownerId ? `ai_chat_${ownerId}` : "ai_chat";
+  const { snapshot, reload } = useFinanceSnapshot(ownerId);
 
+  const [tab, setTab] = useState<"chat" | "overview">("chat");
   const [text, setText] = useState("");
-  const [bubbles, setBubbles] = useState<Bubble[]>([
-    { id: bubbleId(), from: "ai", text: "Hi! 👋 I'm your Track Sales AI assistant. I remember our conversation. Ask me to analyse your numbers, recommend what to restock, or just record sales and expenses out loud — in any language.", at: timeLabel() },
-  ]);
+  const [bubbles, setBubbles] = useState<Bubble[]>([GREETING]);
+  const [chips, setChips] = useState<string[]>(defaultSuggestions);
   const [sending, setSending] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [listening, setListening] = useState(false);
@@ -113,18 +163,39 @@ function Insights() {
   });
   const langCfg = useMemo(() => LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0], [lang]);
   useEffect(() => { try { localStorage.setItem("ai_lang", lang); } catch { /* noop */ } }, [lang]);
+
   const recogRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => { audioRef.current = new Audio(MSG_SOUND); }, []);
+
+  // Restore conversation memory for this account
   useEffect(() => {
-    audioRef.current = new Audio(MSG_SOUND);
-  }, []);
+    if (typeof window === "undefined" || !ownerId) return;
+    try {
+      const raw = localStorage.getItem(memoryKey);
+      if (raw) {
+        const saved = JSON.parse(raw) as Bubble[];
+        if (Array.isArray(saved) && saved.length) setBubbles([GREETING, ...saved.slice(-40)]);
+      }
+    } catch { /* noop */ }
+  }, [ownerId, memoryKey]);
 
-  // Auto-scroll
+  // Persist conversation memory
+  useEffect(() => {
+    if (typeof window === "undefined" || !ownerId) return;
+    try {
+      localStorage.setItem(memoryKey, JSON.stringify(bubbles.filter((b) => b.id !== "greeting").slice(-40)));
+    } catch { /* noop */ }
+  }, [bubbles, ownerId, memoryKey]);
+
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [bubbles, sending]);
+  }, [bubbles, sending, tab]);
+
+  useEffect(() => { if (tab === "chat" && !sending) inputRef.current?.focus(); }, [tab, sending]);
 
   const speechSupported = useMemo(
     () => typeof window !== "undefined" && (("SpeechRecognition" in window) || ("webkitSpeechRecognition" in window)),
@@ -167,7 +238,9 @@ function Insights() {
   };
 
   const fetchContext = async () => {
-    if (!ownerId) return { products: [], customers: [], currency: "NGN", category: "small_business", recentSales: [], recentExpenses: [] };
+    if (!ownerId) {
+      return { products: [], customers: [], currency: "NGN", category: "small_business", recentSales: [], recentExpenses: [], finance: {} };
+    }
     const [{ data: products }, { data: customers }, { data: settings }, { data: salesRows }, { data: expRows }] = await Promise.all([
       supabase.from("products").select("id,name,price,stock").eq("user_id", ownerId).limit(60),
       supabase.from("customers").select("id,name,phone").eq("user_id", ownerId).limit(60),
@@ -188,6 +261,16 @@ function Insights() {
         title: e.title, amount: Number(e.amount ?? 0),
         at: e.created_at ? new Date(e.created_at).toISOString().slice(0, 10) : undefined,
       })),
+      finance: {
+        month: snapshot.month,
+        monthIncome: snapshot.monthIncome,
+        monthSpending: snapshot.monthSpending,
+        monthProfit: snapshot.monthProfit,
+        budgets: snapshot.budgets,
+        savings: snapshot.savings,
+        bills: snapshot.bills,
+        recurring: snapshot.recurring,
+      },
     };
   };
 
@@ -219,6 +302,52 @@ function Insights() {
         });
         if (error) throw error;
         return { ok: true, msg: `Added product ${payload.name}.` };
+      }
+      if (intent === "create_budget") {
+        const { error } = await supabase.from("budgets").upsert({
+          user_id: ownerId,
+          month: String(payload.month || currentMonth()).slice(0, 7),
+          category: String(payload.category || "Total"),
+          limit_amount: Number(payload.limit_amount || 0),
+        }, { onConflict: "user_id,month,category" });
+        if (error) throw error;
+        return { ok: true, msg: `Budget set: ${payload.category ?? "Total"} — ${payload.limit_amount}.` };
+      }
+      if (intent === "create_savings_goal") {
+        const { error } = await supabase.from("savings_goals").insert({
+          user_id: ownerId, name: String(payload.name || "Savings goal"),
+          target_amount: Number(payload.target_amount || 0),
+          saved_amount: 0,
+          target_date: payload.target_date ?? null,
+          notes: payload.notes ?? null,
+        });
+        if (error) throw error;
+        return { ok: true, msg: `Savings goal created: ${payload.name} (${payload.target_amount}).` };
+      }
+      if (intent === "create_bill_reminder") {
+        const { error } = await supabase.from("bill_reminders").insert({
+          user_id: ownerId, name: String(payload.name || "Bill"),
+          amount: Number(payload.amount || 0),
+          category: payload.category ?? null,
+          due_date: String(payload.due_date || today()).slice(0, 10),
+          repeat_interval: String(payload.repeat_interval || "monthly"),
+          active: true,
+          notes: payload.notes ?? null,
+        });
+        if (error) throw error;
+        return { ok: true, msg: `Bill reminder set: ${payload.name} on ${payload.due_date}.` };
+      }
+      if (intent === "create_recurring_expense") {
+        const { error } = await supabase.from("recurring_expenses").insert({
+          user_id: ownerId, title: String(payload.title || "Recurring expense"),
+          amount: Number(payload.amount || 0),
+          category: payload.category ?? null,
+          repeat_interval: String(payload.repeat_interval || "monthly"),
+          next_due_at: String(payload.next_due_at || today()).slice(0, 10),
+          active: true,
+        });
+        if (error) throw error;
+        return { ok: true, msg: `Recurring expense scheduled: ${payload.title}.` };
       }
       if (intent === "restock_product") {
         let productId: string | null = payload.product_id ?? null;
@@ -277,12 +406,12 @@ function Insights() {
   const handleSend = async (raw?: string) => {
     const q = (raw ?? text).trim();
     if (!q || sending) return;
+    setTab("chat");
     setText("");
     addBubble({ from: "me", text: q });
     setSending(true);
     try {
       const context = await fetchContext();
-      // Build conversation history from prior bubbles
       const history = bubbles
         .filter((b) => b.from === "me" || b.from === "ai")
         .map((b) => ({ role: b.from === "me" ? "user" : "assistant", content: b.text }));
@@ -296,11 +425,14 @@ function Insights() {
         return;
       }
       addBubble({ from: "ai", text: res.reply || "Done." });
+      if (Array.isArray(res.suggestions) && res.suggestions.length) {
+        setChips(res.suggestions.filter((s) => typeof s === "string").slice(0, 3));
+      }
 
-      const actionIntents: Intent[] = ["create_sale", "create_expense", "create_customer", "create_product", "restock_product"];
-      if (actionIntents.includes(res.intent)) {
+      if (ACTION_INTENTS.includes(res.intent)) {
         const result = await executeIntent(res.intent, res.payload ?? {});
         addBubble({ from: "system", text: result.msg, status: result.ok ? "ok" : "error" });
+        if (result.ok) void reload();
       }
     } catch (e) {
       addBubble({ from: "ai", text: e instanceof Error ? e.message : "Something went wrong.", status: "error" });
@@ -324,16 +456,24 @@ function Insights() {
     } finally { setExporting(false); }
   };
 
+  const clearMemory = () => {
+    setBubbles([GREETING]);
+    setChips(defaultSuggestions);
+    try { localStorage.removeItem(memoryKey); } catch { /* noop */ }
+    toast.success("Conversation cleared");
+  };
+
   return (
-    <div className="mx-auto flex max-w-3xl flex-col h-[calc(100vh-9rem)] sm:h-[calc(100vh-7rem)]">
-      <div className="flex items-center justify-between gap-2 px-1 pb-3">
-        <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
+    <div className="mx-auto flex max-w-4xl flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl text-primary-foreground shadow-lg" style={{ background: "var(--gradient-primary)" }}>
             <Sparkles className="h-5 w-5" />
+            <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-card bg-emerald-500" />
           </div>
           <div>
-            <h1 className="text-base font-semibold leading-tight">AI Assistant</h1>
-            <p className="text-[11px] text-muted-foreground">Speaks any language · remembers context · analyses your data</p>
+            <h1 className="text-lg font-semibold leading-tight tracking-tight">AI Financial Assistant</h1>
+            <p className="text-[11px] text-muted-foreground">Acts on your finances · remembers context · speaks any language</p>
           </div>
         </div>
         <div className="flex items-center gap-1">
@@ -348,6 +488,9 @@ function Insights() {
           <Button variant="outline" size="icon" onClick={() => setVoiceOut((v) => !v)} title={voiceOut ? "Mute AI voice" : "Unmute AI voice"}>
             {voiceOut ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </Button>
+          <Button variant="outline" size="icon" onClick={clearMemory} title="Clear conversation">
+            <RefreshCw className="h-4 w-4" />
+          </Button>
           <Button variant="outline" size="sm" onClick={exportSpreadsheet} disabled={exporting}>
             {exporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileSpreadsheet className="mr-2 h-4 w-4" />}
             Export
@@ -355,56 +498,121 @@ function Insights() {
         </div>
       </div>
 
-      <div
-        ref={scrollRef}
-        className="flex-1 overflow-y-auto rounded-2xl border p-3 sm:p-4 space-y-2"
-        style={{ background: "#ECE5DD" }}
-      >
-        {bubbles.map((b) => (<ChatBubble key={b.id} bubble={b} />))}
-        {sending && (
-          <div className="flex justify-start">
-            <div className="rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-sm text-slate-600 shadow">
-              <span className="inline-flex items-center gap-1">
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:120ms]" />
-                <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:240ms]" />
-              </span>
-            </div>
+      {/* Tabs */}
+      <div className="inline-flex w-full max-w-xs self-start rounded-full border bg-card p-1 shadow-sm">
+        {([
+          { key: "chat" as const, label: "Assistant", icon: MessageSquare },
+          { key: "overview" as const, label: "Overview", icon: LayoutDashboard },
+        ]).map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            onClick={() => setTab(key)}
+            className={cn(
+              "flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+              tab === key ? "bg-primary/10 text-primary shadow-sm" : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            <Icon className="h-3.5 w-3.5" /> {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "overview" ? (
+        <AiFinanceOverview snapshot={snapshot} />
+      ) : (
+        <>
+          {/* Quick actions */}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {QUICK_ACTIONS.map((a) => (
+              <button
+                key={a.label}
+                onClick={() => handleSend(a.prompt)}
+                disabled={sending}
+                className="nav-chip-hover flex items-center gap-2 rounded-xl border bg-card p-2 text-left text-[11px] font-medium shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md disabled:opacity-50"
+              >
+                <span className={cn("nav-chip h-7 w-7", a.grad)}>
+                  <a.icon className="h-3.5 w-3.5" />
+                </span>
+                <span className="truncate">{a.label}</span>
+              </button>
+            ))}
           </div>
-        )}
-      </div>
 
-      {bubbles.length <= 1 && (
-        <div className="flex gap-2 overflow-x-auto pt-2 pb-1">
-          {suggestions.map((s) => (
-            <button key={s} onClick={() => handleSend(s)} disabled={sending}
-              className="shrink-0 rounded-full border bg-card px-3 py-1.5 text-xs text-foreground shadow-sm hover:bg-accent disabled:opacity-50">
-              {s}
-            </button>
-          ))}
-        </div>
-      )}
+          <div
+            ref={scrollRef}
+            className="flex h-[52vh] min-h-[320px] flex-col gap-2 overflow-y-auto rounded-2xl border p-3 sm:p-4"
+            style={{ background: "#ECE5DD" }}
+          >
+            {bubbles.map((b) => (<ChatBubble key={b.id} bubble={b} />))}
+            {sending && (
+              <div className="flex items-end justify-start gap-2">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-primary-foreground" style={{ background: "var(--gradient-primary)" }}>
+                  <Sparkles className="h-3.5 w-3.5" />
+                </span>
+                <div className="rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-xs text-slate-600 shadow">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:120ms]" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-400 [animation-delay:240ms]" />
+                    <span className="ml-1">Thinking…</span>
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
 
-      <div className="mt-2 flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-sm">
-        <Button type="button" size="icon" variant={listening ? "destructive" : "secondary"}
-          onClick={listening ? stopListening : startListening}
-          className="h-10 w-10 shrink-0 rounded-full"
-          aria-label={listening ? "Stop recording" : "Start recording"}>
-          {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
-        </Button>
-        <Input value={text} onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
-          placeholder={listening ? "Listening…" : "Speak or type in any language"}
-          className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" maxLength={500} />
-        <Button onClick={() => handleSend()} disabled={sending || !text.trim()} size="icon" className="h-10 w-10 shrink-0 rounded-full">
-          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-        </Button>
-      </div>
-      {!speechSupported && (
-        <p className="mt-1 text-center text-[10px] text-muted-foreground">
-          <Download className="mr-1 inline h-3 w-3" /> Voice works best in Chrome
-        </p>
+          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {chips.map((s) => (
+              <button key={s} onClick={() => handleSend(s)} disabled={sending}
+                className="shrink-0 rounded-full border bg-card px-3 py-1.5 text-xs text-foreground shadow-sm transition-colors hover:bg-accent disabled:opacity-50">
+                {s}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-sm">
+            <Button type="button" size="icon" variant={listening ? "destructive" : "secondary"}
+              onClick={listening ? stopListening : startListening}
+              className="h-10 w-10 shrink-0 rounded-full"
+              aria-label={listening ? "Stop recording" : "Start recording"}>
+              {listening ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
+            </Button>
+            <Input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
+              placeholder={listening ? "Listening…" : "Ask, or tell me what to do…"}
+              className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" maxLength={500} />
+            <Button onClick={() => handleSend()} disabled={sending || !text.trim()} size="icon" className="h-10 w-10 shrink-0 rounded-full">
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            </Button>
+          </div>
+          {!speechSupported && (
+            <p className="text-center text-[10px] text-muted-foreground">
+              <Download className="mr-1 inline h-3 w-3" /> Voice works best in Chrome
+            </p>
+          )}
+        </>
       )}
+    </div>
+  );
+}
+
+/** Renders AI markdown-ish text (bullets + bold) without extra dependencies. */
+function RichText({ text }: { text: string }) {
+  const lines = text.split("\n").filter((l) => l.trim().length > 0);
+  return (
+    <div className="space-y-1">
+      {lines.map((line, i) => {
+        const bullet = /^\s*[-*•]\s+/.test(line);
+        const clean = line.replace(/^\s*[-*•]\s+/, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/[*_`#]/g, "");
+        return bullet ? (
+          <p key={i} className="flex gap-2 leading-snug">
+            <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+            <span>{clean}</span>
+          </p>
+        ) : (
+          <p key={i} className="leading-snug">{clean}</p>
+        );
+      })}
     </div>
   );
 }
@@ -412,6 +620,7 @@ function Insights() {
 function ChatBubble({ bubble }: { bubble: Bubble }) {
   if (bubble.from === "system") {
     const ok = bubble.status === "ok";
+    if (!bubble.text) return null;
     return (
       <div className="flex justify-center">
         <div className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] shadow ${ok ? "bg-emerald-100 text-emerald-900" : "bg-red-100 text-red-900"}`}>
@@ -423,10 +632,20 @@ function ChatBubble({ bubble }: { bubble: Bubble }) {
   }
   const mine = bubble.from === "me";
   return (
-    <div className={`flex ${mine ? "justify-end" : "justify-start"}`}>
-      <div className={`relative max-w-[82%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm shadow ${mine ? "rounded-tr-sm text-slate-900" : "rounded-tl-sm bg-white text-slate-900"}`}
-        style={mine ? { background: "#DCF8C6" } : undefined}>
-        <p className="leading-snug">{bubble.text}</p>
+    <div className={`flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`}>
+      {!mine && (
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-primary-foreground shadow" style={{ background: "var(--gradient-primary)" }}>
+          <Sparkles className="h-3.5 w-3.5" />
+        </span>
+      )}
+      <div
+        className={cn(
+          "relative max-w-[84%] rounded-2xl px-3.5 py-2.5 text-sm text-slate-900 shadow-md",
+          mine ? "rounded-tr-sm" : "rounded-tl-sm bg-white",
+        )}
+        style={mine ? { background: "#DCF8C6" } : undefined}
+      >
+        {mine ? <p className="whitespace-pre-wrap leading-snug">{bubble.text}</p> : <RichText text={bubble.text} />}
         <span className="mt-1 block text-right text-[10px] text-slate-500">{bubble.at}</span>
       </div>
     </div>
