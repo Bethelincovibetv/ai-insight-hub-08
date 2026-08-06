@@ -227,7 +227,7 @@ function Landing() {
                   ))}
                 </ul>
                 <Button asChild size="sm" variant="outline" className="mt-4">
-                  <Link to="/auth">Use this template</Link>
+                  <Link to="/auth" search={{ next: undefined }}>Use this template</Link>
                 </Button>
               </div>
             ))}

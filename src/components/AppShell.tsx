@@ -268,7 +268,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loading && !user) {
-      navigate({ to: "/auth" });
+      navigate({ to: "/auth", search: { next: undefined } });
     }
   }, [user, loading, navigate]);
 

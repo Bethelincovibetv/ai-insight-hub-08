@@ -111,7 +111,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!loading && !user) navigate({ to: "/auth" });
+    if (!loading && !user) navigate({ to: "/auth", search: { next: undefined } });
     else if (!loading && !roleLoading && user && !isAdmin) navigate({ to: "/dashboard" });
   }, [user, loading, roleLoading, isAdmin, navigate]);
 
