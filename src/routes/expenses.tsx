@@ -274,7 +274,9 @@ function Expenses() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
+
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-lg border bg-card p-4">
