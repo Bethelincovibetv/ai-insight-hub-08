@@ -13,6 +13,8 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+
 import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { SaveSecurityAnswers } from "@/components/SecurityAnswers";
