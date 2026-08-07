@@ -189,9 +189,55 @@ function AdminNotifications() {
               <Label>Message</Label>
               <Textarea value={body} onChange={(e) => setBody(e.target.value)} rows={3} />
             </div>
+
+            {imagesEnabled && (
+              <div className="space-y-2 rounded-xl border bg-muted/30 p-3">
+                <Label className="text-xs uppercase tracking-wide text-muted-foreground">
+                  Image / flyer (optional)
+                </Label>
+                {imageUrl ? (
+                  <div className="relative w-fit">
+                    <img src={imageUrl} alt="Notification image preview" className="max-h-48 rounded-lg border" />
+                    <Button
+                      type="button"
+                      size="icon"
+                      variant="secondary"
+                      className="absolute -right-2 -top-2 h-7 w-7 rounded-full"
+                      onClick={() => setImageUrl(null)}
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="button" variant="outline" size="sm" disabled={imageBusy} asChild>
+                      <label className="cursor-pointer">
+                        <ImagePlus className="mr-1.5 h-4 w-4" /> Upload image
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => onPickImage(e.target.files?.[0])}
+                        />
+                      </label>
+                    </Button>
+                    <Button type="button" variant="outline" size="sm" onClick={onGenerateFlyer} disabled={imageBusy}>
+                      {imageBusy ? (
+                        <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="mr-1.5 h-4 w-4" />
+                      )}
+                      Generate AI flyer
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+
             <Button type="submit" className="w-full sm:w-auto">
               <Send className="mr-1.5 h-4 w-4" /> Send to all businesses
             </Button>
+
           </form>
         </Card>
 
