@@ -27,6 +27,9 @@ export const Route = createFileRoute("/settings")({
 
 function Settings() {
   const { user, signOut } = useAuth();
+  const { isEnabled } = usePlatformSettings();
+  const storefrontEnabled = isEnabled("storefront");
+
   const { isAdmin } = useIsAdmin();
   const [profile, setProfile] = useState({
     full_name: "",
