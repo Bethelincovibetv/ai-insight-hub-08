@@ -121,6 +121,14 @@ function NotificationDetail() {
           </p>
         </div>
 
+        {n.image_url && (
+          <img
+            src={n.image_url}
+            alt={n.title}
+            className="max-h-[60vh] w-full border-b object-contain bg-muted/30"
+          />
+        )}
+
         <div className="p-5">
           {n.body ? (
             <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">
@@ -130,6 +138,7 @@ function NotificationDetail() {
             <p className="text-sm text-muted-foreground">No additional details.</p>
           )}
         </div>
+
 
         {link && (
           <div className="border-t bg-muted/30 p-4">
