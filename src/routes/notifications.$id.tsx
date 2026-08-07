@@ -20,6 +20,8 @@ interface Notif {
   id: string;
   title: string;
   body: string | null;
+  image_url?: string | null;
+
   audience: string;
   recipient_user_id: string | null;
   created_by: string | null;
