@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, Receipt } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/BulkActionBar";
+import { ReceiptScanner } from "@/components/ReceiptScanner";
+
 import { useSelection } from "@/hooks/useSelection";
 import { z } from "zod";
 import { toast } from "sonner";
