@@ -19,9 +19,11 @@ import {
 } from "@/components/ui/select";
 import { BulkActionBar } from "@/components/BulkActionBar";
 import { useSelection } from "@/hooks/useSelection";
-import { Send, Bell, Search, Trash2, Megaphone, User, Loader2 } from "lucide-react";
+import { Send, Bell, Search, Trash2, Megaphone, User, Loader2, ImagePlus, Sparkles, X } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { toast } from "sonner";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+import { generateNotificationFlyer } from "@/lib/flyer.functions";
 
 export const Route = createFileRoute("/admin/notifications")({
   component: AdminNotifications,
@@ -34,14 +36,20 @@ interface Row {
   audience: string;
   recipient_user_id: string | null;
   created_at: string;
+  image_url?: string | null;
 }
 
 function AdminNotifications() {
   const { user } = useAuth();
+  const { isEnabled } = usePlatformSettings();
+  const imagesEnabled = isEnabled("notification_images");
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [imageBusy, setImageBusy] = useState(false);
+
   const [q, setQ] = useState("");
   const [type, setType] = useState("all");
   const [from, setFrom] = useState("");
