@@ -185,6 +185,8 @@ function Expenses() {
             Record what you spend so you know your real profit.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <ReceiptScanner onSaved={load} />
         <Dialog
           open={open}
           onOpenChange={(v) => {
@@ -192,6 +194,7 @@ function Expenses() {
             if (!v) setEditing(null);
           }}
         >
+
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" /> Record expense
