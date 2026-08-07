@@ -499,6 +499,8 @@ export type Database = {
           created_at: string
           id: string
           notes: string | null
+          receipt_fingerprint: string | null
+          receipt_url: string | null
           spent_at: string
           title: string
           updated_at: string
@@ -510,6 +512,8 @@ export type Database = {
           created_at?: string
           id?: string
           notes?: string | null
+          receipt_fingerprint?: string | null
+          receipt_url?: string | null
           spent_at?: string
           title: string
           updated_at?: string
@@ -521,6 +525,8 @@ export type Database = {
           created_at?: string
           id?: string
           notes?: string | null
+          receipt_fingerprint?: string | null
+          receipt_url?: string | null
           spent_at?: string
           title?: string
           updated_at?: string
@@ -768,6 +774,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           id: string
+          image_url: string | null
           recipient_user_id: string | null
           title: string
         }
@@ -777,6 +784,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           recipient_user_id?: string | null
           title: string
         }
@@ -786,6 +794,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           id?: string
+          image_url?: string | null
           recipient_user_id?: string | null
           title?: string
         }

@@ -13,6 +13,8 @@ import { CurrencySwitcher } from "@/components/CurrencySwitcher";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
+import { usePlatformSettings } from "@/hooks/usePlatformSettings";
+
 import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import { SaveSecurityAnswers } from "@/components/SecurityAnswers";
@@ -27,6 +29,9 @@ export const Route = createFileRoute("/settings")({
 
 function Settings() {
   const { user, signOut } = useAuth();
+  const { isEnabled } = usePlatformSettings();
+  const storefrontEnabled = isEnabled("storefront");
+
   const { isAdmin } = useIsAdmin();
   const [profile, setProfile] = useState({
     full_name: "",
@@ -201,7 +206,7 @@ function Settings() {
           </Select>
         </div>
 
-        {profile.industry === "restaurant" && (
+        {profile.industry === "restaurant" && storefrontEnabled && (
           <div className="space-y-3 border-t pt-4">
             <p className="text-sm text-muted-foreground">Get your own beautiful, AI-designed online storefront where customers can browse your menu and order directly. Share the link on WhatsApp, Instagram, or anywhere.</p>
             <div>

@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, Receipt } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/BulkActionBar";
+import { ReceiptScanner } from "@/components/ReceiptScanner";
+
 import { useSelection } from "@/hooks/useSelection";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -185,6 +187,8 @@ function Expenses() {
             Record what you spend so you know your real profit.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+        <ReceiptScanner onSaved={load} />
         <Dialog
           open={open}
           onOpenChange={(v) => {
@@ -192,6 +196,7 @@ function Expenses() {
             if (!v) setEditing(null);
           }}
         >
+
           <DialogTrigger asChild>
             <Button>
               <Plus className="mr-2 h-4 w-4" /> Record expense
@@ -271,7 +276,9 @@ function Expenses() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
+
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="rounded-lg border bg-card p-4">

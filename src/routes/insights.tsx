@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { ReceiptScanner } from "@/components/ReceiptScanner";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -536,7 +537,9 @@ function Insights() {
                 <span className="truncate">{a.label}</span>
               </button>
             ))}
+            <ReceiptScanner trigger="tile" />
           </div>
+
 
           <div
             ref={scrollRef}
