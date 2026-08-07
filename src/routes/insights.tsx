@@ -536,7 +536,9 @@ function Insights() {
                 <span className="truncate">{a.label}</span>
               </button>
             ))}
+            <ReceiptScanner trigger="tile" />
           </div>
+
 
           <div
             ref={scrollRef}
