@@ -238,6 +238,15 @@ function NotificationsPage() {
                   {n.body && (
                     <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{n.body}</p>
                   )}
+                  {n.image_url && (
+                    <img
+                      src={n.image_url}
+                      alt={n.title}
+                      loading="lazy"
+                      className="mt-2 max-h-32 rounded-lg border object-cover"
+                    />
+                  )}
+
                   <p className="mt-1 text-xs text-muted-foreground">
                     {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
                   </p>
