@@ -80,12 +80,64 @@ function AdminNotifications() {
   const ids = useMemo(() => filtered.map((r) => r.id), [filtered]);
   const sel = useSelection(ids);
 
+  const uploadDataUrl = async (dataUrl: string) => {
+    if (!user) return null;
+    const blob = await (await fetch(dataUrl)).blob();
+    const path = `${user.id}/notifications/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.png`;
+    const { error } = await supabase.storage.from("product-images").upload(path, blob, {
+      contentType: blob.type || "image/png",
+      upsert: false,
+    });
+    if (error) {
+      toast.error(error.message);
+      return null;
+    }
+    return supabase.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+  };
+
+  const onPickImage = async (file?: File | null) => {
+    if (!file) return;
+    setImageBusy(true);
+    try {
+      const reader = new FileReader();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Could not read that image"));
+        reader.readAsDataURL(file);
+      });
+      const url = await uploadDataUrl(dataUrl);
+      if (url) setImageUrl(url);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setImageBusy(false);
+    }
+  };
+
+  const onGenerateFlyer = async () => {
+    if (!title.trim()) return toast.error("Add a title first");
+    setImageBusy(true);
+    try {
+      const { b64 } = await generateNotificationFlyer({ data: { title, body } });
+      const url = await uploadDataUrl(`data:image/png;base64,${b64}`);
+      if (url) {
+        setImageUrl(url);
+        toast.success("Flyer generated");
+      }
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not generate the flyer");
+    } finally {
+      setImageBusy(false);
+    }
+  };
+
   const onSend = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !title.trim()) return;
     const { error } = await supabase.from("notifications").insert({
       title: title.trim(),
       body: body.trim() || null,
+      image_url: imagesEnabled ? imageUrl : null,
       audience: "all",
       created_by: user.id,
     });
@@ -93,8 +145,10 @@ function AdminNotifications() {
     toast.success("Sent to all businesses");
     setTitle("");
     setBody("");
+    setImageUrl(null);
     load();
   };
+
 
   const removeMany = async (target: string[]) => {
     if (target.length === 0) return;
