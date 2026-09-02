@@ -1733,6 +1733,7 @@ export type Database = {
     }
     Functions: {
       business_owner_for: { Args: { _user_id: string }; Returns: string }
+      confirm_wallet_funding: { Args: { p_reference: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1743,6 +1744,14 @@ export type Database = {
       is_member_of: {
         Args: { _owner: string; _user: string }
         Returns: boolean
+      }
+      transfer_wallet_funds: {
+        Args: {
+          p_amount: number
+          p_description?: string
+          p_recipient_user_id: string
+        }
+        Returns: string
       }
     }
     Enums: {
