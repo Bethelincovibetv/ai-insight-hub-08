@@ -6,9 +6,7 @@ const cors = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
-
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
 const requiredEnv = (name: string) => {
   const value = Deno.env.get(name);
   if (!value) throw new Error(`${name} is not configured`);
@@ -41,81 +39,50 @@ async function getAuthenticatedUser(req: Request, supabaseUrl: string, anonKey: 
 }
 
 async function confirmFunding(admin: ReturnType<typeof createClient>, reference: string, amountKobo: number) {
-  const { data, error } = await admin.rpc("confirm_wallet_funding_service", {
-    p_reference: reference,
-    p_amount: amountKobo,
-    p_currency: "NGN",
-  });
+  const { data, error } = await admin.rpc("confirm_wallet_funding_service", { p_reference: reference, p_amount: amountKobo, p_currency: "NGN" });
   if (error) throw new Error(error.message);
   return data as string;
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-  try {
-    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
+  try {
     const SUPABASE_URL = requiredEnv("SUPABASE_URL");
     const SERVICE_ROLE = requiredEnv("SUPABASE_SERVICE_ROLE_KEY");
     const ANON_KEY = requiredEnv("SUPABASE_ANON_KEY");
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const body = await req.json();
-    const action = String(body.action ?? "");
 
-    if (action === "webhook") {
-      const raw = JSON.stringify(body.payload ?? {});
-      const signature = req.headers.get("x-paystack-signature") ?? "";
-      const expected = await sha512Hex(raw);
-      if (!signature || signature !== expected) return json({ error: "Invalid signature" }, 401);
-      const event = body.payload ?? {};
-      if (event.event === "charge.success" && event.data?.reference && event.data?.amount && event.data?.currency === "NGN") {
+    // Paystack sends the raw event body. Verify its signature before parsing or acting on it.
+    const rawBody = await req.text();
+    const signature = req.headers.get("x-paystack-signature") ?? "";
+    if (signature) {
+      const expected = await sha512Hex(rawBody);
+      if (signature !== expected) return json({ error: "Invalid signature" }, 401);
+      const event = JSON.parse(rawBody);
+      if (event.event === "charge.success" && event.data?.reference && Number(event.data?.amount) > 0 && event.data?.currency === "NGN") {
         await confirmFunding(admin, String(event.data.reference), Number(event.data.amount));
       }
       return json({ received: true });
     }
 
+    const body = JSON.parse(rawBody);
+    const action = String(body.action ?? "");
     const user = await getAuthenticatedUser(req, SUPABASE_URL, ANON_KEY);
 
     if (action === "initialize") {
       const amountNaira = Number(body.amount);
-      if (!Number.isFinite(amountNaira) || amountNaira < 100 || amountNaira > 10000000) {
-        return json({ error: "Enter an amount between ₦100 and ₦10,000,000" }, 400);
-      }
+      if (!Number.isFinite(amountNaira) || amountNaira < 100 || amountNaira > 10000000) return json({ error: "Enter an amount between ₦100 and ₦10,000,000" }, 400);
       const amountKobo = Math.round(amountNaira * 100);
       const reference = `wallet_${user.id}_${crypto.randomUUID().replaceAll("-", "")}`;
-      const { data: wallet, error: walletError } = await admin
-        .from("wallet_accounts")
-        .select("id")
-        .eq("user_id", user.id)
-        .maybeSingle();
+      const { data: wallet, error: walletError } = await admin.from("wallet_accounts").select("id").eq("user_id", user.id).maybeSingle();
       if (walletError) throw walletError;
       if (!wallet) return json({ error: "Your wallet is not ready yet" }, 400);
-
-      const { error: txError } = await admin.from("wallet_transactions").insert({
-        wallet_id: wallet.id,
-        user_id: user.id,
-        type: "funding",
-        status: "pending",
-        amount: amountNaira.toFixed(2),
-        currency: "NGN",
-        provider: "paystack",
-        provider_reference: reference,
-        description: "Wallet funding via Paystack",
-        metadata: { amount_kobo: amountKobo, initiated_by: user.id },
-      });
+      const { error: txError } = await admin.from("wallet_transactions").insert({ wallet_id: wallet.id, user_id: user.id, type: "funding", status: "pending", amount: amountNaira.toFixed(2), currency: "NGN", provider: "paystack", provider_reference: reference, description: "Wallet funding via Paystack", metadata: { amount_kobo: amountKobo, initiated_by: user.id } });
       if (txError) throw txError;
-
       try {
-        const initialized = await paystack("/transaction/initialize", {
-          method: "POST",
-          body: JSON.stringify({
-            email: user.email,
-            amount: amountKobo,
-            currency: "NGN",
-            reference,
-            metadata: { wallet_user_id: user.id, purpose: "wallet_funding" },
-          }),
-        });
+        const initialized = await paystack("/transaction/initialize", { method: "POST", body: JSON.stringify({ email: user.email, amount: amountKobo, currency: "NGN", reference, metadata: { wallet_user_id: user.id, purpose: "wallet_funding" } }) });
         return json({ authorization_url: initialized.data.authorization_url, access_code: initialized.data.access_code, reference });
       } catch (error) {
         await admin.from("wallet_transactions").update({ status: "failed", metadata: { amount_kobo: amountKobo, error: error instanceof Error ? error.message : "Paystack initialization failed" } }).eq("provider_reference", reference);
@@ -130,12 +97,10 @@ Deno.serve(async (req) => {
       if (txError) throw txError;
       if (!tx || tx.user_id !== user.id || tx.provider !== "paystack") return json({ error: "Funding transaction not found" }, 404);
       if (tx.status === "confirmed") return json({ ok: true, status: "confirmed", transaction_id: tx.id });
-
       const verified = await paystack(`/transaction/verify/${encodeURIComponent(reference)}`);
       const payment = verified.data;
       if (payment.status !== "success" || payment.currency !== "NGN") return json({ ok: false, status: payment.status ?? "failed" });
-      const expectedKobo = Math.round(Number(tx.amount) * 100);
-      if (Number(payment.amount) !== expectedKobo) return json({ error: "Payment amount does not match the wallet funding request" }, 400);
+      if (Number(payment.amount) !== Math.round(Number(tx.amount) * 100)) return json({ error: "Payment amount does not match the wallet funding request" }, 400);
       const transactionId = await confirmFunding(admin, reference, Number(payment.amount));
       return json({ ok: true, status: "confirmed", transaction_id: transactionId });
     }
