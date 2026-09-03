@@ -1646,6 +1646,7 @@ export type Database = {
       }
       wallet_accounts: {
         Row: {
+          account_number: string
           balance: number
           created_at: string
           currency: string
@@ -1654,6 +1655,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_number?: string
           balance?: number
           created_at?: string
           currency?: string
@@ -1662,6 +1664,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_number?: string
           balance?: number
           created_at?: string
           currency?: string
@@ -1734,6 +1737,15 @@ export type Database = {
     Functions: {
       business_owner_for: { Args: { _user_id: string }; Returns: string }
       confirm_wallet_funding: { Args: { p_reference: string }; Returns: string }
+      find_wallet_recipient: {
+        Args: { p_account_number: string }
+        Returns: {
+          account_number: string
+          display_name: string
+          user_id: string
+        }[]
+      }
+      generate_wallet_account_number: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1750,6 +1762,14 @@ export type Database = {
           p_amount: number
           p_description?: string
           p_recipient_user_id: string
+        }
+        Returns: string
+      }
+      transfer_wallet_funds_by_account: {
+        Args: {
+          p_amount: number
+          p_description?: string
+          p_recipient_account_number: string
         }
         Returns: string
       }
