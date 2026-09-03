@@ -1655,7 +1655,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
-          account_number?: string
+          account_number: string
           balance?: number
           created_at?: string
           currency?: string
@@ -1765,14 +1765,24 @@ export type Database = {
         }
         Returns: string
       }
-      transfer_wallet_funds_by_account: {
-        Args: {
-          p_amount: number
-          p_description?: string
-          p_recipient_account_number: string
-        }
-        Returns: string
-      }
+      transfer_wallet_funds_by_account:
+        | {
+            Args: {
+              p_amount: number
+              p_description?: string
+              p_recipient_account_number: string
+            }
+            Returns: string
+          }
+        | {
+            Args: {
+              p_amount: number
+              p_description?: string
+              p_recipient_account_number: string
+              p_sender_user_id: string
+            }
+            Returns: string
+          }
     }
     Enums: {
       app_role: "admin" | "member" | "support_admin"
