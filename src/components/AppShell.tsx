@@ -54,34 +54,68 @@ import logo from "@/assets/logo.png";
 
 const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
-const baseNav = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
-  { to: "/customers", label: "Customers", icon: Users, key: "customers" },
-  { to: "/groups", label: "Customer Groups", icon: Users, key: "groups" },
-  { to: "/products", label: "Products", icon: Package, key: "products" },
-  { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
-  { to: "/suppliers", label: "Suppliers", icon: Truck, key: "suppliers" },
-  { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
-  { to: "/recurring", label: "Recurring Expenses", icon: RefreshCw, key: "recurring" },
-  { to: "/budget", label: "Budget Planner", icon: PiggyBank, key: "budget" },
-  { to: "/savings", label: "Savings Goals", icon: Target, key: "savings" },
-  { to: "/bills", label: "Bill Reminders", icon: BellRing, key: "bills" },
-  { to: "/invoices", label: "Invoices", icon: FileText, key: "invoices" },
-  { to: "/tax", label: "Tax Calculator", icon: Calculator, key: "tax" },
-  { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
-  { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
-
-  { to: "/team", label: "Team", icon: UserCog, key: "team" },
-  { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
-  { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
-  { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
-  { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
-  { to: "/community", label: "Community", icon: Users2, key: "community" },
-  { to: "/connect", label: "Connect", icon: Globe2, key: "connect" },
-  { to: "/messages", label: "Messages", icon: SendIcon, key: "messages" },
-  { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
-  { to: "/subscription", label: "Subscription", icon: CreditCard, key: "subscription" },
-  { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
+const NAV_CATEGORIES = [
+  {
+    title: "Overview",
+    items: [
+      { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, key: "dashboard" },
+      { to: "/insights", label: "AI Insights", icon: Sparkles, key: "insights" },
+      { to: "/reports", label: "Reports", icon: BarChart3, key: "reports" },
+    ],
+  },
+  {
+    title: "Sales & Customers",
+    items: [
+      { to: "/sales", label: "Sales", icon: TrendingUp, key: "sales" },
+      { to: "/invoices", label: "Invoices", icon: FileText, key: "invoices" },
+      { to: "/customers", label: "Customers", icon: Users, key: "customers" },
+      { to: "/groups", label: "Customer Groups", icon: Users2, key: "groups" },
+      { to: "/appointments", label: "Appointments", icon: Calendar, key: "appointments" },
+    ],
+  },
+  {
+    title: "Products & Stock",
+    items: [
+      { to: "/products", label: "Products", icon: Package, key: "products" },
+      { to: "/suppliers", label: "Suppliers", icon: Truck, key: "suppliers" },
+    ],
+  },
+  {
+    title: "Finance & Accounting",
+    items: [
+      { to: "/expenses", label: "Expenses", icon: Receipt, key: "expenses" },
+      { to: "/recurring", label: "Recurring Expenses", icon: RefreshCw, key: "recurring" },
+      { to: "/budget", label: "Budget Planner", icon: PiggyBank, key: "budget" },
+      { to: "/savings", label: "Savings Goals", icon: Target, key: "savings" },
+      { to: "/bills", label: "Bill Reminders", icon: BellRing, key: "bills" },
+      { to: "/tax", label: "Tax Calculator", icon: Calculator, key: "tax" },
+    ],
+  },
+  {
+    title: "Connect & Team",
+    items: [
+      { to: "/messages", label: "Messages", icon: SendIcon, key: "messages" },
+      { to: "/community", label: "Community", icon: Users2, key: "community" },
+      { to: "/connect", label: "Connect", icon: Globe2, key: "connect" },
+      { to: "/team", label: "Team", icon: UserCog, key: "team" },
+    ],
+  },
+  {
+    title: "Support & Help",
+    items: [
+      { to: "/notifications", label: "Notifications", icon: Bell, key: "notifications" },
+      { to: "/chat", label: "Customer Support", icon: MessageCircle, key: "chat" },
+      { to: "/feedback", label: "Feedback", icon: MessageSquare, key: "feedback" },
+      { to: "/help", label: "How-to Guide", icon: BookOpen, key: "help" },
+    ],
+  },
+  {
+    title: "Account",
+    items: [
+      { to: "/subscription", label: "Subscription", icon: CreditCard, key: "subscription" },
+      { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
+    ],
+  },
 ] as const;
 
 /** Route → platform feature key. Used to block disabled features even by direct URL. */
@@ -126,11 +160,26 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
   const { isActive, loading: subLoading } = useSubscription();
   const { isRestaurant, isSalaryEarner, profile } = useProfile();
   const authReady = !adminLoading && !subLoading;
-  const allowedWhenLocked = new Set(["/subscription", "/settings", "/help", "/tax", "/support-inbox", "/salary", "/community", "/connect", "/messages"]);
-  const nav = [
-    ...baseNav.slice(0, 4),
-    ...(isRestaurant
-      ? [
+  const allowedWhenLocked = new Set([
+    "/subscription",
+    "/settings",
+    "/help",
+    "/tax",
+    "/support-inbox",
+    "/salary",
+    "/community",
+    "/connect",
+    "/messages",
+  ]);
+
+  // Build categories with dynamic items inserted into the appropriate group
+  const categories = NAV_CATEGORIES.map((cat) => {
+    let items = [...cat.items];
+
+    if (cat.title === "Sales & Customers") {
+      if (isRestaurant) {
+        items = [
+          ...items,
           { to: "/orders" as const, label: "Orders", icon: ShoppingBag, key: "orders" },
           ...(profile?.storefront_slug
             ? [
@@ -143,77 +192,108 @@ function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
                 },
               ]
             : []),
-        ]
-      : []),
-    ...(isSalaryEarner
-      ? [{ to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: "salary" }]
-      : []),
-    ...baseNav.slice(4),
-    ...(isSupportAdmin && !isAdmin
-      ? [{ to: "/support-inbox" as const, label: "Support Inbox", icon: LifeBuoy, key: null }]
-      : []),
-  ];
+        ];
+      }
+    } else if (cat.title === "Finance & Accounting") {
+      if (isSalaryEarner) {
+        items = [
+          ...items,
+          { to: "/salary" as const, label: "Salary Dashboard", icon: Trophy, key: "salary" },
+        ];
+      }
+    } else if (cat.title === "Support & Help") {
+      if (isSupportAdmin && !isAdmin) {
+        items = [
+          ...items,
+          { to: "/support-inbox" as const, label: "Support Inbox", icon: LifeBuoy, key: null },
+        ];
+      }
+    }
+
+    return {
+      title: cat.title,
+      items,
+    };
+  });
+
+  let colorIndex = 0;
+
   return (
-    <nav className="flex flex-col gap-1 p-3">
-      {nav
-        .filter((item) => {
-          // Platform-wide toggle hides the feature for EVERYONE, admins included
+    <nav className="flex flex-col gap-4 p-3">
+      {categories.map((category) => {
+        const visibleItems = category.items.filter((item) => {
           if (item.key && !isEnabled(item.key)) return false;
-          // Staff only sees features the owner assigned to them
           if (isStaff && item.key && !canUseFeature(item.key)) return false;
           return true;
-        })
+        });
 
-        .map((item, i) => {
-          const { to, label, icon: Icon } = item;
-          const external = (item as { external?: boolean }).external;
-          const active =
-            !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
-          const locked = authReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(to);
-          const grad = GRADS[i % GRADS.length];
-          const className = cn(
-            "nav-chip-hover group relative flex items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-all duration-200",
-            "hover:translate-x-0.5",
-            active
-              ? "bg-primary/10 font-semibold text-primary before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full before:bg-primary"
-              : "text-sidebar-foreground/80 hover:bg-accent hover:text-foreground",
-          );
-          const inner = (
-            <>
-              <span className="flex min-w-0 items-center gap-3">
-                <span className={cn("nav-chip", grad)}>
-                  <Icon className="h-4 w-4" />
-                </span>
-                <span className="truncate">{label}</span>
+        if (visibleItems.length === 0) return null;
+
+        return (
+          <div key={category.title} className="space-y-1">
+            <div className="flex items-center justify-between px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground/75">
+              <span>{category.title}</span>
+              <span className="text-[10px] tabular-nums font-normal text-muted-foreground/50">
+                {visibleItems.length}
               </span>
-              {locked && <Lock className="h-3.5 w-3.5 opacity-70" />}
-            </>
-          );
-          if (external) {
-            return (
-              <a
-                key={to}
-                href={to}
-                target="_blank"
-                rel="noreferrer"
-                onClick={onNavigate}
-                className={className}
-              >
-                {inner}
-              </a>
-            );
-          }
-          return (
-            <Link
-              key={to}
-              to={(locked ? "/subscription" : to) as string}
-              onClick={onNavigate}
-              className={className}
-            >
-              {inner}
-            </Link>
-          );
-        })}
+            </div>
+
+            <div className="flex flex-col gap-0.5">
+              {visibleItems.map((item) => {
+                const { to, label, icon: Icon } = item;
+                const external = (item as { external?: boolean }).external;
+                const active =
+                  !external && (location.pathname === to || location.pathname.startsWith(to + "/"));
+                const locked =
+                  authReady && !isAdmin && !isStaff && !isActive && !allowedWhenLocked.has(to);
+                const grad = GRADS[colorIndex++ % GRADS.length];
+                const className = cn(
+                  "nav-chip-hover group relative flex items-center justify-between gap-3 rounded-xl px-2.5 py-1.5 text-sm font-medium transition-all duration-150",
+                  "hover:translate-x-0.5",
+                  active
+                    ? "bg-primary/10 font-semibold text-primary shadow-xs before:absolute before:inset-y-1.5 before:left-0 before:w-1 before:rounded-r-full before:bg-primary"
+                    : "text-sidebar-foreground/80 hover:bg-accent/60 hover:text-foreground",
+                );
+                const inner = (
+                  <>
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <span className={cn("nav-chip shrink-0", grad)}>
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="truncate">{label}</span>
+                    </span>
+                    {locked && <Lock className="h-3.5 w-3.5 shrink-0 opacity-70" />}
+                  </>
+                );
+                if (external) {
+                  return (
+                    <a
+                      key={to}
+                      href={to}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={onNavigate}
+                      className={className}
+                    >
+                      {inner}
+                    </a>
+                  );
+                }
+                return (
+                  <Link
+                    key={to}
+                    to={(locked ? "/subscription" : to) as string}
+                    onClick={onNavigate}
+                    className={className}
+                  >
+                    {inner}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
     </nav>
   );
 }

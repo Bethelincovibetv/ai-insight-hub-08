@@ -1,0 +1,6 @@
+{
+  "name": "Track Sales AI",
+  "description": "AI CRM and sales tracker for businesses, managing customers, stock, income, expenses, invoices, and sales transactions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

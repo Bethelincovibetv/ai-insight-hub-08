@@ -1,4 +1,4 @@
-import { Bell, Check, CheckCheck, Trash2, Undo2 } from "lucide-react";
+import { Bell, Check, CheckCheck, Trash2, Undo2, Volume2, VolumeX } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export function NotificationBell() {
-  const { items, unreadCount, markRead, markUnread, markAllRead, remove } = useNotifications();
+  const { items, unreadCount, markRead, markUnread, markAllRead, remove, soundEnabled, setSoundEnabled, playTestSound } = useNotifications();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [ping, setPing] = useState(false);
@@ -48,7 +48,22 @@ export function NotificationBell() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[22rem] max-w-[92vw] overflow-hidden p-0">
         <div className="flex items-center justify-between border-b bg-muted/40 p-3">
-          <h4 className="text-sm font-semibold">Notifications</h4>
+          <div className="flex items-center gap-1.5">
+            <h4 className="text-sm font-semibold">Notifications</h4>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-6 w-6 text-muted-foreground hover:text-foreground"
+              title={soundEnabled ? "Notification sound enabled (click to mute)" : "Notification sound muted (click to unmute)"}
+              onClick={() => {
+                const next = !soundEnabled;
+                setSoundEnabled(next);
+                if (next) playTestSound();
+              }}
+            >
+              {soundEnabled ? <Volume2 className="h-3.5 w-3.5 text-primary" /> : <VolumeX className="h-3.5 w-3.5" />}
+            </Button>
+          </div>
           <div className="flex items-center gap-1">
             {unreadCount > 0 && (
               <Button variant="ghost" size="sm" className="h-8 px-2 text-xs" onClick={markAllRead}>

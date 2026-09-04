@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { playNotificationSound, notificationSound } from "@/lib/notification-sound";
 
 export interface Notification {
   id: string;
@@ -109,6 +110,9 @@ export function useNotifications() {
           if (seenIds.current.has(n.id)) return;
           seenIds.current.add(n.id);
 
+          // Play notification chime
+          playNotificationSound();
+
           // Facebook-style live toast
           toast(n.title, {
             description: n.body ?? undefined,
@@ -182,6 +186,17 @@ export function useNotifications() {
 
   const unreadCount = items.filter((n) => !n.read).length;
 
+  const [soundEnabled, setSoundState] = useState(() => notificationSound.isEnabled());
+
+  const setSoundEnabled = (enabled: boolean) => {
+    notificationSound.setEnabled(enabled);
+    setSoundState(enabled);
+  };
+
+  const playTestSound = () => {
+    playNotificationSound();
+  };
+
   return {
     items,
     loading,
@@ -192,5 +207,8 @@ export function useNotifications() {
     remove,
     removeAll,
     refresh: load,
+    soundEnabled,
+    setSoundEnabled,
+    playTestSound,
   };
 }

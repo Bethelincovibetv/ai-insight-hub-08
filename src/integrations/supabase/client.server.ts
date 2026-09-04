@@ -9,17 +9,18 @@ function createSupabaseAdminClient() {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-    const missing = [
-      ...(!SUPABASE_URL ? ['SUPABASE_URL'] : []),
-      ...(!SUPABASE_SERVICE_ROLE_KEY ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
-    ];
-    const message = `Missing Supabase environment variable(s): ${missing.join(', ')}. Connect Supabase in Lovable Cloud.`;
-    console.error(`[Supabase] ${message}`);
-    throw new Error(message);
+  let url = SUPABASE_URL;
+  let key = SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !key) {
+    console.warn(
+      '[Supabase] Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY. Please configure your Supabase project in the settings.'
+    );
+    url = url || 'https://placeholder.supabase.co';
+    key = key || 'placeholder-service-role-key';
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+  return createClient<Database>(url, key, {
     auth: {
       storage: undefined,
       persistSession: false,

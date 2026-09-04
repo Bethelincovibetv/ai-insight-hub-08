@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Send, Bell, ChevronRight, Search, Trash2, MailOpen, Mail, CheckCheck } from "lucide-react";
+import { Send, Bell, ChevronRight, Search, Trash2, MailOpen, Mail, CheckCheck, Volume2, VolumeX } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,6 +62,9 @@ function NotificationsPage() {
     removeAll,
     unreadCount,
     refresh,
+    soundEnabled,
+    setSoundEnabled,
+    playTestSound,
   } = useNotifications();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
@@ -156,6 +159,32 @@ function NotificationsPage() {
             </button>
           ))}
         </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            const next = !soundEnabled;
+            setSoundEnabled(next);
+            if (next) {
+              playTestSound();
+              toast.success("Notification sound enabled");
+            } else {
+              toast.info("Notification sound muted");
+            }
+          }}
+          className={soundEnabled ? "border-primary/40 bg-primary/5 text-primary" : ""}
+          title="Toggle notification chime sound"
+        >
+          {soundEnabled ? (
+            <>
+              <Volume2 className="mr-1.5 h-4 w-4 text-primary" /> Sound on
+            </>
+          ) : (
+            <>
+              <VolumeX className="mr-1.5 h-4 w-4 text-muted-foreground" /> Sound off
+            </>
+          )}
+        </Button>
         {unreadCount > 0 && (
           <Button variant="outline" size="sm" onClick={markAllRead}>
             <CheckCheck className="mr-1.5 h-4 w-4" /> Mark all read
