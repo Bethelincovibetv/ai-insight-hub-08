@@ -837,7 +837,7 @@ Date: ${new Date(sale.sold_at).toLocaleDateString()}`;
           count={sel.count}
           onClear={() => sel.clear()}
           onDelete={bulkDelete}
-          deleteLabel="Delete Selected"
+          label="sale"
         />
       )}
 
