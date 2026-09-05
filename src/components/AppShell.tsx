@@ -33,6 +33,7 @@ import {
   PiggyBank,
   Target,
   BellRing,
+  type LucideIcon,
 
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
@@ -54,7 +55,20 @@ import logo from "@/assets/logo.png";
 
 const GRADS = ["grad-1", "grad-2", "grad-3", "grad-4", "grad-5", "grad-6", "grad-7", "grad-8"];
 
-const NAV_CATEGORIES = [
+type NavItem = {
+  to: string;
+  label: string;
+  icon: LucideIcon;
+  key: string | null;
+  external?: boolean;
+};
+
+type NavCategory = {
+  title: string;
+  items: readonly NavItem[];
+};
+
+const NAV_CATEGORIES: readonly NavCategory[] = [
   {
     title: "Overview",
     items: [
@@ -116,7 +130,7 @@ const NAV_CATEGORIES = [
       { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
     ],
   },
-] as const;
+];
 
 /** Route → platform feature key. Used to block disabled features even by direct URL. */
 export const ROUTE_FEATURE_KEYS: Record<string, string> = {
