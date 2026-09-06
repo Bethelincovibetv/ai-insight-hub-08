@@ -25,8 +25,28 @@ function getCallbackUrl() {
   const forwardedProto = request?.headers.get("x-forwarded-proto") ?? "https";
   const forwardedHost = request?.headers.get("x-forwarded-host") ?? request?.headers.get("host");
   if (!forwardedHost) return undefined;
-  return `${forwardedProto.split(",")[0]}.trim()}://${forwardedHost}/wallet`;
+  return `${forwardedProto.split(",")[0].trim()}://${forwardedHost}/wallet`;
 }
+
+export const ensureWalletAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: existing, error: readError } = await context.supabase
+      .from("wallet_accounts")
+      .select("id, user_id, account_number, balance, currency, created_at, updated_at")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (readError) throw new Error("Could not load your wallet.");
+    if (existing) return existing;
+
+    const { data: created, error: createError } = await context.supabase
+      .from("wallet_accounts")
+      .insert({ user_id: context.userId, account_number: "", currency: "NGN", balance: 0 })
+      .select("id, user_id, account_number, balance, currency, created_at, updated_at")
+      .single();
+    if (createError || !created) throw new Error("Could not create your wallet.");
+    return created;
+  });
 
 export const initializeWalletFunding = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
