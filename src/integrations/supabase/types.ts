@@ -1737,6 +1737,13 @@ export type Database = {
     Functions: {
       business_owner_for: { Args: { _user_id: string }; Returns: string }
       confirm_wallet_funding: { Args: { p_reference: string }; Returns: string }
+      create_wallet_funding: {
+        Args: { p_amount: number }
+        Returns: {
+          reference: string
+          transaction_id: string
+        }[]
+      }
       find_wallet_recipient: {
         Args: { p_account_number: string }
         Returns: {
