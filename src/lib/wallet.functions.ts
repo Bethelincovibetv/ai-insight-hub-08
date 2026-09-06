@@ -41,7 +41,7 @@ export const ensureWalletAccount = createServerFn({ method: "POST" })
 
     const { data: created, error: createError } = await context.supabase
       .from("wallet_accounts")
-      .insert({ user_id: context.userId, account_number: "0000000000", currency: "NGN", balance: 0 })
+      .insert({ user_id: context.userId, account_number: "", currency: "NGN", balance: 0 })
       .select("id, user_id, account_number, balance, currency, created_at, updated_at")
       .single();
     if (createError || !created) throw new Error("Could not create your wallet.");
