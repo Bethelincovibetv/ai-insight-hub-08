@@ -33,6 +33,7 @@ import {
   PiggyBank,
   Target,
   BellRing,
+  Wallet,
   type LucideIcon,
 
 } from "lucide-react";
@@ -127,6 +128,7 @@ const NAV_CATEGORIES: readonly NavCategory[] = [
     title: "Account",
     items: [
       { to: "/subscription", label: "Subscription", icon: CreditCard, key: "subscription" },
+      { to: "/wallet", label: "Wallet", icon: Wallet, key: "wallet" },
       { to: "/settings", label: "Settings", icon: SettingsIcon, key: "settings" },
     ],
   },
@@ -154,6 +156,7 @@ export const ROUTE_FEATURE_KEYS: Record<string, string> = {
   "/messages": "messages",
   "/help": "help",
   "/subscription": "subscription",
+  "/wallet": "wallet",
   "/settings": "settings",
   "/orders": "orders",
   "/salary": "salary",
