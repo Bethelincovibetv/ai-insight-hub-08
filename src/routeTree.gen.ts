@@ -70,6 +70,10 @@ import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } fr
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
+import { Route as ApiPublicV1SalesRouteImport } from './routes/api/public/v1/sales'
+import { Route as ApiPublicV1ProductsRouteImport } from './routes/api/public/v1/products'
+import { Route as ApiPublicV1ExpensesRouteImport } from './routes/api/public/v1/expenses'
+import { Route as ApiPublicV1CustomersRouteImport } from './routes/api/public/v1/customers'
 
 const WalletRoute = WalletRouteImport.update({
   id: '/wallet',
@@ -379,6 +383,26 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   path: '/.lovable/oauth/consent',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1SalesRoute = ApiPublicV1SalesRouteImport.update({
+  id: '/api/public/v1/sales',
+  path: '/api/public/v1/sales',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ProductsRoute = ApiPublicV1ProductsRouteImport.update({
+  id: '/api/public/v1/products',
+  path: '/api/public/v1/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ExpensesRoute = ApiPublicV1ExpensesRouteImport.update({
+  id: '/api/public/v1/expenses',
+  path: '/api/public/v1/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1CustomersRoute = ApiPublicV1CustomersRouteImport.update({
+  id: '/api/public/v1/customers',
+  path: '/api/public/v1/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -442,6 +466,10 @@ export interface FileRoutesByFullPath {
   '/notifications/': typeof NotificationsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/v1/customers': typeof ApiPublicV1CustomersRoute
+  '/api/public/v1/expenses': typeof ApiPublicV1ExpensesRoute
+  '/api/public/v1/products': typeof ApiPublicV1ProductsRoute
+  '/api/public/v1/sales': typeof ApiPublicV1SalesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -505,6 +533,10 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/v1/customers': typeof ApiPublicV1CustomersRoute
+  '/api/public/v1/expenses': typeof ApiPublicV1ExpensesRoute
+  '/api/public/v1/products': typeof ApiPublicV1ProductsRoute
+  '/api/public/v1/sales': typeof ApiPublicV1SalesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -569,6 +601,10 @@ export interface FileRoutesById {
   '/notifications/': typeof NotificationsIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/api/public/v1/customers': typeof ApiPublicV1CustomersRoute
+  '/api/public/v1/expenses': typeof ApiPublicV1ExpensesRoute
+  '/api/public/v1/products': typeof ApiPublicV1ProductsRoute
+  '/api/public/v1/sales': typeof ApiPublicV1SalesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -634,6 +670,10 @@ export interface FileRouteTypes {
     | '/notifications/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/v1/customers'
+    | '/api/public/v1/expenses'
+    | '/api/public/v1/products'
+    | '/api/public/v1/sales'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -697,6 +737,10 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/v1/customers'
+    | '/api/public/v1/expenses'
+    | '/api/public/v1/products'
+    | '/api/public/v1/sales'
   id:
     | '__root__'
     | '/'
@@ -760,6 +804,10 @@ export interface FileRouteTypes {
     | '/notifications/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/api/public/v1/customers'
+    | '/api/public/v1/expenses'
+    | '/api/public/v1/products'
+    | '/api/public/v1/sales'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -810,6 +858,10 @@ export interface RootRouteChildren {
   NotificationsIndexRoute: typeof NotificationsIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicV1CustomersRoute: typeof ApiPublicV1CustomersRoute
+  ApiPublicV1ExpensesRoute: typeof ApiPublicV1ExpensesRoute
+  ApiPublicV1ProductsRoute: typeof ApiPublicV1ProductsRoute
+  ApiPublicV1SalesRoute: typeof ApiPublicV1SalesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1241,6 +1293,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DotlovableOauthConsentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/sales': {
+      id: '/api/public/v1/sales'
+      path: '/api/public/v1/sales'
+      fullPath: '/api/public/v1/sales'
+      preLoaderRoute: typeof ApiPublicV1SalesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/products': {
+      id: '/api/public/v1/products'
+      path: '/api/public/v1/products'
+      fullPath: '/api/public/v1/products'
+      preLoaderRoute: typeof ApiPublicV1ProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/expenses': {
+      id: '/api/public/v1/expenses'
+      path: '/api/public/v1/expenses'
+      fullPath: '/api/public/v1/expenses'
+      preLoaderRoute: typeof ApiPublicV1ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/customers': {
+      id: '/api/public/v1/customers'
+      path: '/api/public/v1/customers'
+      fullPath: '/api/public/v1/customers'
+      preLoaderRoute: typeof ApiPublicV1CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1329,6 +1409,10 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsIndexRoute: NotificationsIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicV1CustomersRoute: ApiPublicV1CustomersRoute,
+  ApiPublicV1ExpensesRoute: ApiPublicV1ExpensesRoute,
+  ApiPublicV1ProductsRoute: ApiPublicV1ProductsRoute,
+  ApiPublicV1SalesRoute: ApiPublicV1SalesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

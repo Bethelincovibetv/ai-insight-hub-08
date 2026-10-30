@@ -15,7 +15,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useIsAdmin } from "@/hooks/useAdmin";
 import { usePlatformSettings } from "@/hooks/usePlatformSettings";
 
-import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut, KeyRound } from "lucide-react";
+import { Shield, Store, Sparkles, Copy, ExternalLink, LogOut, KeyRound, Code2 } from "lucide-react";
 import { toast } from "sonner";
 import { SaveSecurityAnswers } from "@/components/SecurityAnswers";
 
@@ -140,6 +140,17 @@ function Settings() {
   return (
     <div className="space-y-6 max-w-3xl">
       <h1 className="text-2xl font-bold">Account Settings</h1>
+
+      <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <Code2 className="h-5 w-5 text-primary" />
+          <div>
+            <p className="font-semibold">API access</p>
+            <p className="text-xs text-muted-foreground">Manage integration keys and copy versioned API examples.</p>
+          </div>
+        </div>
+        <Button asChild><Link to="/api">Open API access</Link></Button>
+      </Card>
 
       {isAdmin && (
         <Card className="p-5 flex items-center justify-between">
