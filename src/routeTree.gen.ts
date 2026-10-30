@@ -42,6 +42,7 @@ import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as BillsRouteImport } from './routes/bills'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppointmentsRouteImport } from './routes/appointments'
+import { Route as ApiRouteImport } from './routes/api'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as NotificationsIndexRouteImport } from './routes/notifications.index'
@@ -240,6 +241,11 @@ const AppointmentsRoute = AppointmentsRouteImport.update({
   path: '/appointments',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRoute = ApiRouteImport.update({
+  id: '/api',
+  path: '/api',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -384,29 +390,30 @@ const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicV1SalesRoute = ApiPublicV1SalesRouteImport.update({
-  id: '/api/public/v1/sales',
-  path: '/api/public/v1/sales',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/sales',
+  path: '/public/v1/sales',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1ProductsRoute = ApiPublicV1ProductsRouteImport.update({
-  id: '/api/public/v1/products',
-  path: '/api/public/v1/products',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/products',
+  path: '/public/v1/products',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1ExpensesRoute = ApiPublicV1ExpensesRouteImport.update({
-  id: '/api/public/v1/expenses',
-  path: '/api/public/v1/expenses',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/expenses',
+  path: '/public/v1/expenses',
+  getParentRoute: () => ApiRoute,
 } as any)
 const ApiPublicV1CustomersRoute = ApiPublicV1CustomersRouteImport.update({
-  id: '/api/public/v1/customers',
-  path: '/api/public/v1/customers',
-  getParentRoute: () => rootRouteImport,
+  id: '/public/v1/customers',
+  path: '/public/v1/customers',
+  getParentRoute: () => ApiRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/api': typeof ApiRouteWithChildren
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/bills': typeof BillsRoute
@@ -474,6 +481,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/api': typeof ApiRouteWithChildren
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/bills': typeof BillsRoute
@@ -542,6 +550,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
+  '/api': typeof ApiRouteWithChildren
   '/appointments': typeof AppointmentsRoute
   '/auth': typeof AuthRoute
   '/bills': typeof BillsRoute
@@ -611,6 +620,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/api'
     | '/appointments'
     | '/auth'
     | '/bills'
@@ -678,6 +688,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/api'
     | '/appointments'
     | '/auth'
     | '/bills'
@@ -745,6 +756,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
+    | '/api'
     | '/appointments'
     | '/auth'
     | '/bills'
@@ -813,6 +825,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ApiRoute: typeof ApiRouteWithChildren
   AppointmentsRoute: typeof AppointmentsRoute
   AuthRoute: typeof AuthRoute
   BillsRoute: typeof BillsRoute
@@ -858,10 +871,6 @@ export interface RootRouteChildren {
   NotificationsIndexRoute: typeof NotificationsIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
-  ApiPublicV1CustomersRoute: typeof ApiPublicV1CustomersRoute
-  ApiPublicV1ExpensesRoute: typeof ApiPublicV1ExpensesRoute
-  ApiPublicV1ProductsRoute: typeof ApiPublicV1ProductsRoute
-  ApiPublicV1SalesRoute: typeof ApiPublicV1SalesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1097,6 +1106,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppointmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api': {
+      id: '/api'
+      path: '/api'
+      fullPath: '/api'
+      preLoaderRoute: typeof ApiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -1295,31 +1311,31 @@ declare module '@tanstack/react-router' {
     }
     '/api/public/v1/sales': {
       id: '/api/public/v1/sales'
-      path: '/api/public/v1/sales'
+      path: '/public/v1/sales'
       fullPath: '/api/public/v1/sales'
       preLoaderRoute: typeof ApiPublicV1SalesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/v1/products': {
       id: '/api/public/v1/products'
-      path: '/api/public/v1/products'
+      path: '/public/v1/products'
       fullPath: '/api/public/v1/products'
       preLoaderRoute: typeof ApiPublicV1ProductsRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/v1/expenses': {
       id: '/api/public/v1/expenses'
-      path: '/api/public/v1/expenses'
+      path: '/public/v1/expenses'
       fullPath: '/api/public/v1/expenses'
       preLoaderRoute: typeof ApiPublicV1ExpensesRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
     '/api/public/v1/customers': {
       id: '/api/public/v1/customers'
-      path: '/api/public/v1/customers'
+      path: '/public/v1/customers'
       fullPath: '/api/public/v1/customers'
       preLoaderRoute: typeof ApiPublicV1CustomersRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof ApiRoute
     }
   }
 }
@@ -1360,9 +1376,26 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ApiRouteChildren {
+  ApiPublicV1CustomersRoute: typeof ApiPublicV1CustomersRoute
+  ApiPublicV1ExpensesRoute: typeof ApiPublicV1ExpensesRoute
+  ApiPublicV1ProductsRoute: typeof ApiPublicV1ProductsRoute
+  ApiPublicV1SalesRoute: typeof ApiPublicV1SalesRoute
+}
+
+const ApiRouteChildren: ApiRouteChildren = {
+  ApiPublicV1CustomersRoute: ApiPublicV1CustomersRoute,
+  ApiPublicV1ExpensesRoute: ApiPublicV1ExpensesRoute,
+  ApiPublicV1ProductsRoute: ApiPublicV1ProductsRoute,
+  ApiPublicV1SalesRoute: ApiPublicV1SalesRoute,
+}
+
+const ApiRouteWithChildren = ApiRoute._addFileChildren(ApiRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
+  ApiRoute: ApiRouteWithChildren,
   AppointmentsRoute: AppointmentsRoute,
   AuthRoute: AuthRoute,
   BillsRoute: BillsRoute,
@@ -1409,10 +1442,6 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsIndexRoute: NotificationsIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
-  ApiPublicV1CustomersRoute: ApiPublicV1CustomersRoute,
-  ApiPublicV1ExpensesRoute: ApiPublicV1ExpensesRoute,
-  ApiPublicV1ProductsRoute: ApiPublicV1ProductsRoute,
-  ApiPublicV1SalesRoute: ApiPublicV1SalesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
