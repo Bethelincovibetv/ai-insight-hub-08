@@ -1764,6 +1764,7 @@ export type Database = {
         Args: { _owner: string; _user: string }
         Returns: boolean
       }
+      resolve_api_key: { Args: { _key_hash: string }; Returns: string }
       transfer_wallet_funds: {
         Args: {
           p_amount: number
