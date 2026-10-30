@@ -17,19 +17,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+    let authEventReceived = false;
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, newSession) => {
+      authEventReceived = true;
+      if (!mounted) return;
       setSession(newSession);
       setUser(newSession?.user ?? null);
       setLoading(false);
     });
 
-    supabase.auth.getSession().then(({ data: { session: existing } }) => {
-      setSession(existing);
-      setUser(existing?.user ?? null);
+    void supabase.auth.getSession().then(({ data: { session: existing }, error }) => {
+      if (!mounted) return;
+      // An auth event can arrive while getSession is pending. Do not let an
+      // older storage read overwrite a newer sign-in or sign-out event.
+      if (!authEventReceived) {
+        const resolvedSession = error ? null : existing;
+        setSession(resolvedSession);
+        setUser(resolvedSession?.user ?? null);
+      }
+      setLoading(false);
+    }).catch(() => {
+      if (!mounted) return;
+      if (!authEventReceived) {
+        setSession(null);
+        setUser(null);
+      }
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signOut = async () => {
