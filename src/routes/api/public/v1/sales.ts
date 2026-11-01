@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { apiError, apiJson, apiOptions, authenticateApiRequest } from "@/lib/api-v1.server";
+import { apiError, apiJson, apiOptions, authenticateApiRequest } from "@/lib/api-v1";
 
 const saleInput = z.object({
   product_id: z.string().uuid().nullable().optional(),
@@ -35,6 +35,16 @@ export const Route = createFileRoute("/api/public/v1/sales")({
         const parsed = saleInput.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return apiError("Invalid sale data. Provide a positive quantity and valid amounts.");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        if (parsed.data.product_id) {
+          const { data: product } = await supabaseAdmin.from("products").select("id")
+            .eq("id", parsed.data.product_id).eq("user_id", auth.userId).maybeSingle();
+          if (!product) return apiError("The selected product was not found in your account.");
+        }
+        if (parsed.data.customer_id) {
+          const { data: customer } = await supabaseAdmin.from("customers").select("id")
+            .eq("id", parsed.data.customer_id).eq("user_id", auth.userId).maybeSingle();
+          if (!customer) return apiError("The selected customer was not found in your account.");
+        }
         const { data, error } = await supabaseAdmin.from("sales").insert({ ...parsed.data, user_id: auth.userId })
           .select("id, product_id, customer_id, quantity, unit_price, total, status, sold_at, created_at").single();
         if (error || !data) return apiError("Could not record sale.", 400);

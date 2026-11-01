@@ -1753,6 +1753,14 @@ export type Database = {
         }[]
       }
       generate_wallet_account_number: { Args: never; Returns: string }
+      get_business_subscription: {
+        Args: { _owner_id: string }
+        Returns: {
+          active_until: string
+          plan: string
+          status: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

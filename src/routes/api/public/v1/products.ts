@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { apiError, apiJson, apiOptions, authenticateApiRequest } from "@/lib/api-v1.server";
+import { apiError, apiJson, apiOptions, authenticateApiRequest } from "@/lib/api-v1";
 
 const productInput = z.object({
   name: z.string().trim().min(1).max(160),

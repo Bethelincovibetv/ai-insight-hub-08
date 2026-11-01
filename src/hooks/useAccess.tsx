@@ -80,11 +80,16 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       const mem = memResult.data as StaffMembership | null;
       const staff = mem && mem.owner_id !== user.id ? mem : null;
       const subUserId = staff?.owner_id ?? user.id;
-      const [{ data: subscriptionData }, { data: profileData }] = await Promise.all([
-        supabase.from("subscriptions").select("status, active_until").eq("user_id", subUserId).maybeSingle(),
+      const [subscriptionResult, { data: profileData }] = await Promise.all([
+        staff
+          ? supabase.rpc("get_business_subscription", { _owner_id: subUserId })
+          : supabase.from("subscriptions").select("status, active_until").eq("user_id", subUserId).maybeSingle(),
         supabase.from("profiles").select("created_at").eq("id", subUserId).maybeSingle(),
       ]);
       if (cancelled) return;
+      const subscriptionData = staff
+        ? (subscriptionResult.data?.[0] ?? null)
+        : subscriptionResult.data;
       setIsAdmin(roles.includes("admin"));
       setIsSupportAdmin(roles.includes("admin") || roles.includes("support_admin"));
       setSubscriptionStatus(subscriptionData?.status ?? "inactive");
