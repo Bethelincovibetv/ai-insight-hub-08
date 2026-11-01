@@ -54,14 +54,19 @@ export async function authenticateApiRequest(request: Request): Promise<{ userId
   }
 
   const keyHash = await sha256Hex(match[1]);
-  const { data: userId, error } = await createPublishableClient().rpc("resolve_api_key", { _key_hash: keyHash });
-  if (error || !userId) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: apiKey, error } = await supabaseAdmin.from("api_keys")
+    .select("user_id")
+    .eq("key_hash", keyHash)
+    .is("revoked_at", null)
+    .maybeSingle();
+  if (error || !apiKey) {
     return apiJson({ error: "The API key is invalid or has been revoked." }, 401);
   }
 
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  await supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() }).eq("key_hash", keyHash);
-  return { userId };
+  await supabaseAdmin.from("api_keys").update({ last_used_at: new Date().toISOString() })
+    .eq("key_hash", keyHash).eq("user_id", apiKey.user_id).is("revoked_at", null);
+  return { userId: apiKey.user_id };
 }
 
 export function apiError(message: string, status = 400) {
