@@ -1,6 +1,3 @@
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
-
 const API_PREFIX = "tsai_live_";
 
 function corsHeaders() {
@@ -24,26 +21,6 @@ function sha256Hex(value: string) {
   return crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)).then((digest) =>
     Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(""),
   );
-}
-
-function createPublishableClient() {
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) throw new Error("API access is temporarily unavailable.");
-
-  return createClient<Database>(url, key, {
-    auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    global: {
-      fetch: (input, init) => {
-        const headers = new Headers(init?.headers);
-        if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) {
-          headers.delete("Authorization");
-        }
-        headers.set("apikey", key);
-        return fetch(input, { ...init, headers });
-      },
-    },
-  });
 }
 
 export async function authenticateApiRequest(request: Request): Promise<{ userId: string } | Response> {
