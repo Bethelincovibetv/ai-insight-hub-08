@@ -8,6 +8,13 @@
       "when": 1793319317862,
       "tag": "0000_api_key_resolution_and_staff_plan_read",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793497123923,
+      "tag": "0001_limit_staff_subscription_status_access",
+      "breakpoints": true
     }
   ]
 }
