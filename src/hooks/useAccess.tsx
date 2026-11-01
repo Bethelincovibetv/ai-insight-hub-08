@@ -80,7 +80,7 @@ export function AccessProvider({ children }: { children: ReactNode }) {
       const mem = memResult.data as StaffMembership | null;
       const staff = mem && mem.owner_id !== user.id ? mem : null;
       const subUserId = staff?.owner_id ?? user.id;
-      const [subscriptionResult, profileResult] = await Promise.all([
+      const [subscriptionResult, { data: profileData }] = await Promise.all([
         staff
           ? supabase.rpc("get_business_subscription", { _owner_id: subUserId })
           : supabase.from("subscriptions").select("status, active_until").eq("user_id", subUserId).maybeSingle(),
