@@ -87,9 +87,10 @@ export function AccessProvider({ children }: { children: ReactNode }) {
         supabase.from("profiles").select("created_at").eq("id", subUserId).maybeSingle(),
       ]);
       if (cancelled) return;
-      const subscriptionData = staff
-        ? (subscriptionResult.data?.[0] ?? null)
-        : subscriptionResult.data;
+      const rawSub = subscriptionResult.data as unknown;
+      const subscriptionData = (Array.isArray(rawSub) ? (rawSub[0] ?? null) : rawSub) as
+        | { status: string; active_until: string | null }
+        | null;
       setIsAdmin(roles.includes("admin"));
       setIsSupportAdmin(roles.includes("admin") || roles.includes("support_admin"));
       setSubscriptionStatus(subscriptionData?.status ?? "inactive");

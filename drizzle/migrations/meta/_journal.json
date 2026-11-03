@@ -15,6 +15,20 @@
       "when": 1793497123923,
       "tag": "0001_limit_staff_subscription_status_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793726011510,
+      "tag": "0002_wallet_subscription_payment",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1793726034395,
+      "tag": "0003_wallet_subscription_payment_fix",
+      "breakpoints": true
     }
   ]
 }
