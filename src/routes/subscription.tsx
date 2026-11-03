@@ -63,6 +63,26 @@ function Subscription() {
 
   const copy = (txt: string) => { navigator.clipboard.writeText(txt); toast.success("Copied"); };
 
+  const [walletBal, setWalletBal] = useState<number | null>(null);
+  const [walletPaying, setWalletPaying] = useState(false);
+  const loadWallet = async () => {
+    if (!user) return;
+    const { data } = await supabase.from("wallet_accounts").select("balance").eq("user_id", user.id).maybeSingle();
+    setWalletBal(data ? Number(data.balance) : 0);
+  };
+  useEffect(() => { loadWallet(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [user]);
+
+  const payWithWallet = async () => {
+    if (walletBal !== null && walletBal < planPriceNgn) return toast.error("Insufficient wallet balance. Fund your wallet first.");
+    if (!confirm(`Pay ₦${Math.round(planPriceNgn).toLocaleString()} from your wallet for this plan?`)) return;
+    setWalletPaying(true);
+    const { data, error } = await supabase.rpc("pay_subscription_with_wallet", { p_plan: plan });
+    setWalletPaying(false);
+    if (error) return toast.error(error.message);
+    toast.success(`Subscription activated until ${formatDate(new Date(data as string), "PPP")}`);
+    load(); loadWallet();
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user) return;
@@ -166,6 +186,23 @@ function Subscription() {
               );
             })}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card className="border-primary/40">
+        <CardHeader>
+          <CardTitle>Pay instantly from your wallet</CardTitle>
+          <CardDescription>
+            Wallet balance: ₦{Math.round(walletBal ?? 0).toLocaleString()}. Your plan activates immediately — no approval needed.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button onClick={payWithWallet} disabled={walletPaying || !pay || planPriceNgn <= 0}>
+            {walletPaying ? "Processing…" : `Pay ₦${Math.round(planPriceNgn).toLocaleString()} from wallet`}
+          </Button>
+          {walletBal !== null && walletBal < planPriceNgn && (
+            <Button variant="outline" asChild><a href="/wallet">Fund wallet</a></Button>
+          )}
         </CardContent>
       </Card>
 
