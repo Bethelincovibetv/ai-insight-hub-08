@@ -26,6 +26,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/BulkActionBar";
+import { ExportRecordsDialog } from "@/components/ExportRecordsDialog";
 import { useSelection } from "@/hooks/useSelection";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -463,9 +464,26 @@ Date: ${new Date(sale.sold_at).toLocaleDateString()}`;
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <ExportRecordsDialog
+            rows={items}
+            name="sales"
+            getDate={(s) => s.sold_at}
+            header={["Date", "Product", "Category", "Customer", "Quantity", "Unit price", "Total", "Status"]}
+            toRow={(s) => [
+              new Date(s.sold_at).toLocaleDateString(),
+              s.products?.name ?? "",
+              s.products?.category ?? "",
+              s.customers?.name ?? "Walk-in Customer",
+              s.quantity,
+              s.unit_price,
+              s.total,
+              s.status,
+            ]}
+            totalOf={(s) => Number(s.total)}
+          />
           <Button variant="outline" size="sm" onClick={onExportCSV} className="h-9 gap-1.5 shadow-2xs">
             <Download className="h-4 w-4 text-muted-foreground" />
-            <span className="hidden sm:inline">Export</span> CSV
+            <span className="hidden sm:inline">Export current view</span>
           </Button>
 
           <Dialog open={open} onOpenChange={setOpen}>

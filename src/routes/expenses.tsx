@@ -4,6 +4,7 @@ import { Plus, Trash2, Pencil, Receipt } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/BulkActionBar";
 import { ReceiptScanner } from "@/components/ReceiptScanner";
+import { ExportRecordsDialog } from "@/components/ExportRecordsDialog";
 
 import { useSelection } from "@/hooks/useSelection";
 import { z } from "zod";
@@ -189,6 +190,14 @@ function Expenses() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
         <ReceiptScanner onSaved={load} />
+        <ExportRecordsDialog
+          rows={items}
+          name="expenses"
+          getDate={(e) => e.spent_at}
+          header={["Date", "Title", "Category", "Amount", "Notes"]}
+          toRow={(e) => [new Date(e.spent_at).toLocaleDateString(), e.title, e.category ?? "", e.amount, e.notes ?? ""]}
+          totalOf={(e) => Number(e.amount)}
+        />
         <Dialog
           open={open}
           onOpenChange={(v) => {
