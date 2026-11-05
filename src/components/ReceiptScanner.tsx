@@ -43,7 +43,23 @@ interface ProductMatch {
 
 /** Downscale + compress a picked image so the AI call stays small and fast. */
 async function toCompressedDataUrl(file: File): Promise<string> {
-  const bitmap = await createImageBitmap(file);
+  let bitmap: { width: number; height: number } & CanvasImageSource;
+  try {
+    bitmap = await createImageBitmap(file);
+  } catch {
+    const url = await new Promise<string>((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result));
+      r.onerror = () => reject(new Error("Could not read that image"));
+      r.readAsDataURL(file);
+    });
+    bitmap = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("This photo format isn't supported. Try a JPG or PNG."));
+      img.src = url;
+    });
+  }
   const max = 1400;
   const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement("canvas");
@@ -116,7 +132,7 @@ export function ReceiptScanner({
       const dataUrl = await toCompressedDataUrl(file);
       setPreview(dataUrl);
       const scanned = await scanReceipt({ data: { imageDataUrl: dataUrl } });
-      if (!scanned.total && scanned.items.length === 0) {
+      if (!scanned.total && scanned.items.length === 0 && !scanned.merchant) {
         toast.error("That doesn't look like a receipt. Try a clearer photo.");
         setScanning(false);
         return;
@@ -176,12 +192,13 @@ export function ReceiptScanner({
 
     setSaving(true);
     try {
-      const fp = await fingerprint([
+      const hasId = !!(result.merchant || result.receipt_number);
+      const fp = hasId ? await fingerprint([
         result.merchant,
         result.receipt_number,
         form.spent_at,
         amount,
-      ]);
+      ]) : null;
 
       const { error } = await supabase.from("expenses").insert({
         user_id: effectiveOwnerId,

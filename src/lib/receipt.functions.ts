@@ -87,7 +87,10 @@ export const scanReceipt = createServerFn({ method: "POST" })
     const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
     let parsed: Partial<ScannedReceipt> = {};
     try {
-      parsed = JSON.parse(json.choices?.[0]?.message?.content ?? "{}") as Partial<ScannedReceipt>;
+      const raw = (json.choices?.[0]?.message?.content ?? "{}").replace(/```(?:json)?/gi, "");
+      const start = raw.indexOf("{");
+      const end = raw.lastIndexOf("}");
+      parsed = JSON.parse(start >= 0 && end > start ? raw.slice(start, end + 1) : "{}") as Partial<ScannedReceipt>;
     } catch {
       throw new Error("Could not read the receipt. Please try a clearer photo.");
     }
@@ -112,6 +115,7 @@ export const scanReceipt = createServerFn({ method: "POST" })
 
     const total =
       num(parsed.total) ??
+      num(parsed.subtotal) ??
       (items.length ? items.reduce((s, i) => s + (i.total || 0), 0) : null);
 
     return {
