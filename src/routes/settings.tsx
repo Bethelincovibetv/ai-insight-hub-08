@@ -113,8 +113,17 @@ function Settings() {
 
   const saveProfile = async () => {
     if (!user) return;
-    const { error } = await supabase.from("profiles").update(profile).eq("id", user.id);
-    if (error) return toast.error(error.message);
+    const slug = slugify(profile.storefront_slug || "");
+    const { error } = await supabase
+      .from("profiles")
+      .update({ ...profile, storefront_slug: slug || null })
+      .eq("id", user.id);
+    if (error) {
+      if (error.message.includes("storefront_slug")) {
+        return toast.error("That storefront link is already taken. Please choose a different one.");
+      }
+      return toast.error(error.message);
+    }
     toast.success("Profile updated");
   };
 
