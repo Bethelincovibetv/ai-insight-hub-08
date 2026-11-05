@@ -29,6 +29,13 @@
       "when": 1793726034395,
       "tag": "0003_wallet_subscription_payment_fix",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793860157994,
+      "tag": "0004_admin_fund_user_wallet",
+      "breakpoints": true
     }
   ]
 }

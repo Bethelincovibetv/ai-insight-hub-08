@@ -1735,6 +1735,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_fund_user_wallet: {
+        Args: { p_amount: number; p_description: string; p_user_id: string }
+        Returns: number
+      }
       business_owner_for: { Args: { _user_id: string }; Returns: string }
       confirm_wallet_funding: { Args: { p_reference: string }; Returns: string }
       create_wallet_funding: {

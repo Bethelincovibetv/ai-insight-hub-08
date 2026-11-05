@@ -17,7 +17,9 @@ import {
   ExternalLink,
   ShieldCheck,
   RefreshCw,
+  Wallet,
 } from "lucide-react";
+import { AdminFundWalletDialog } from "@/components/AdminFundWalletDialog";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
@@ -92,6 +94,7 @@ function AdminUsers() {
   const [savingPwd, setSavingPwd] = useState(false);
   const [detail, setDetail] = useState<Row | null>(null);
   const [activity, setActivity] = useState<ActivityItem[] | null>(null);
+  const [fundUser, setFundUser] = useState<{ id: string; name: string } | null>(null);
 
   const setPassword = async () => {
     if (!pwdOpen) return;
@@ -345,6 +348,9 @@ function AdminUsers() {
                     >
                       <KeyRound className="mr-1 h-3.5 w-3.5" /> Password
                     </Button>
+                    <Button size="sm" variant="outline" className="h-8" onClick={() => setFundUser({ id: u.id, name: u.full_name ?? u.business_name ?? "user" })}>
+                      <Wallet className="mr-1 h-3.5 w-3.5" /> Fund wallet
+                    </Button>
                     <Button size="sm" variant="ghost" className="h-8" onClick={() => openDetail(u)}>
                       <Activity className="mr-1 h-3.5 w-3.5" /> Activity
                     </Button>
@@ -457,6 +463,7 @@ function AdminUsers() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <AdminFundWalletDialog user={fundUser} onClose={() => setFundUser(null)} />
     </AdminShell>
   );
 }
