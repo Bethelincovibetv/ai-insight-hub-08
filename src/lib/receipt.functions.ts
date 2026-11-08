@@ -41,7 +41,10 @@ Return ONLY JSON with this exact shape:
 }
 Rules: numbers are plain numbers with no currency symbols or thousand separators.
 Never invent values you cannot read — use null. Choose the category that best fits what was bought.
-If the image is not a receipt, return every field null with an empty items array and confidence "low".`;
+Also accept POS terminal slips, bank transfer/debit alert screenshots (Opay, PalmPay, Moniepoint, GTBank, etc.),
+handwritten receipts and invoices: use the receiver/merchant as "merchant", the transaction amount as "total",
+and the transaction reference as "receipt_number". Read faint or blurry text as best you can.
+Only if the image clearly has no purchase or payment information, return every field null with an empty items array and confidence "low".`;
 
 export const scanReceipt = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

@@ -133,9 +133,7 @@ export function ReceiptScanner({
       setPreview(dataUrl);
       const scanned = await scanReceipt({ data: { imageDataUrl: dataUrl } });
       if (!scanned.total && scanned.items.length === 0 && !scanned.merchant) {
-        toast.error("That doesn't look like a receipt. Try a clearer photo.");
-        setScanning(false);
-        return;
+        toast.message("We couldn't read everything — please fill in the amount below.");
       }
       setResult(scanned);
       setForm({

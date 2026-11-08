@@ -201,6 +201,141 @@
           ]
         },
         "outputSchema": null
+      },
+      {
+        "name": "admin_list_users",
+        "title": "Admin: list users",
+        "description": "Admin only. List platform users with business name and subscription status. Optional search on name/business.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "search": {
+              "type": "string",
+              "maxLength": 100
+            },
+            "limit": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "admin_list_features",
+        "title": "Admin: list feature switches",
+        "description": "Admin only. List every platform feature switch and whether it is on.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "admin_set_feature",
+        "title": "Admin: turn a feature on/off",
+        "description": "Admin only. Turn a platform feature on or off for everyone (use feature_key from admin_list_features).",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "feature_key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "feature_key",
+            "enabled"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "admin_list_payment_claims",
+        "title": "Admin: list subscription payment proofs",
+        "description": "Admin only. List subscription payment proofs, optionally filtered by status (pending/approved/rejected).",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            },
+            "limit": {
+              "default": 50,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "admin_fund_wallet",
+        "title": "Admin: fund a user's wallet",
+        "description": "Admin only. Credit money into a user's wallet (user_id from admin_list_users). The user is notified.",
+        "annotations": {
+          "readOnlyHint": false,
+          "destructiveHint": false,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "user_id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "amount": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 10000000
+            },
+            "reason": {
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          "required": [
+            "user_id",
+            "amount"
+          ]
+        },
+        "outputSchema": null
       }
     ]
   }
