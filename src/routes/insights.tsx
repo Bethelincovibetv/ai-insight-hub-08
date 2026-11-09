@@ -3,8 +3,30 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Mic, MicOff, Send, Sparkles, Loader2, FileSpreadsheet, Download, CheckCircle2, AlertCircle,
   Volume2, VolumeX, Languages, LayoutDashboard, MessageSquare, PiggyBank, Target, BellRing,
-  Receipt, TrendingUp, BarChart3, HeartPulse, RefreshCw,
+  Receipt, TrendingUp, BarChart3, HeartPulse, RefreshCw, Paperclip, X,
 } from "lucide-react";
+
+/** Shrink an image to a JPEG data URL (max 1280px) so it uploads fast. */
+async function compressImage(file: File): Promise<string> {
+  const src: string = await new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result));
+    r.onerror = () => rej(new Error("Could not read image"));
+    r.readAsDataURL(file);
+  });
+  const img: HTMLImageElement = await new Promise((res, rej) => {
+    const i = new Image();
+    i.onload = () => res(i);
+    i.onerror = () => rej(new Error("Unsupported image"));
+    i.src = src;
+  });
+  const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * scale);
+  c.height = Math.round(img.height * scale);
+  c.getContext("2d")?.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.8);
+}
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
@@ -48,6 +70,7 @@ type Bubble = {
   text: string;
   at: string;
   status?: "ok" | "error";
+  image?: string;
 };
 
 type Intent =
@@ -151,6 +174,13 @@ function Insights() {
 
   const [tab, setTab] = useState<"chat" | "overview">("chat");
   const [text, setText] = useState("");
+  const [attached, setAttached] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const onPickImage = async (f?: File) => {
+    if (!f) return;
+    try { setAttached(await compressImage(f)); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Could not load image"); }
+  };
   const [bubbles, setBubbles] = useState<Bubble[]>([GREETING]);
   const [chips, setChips] = useState<string[]>(defaultSuggestions);
   const [sending, setSending] = useState(false);
@@ -404,11 +434,13 @@ function Insights() {
   };
 
   const handleSend = async (raw?: string) => {
-    const q = (raw ?? text).trim();
+    const image = raw === undefined ? attached : null;
+    const q = (raw ?? text).trim() || (image ? "Please read this receipt and record it." : "");
     if (!q || sending) return;
     setTab("chat");
     setText("");
-    addBubble({ from: "me", text: q });
+    setAttached(null);
+    addBubble({ from: "me", text: q, image: image ?? undefined });
     setSending(true);
     try {
       const context = await fetchContext();
@@ -416,7 +448,7 @@ function Insights() {
         .filter((b) => b.from === "me" || b.from === "ai")
         .map((b) => ({ role: b.from === "me" ? "user" : "assistant", content: b.text }));
       const { data, error } = await supabase.functions.invoke("voice-action", {
-        body: { transcript: q, context, history, language: langCfg.code === "auto" ? undefined : langCfg.label },
+        body: { transcript: q, image: image ?? undefined, context, history, language: langCfg.code === "auto" ? undefined : langCfg.label },
       });
       if (error) throw error;
       const res = data as AIResponse;
@@ -571,7 +603,22 @@ function Insights() {
             ))}
           </div>
 
+          {attached && (
+            <div className="relative w-fit">
+              <img src={attached} alt="Attached receipt" className="h-20 w-20 rounded-xl border object-cover shadow" />
+              <button type="button" onClick={() => setAttached(null)} aria-label="Remove image"
+                className="absolute -right-2 -top-2 rounded-full bg-destructive p-1 text-destructive-foreground shadow">
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          )}
+          <input ref={fileRef} type="file" accept="image/*" className="hidden"
+            onChange={(e) => { void onPickImage(e.target.files?.[0]); e.target.value = ""; }} />
           <div className="flex items-center gap-2 rounded-full border bg-card p-1.5 shadow-sm">
+            <Button type="button" size="icon" variant="ghost" onClick={() => fileRef.current?.click()}
+              className="h-10 w-10 shrink-0 rounded-full" aria-label="Attach receipt image" disabled={sending}>
+              <Paperclip className="h-5 w-5" />
+            </Button>
             <Button type="button" size="icon" variant={listening ? "destructive" : "secondary"}
               onClick={listening ? stopListening : startListening}
               className="h-10 w-10 shrink-0 rounded-full"
@@ -582,7 +629,7 @@ function Insights() {
               onKeyDown={(e) => { if (e.key === "Enter") handleSend(); }}
               placeholder={listening ? "Listening…" : "Ask, or tell me what to do…"}
               className="flex-1 border-0 bg-transparent shadow-none focus-visible:ring-0" maxLength={500} />
-            <Button onClick={() => handleSend()} disabled={sending || !text.trim()} size="icon" className="h-10 w-10 shrink-0 rounded-full">
+            <Button onClick={() => handleSend()} disabled={sending || (!text.trim() && !attached)} size="icon" className="h-10 w-10 shrink-0 rounded-full">
               {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
             </Button>
           </div>
@@ -646,6 +693,7 @@ function ChatBubble({ bubble }: { bubble: Bubble }) {
         )}
         style={mine ? { background: "#DCF8C6" } : undefined}
       >
+        {bubble.image && <img src={bubble.image} alt="Receipt" className="mb-1.5 max-h-60 rounded-lg object-cover" />}
         {mine ? <p className="whitespace-pre-wrap leading-snug">{bubble.text}</p> : <RichText text={bubble.text} />}
         <span className="mt-1 block text-right text-[10px] text-slate-500">{bubble.at}</span>
       </div>

@@ -33,8 +33,9 @@ interface HistoryMsg { role: "user" | "assistant"; content: string }
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const { transcript, context, history, language } = (await req.json()) as {
+    const { transcript, context, history, language, image } = (await req.json()) as {
       transcript: string;
+      image?: string;
       context?: Ctx;
       history?: HistoryMsg[];
       language?: string;
@@ -154,7 +155,12 @@ Rules:
         messages: [
           { role: "system", content: system },
           ...chatHistory,
-          { role: "user", content: transcript },
+          image
+            ? { role: "user", content: [
+                { type: "text", text: `${transcript || "Read this receipt/image."}\n\n(An image is attached. If it is a receipt, invoice or transfer slip, read merchant, items, total and date, then use intent "create_expense" with title=merchant/description and amount=total, unless the user says it is a sale. Summarise what you read in reply.)` },
+                { type: "image_url", image_url: { url: image } },
+              ] }
+            : { role: "user", content: transcript },
         ],
         response_format: { type: "json_object" },
       }),
