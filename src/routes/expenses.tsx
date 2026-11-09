@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Pencil, Receipt } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/BulkActionBar";
-import { ReceiptScanner } from "@/components/ReceiptScanner";
 import { ExportRecordsDialog } from "@/components/ExportRecordsDialog";
 
 import { useSelection } from "@/hooks/useSelection";
@@ -189,7 +188,6 @@ function Expenses() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-        <ReceiptScanner onSaved={load} />
         <ExportRecordsDialog
           rows={items}
           name="expenses"
