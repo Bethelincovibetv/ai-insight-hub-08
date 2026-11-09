@@ -217,7 +217,7 @@ function Insights() {
   useEffect(() => {
     if (typeof window === "undefined" || !ownerId) return;
     try {
-      localStorage.setItem(memoryKey, JSON.stringify(bubbles.filter((b) => b.id !== "greeting").slice(-40)));
+      localStorage.setItem(memoryKey, JSON.stringify(bubbles.filter((b) => b.id !== "greeting").slice(-40).map(({ image: _img, ...rest }) => rest)));
     } catch { /* noop */ }
   }, [bubbles, ownerId, memoryKey]);
 
