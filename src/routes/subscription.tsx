@@ -13,7 +13,7 @@ import { useAccess } from "@/hooks/useAccess";
 import { toast } from "sonner";
 import { Copy, CreditCard } from "lucide-react";
 import { format as formatDate } from "date-fns";
-import { PLANS, planMonths } from "@/lib/plans";
+import { PLANS, planMonths, planPrice, type PriceSettings } from "@/lib/plans";
 import { cn } from "@/lib/utils";
 
 
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/subscription")({
   component: () => (<AppShell><Subscription /></AppShell>),
 });
 
-interface PaySettings { bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null }
+type PaySettings = { bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null } & PriceSettings
 interface Sub { status: string; active_until: string | null; plan: string; amount_usd: number }
 interface Claim { id: string; reference: string | null; amount_paid: number | null; currency: string; status: string; created_at: string; requested_plan: string | null; proof_url: string | null }
 
@@ -40,8 +40,8 @@ function Subscription() {
   const [submitting, setSubmitting] = useState(false);
 
   const months = planMonths(plan);
-  const planPriceNgn = pay ? Number(pay.amount_ngn) * months : 0;
-  const planPriceUsd = pay ? Number(pay.amount_usd) * months : 0;
+  const planPriceNgn = planPrice(pay, plan, "ngn");
+  const planPriceUsd = planPrice(pay, plan, "usd");
 
   const load = async () => {
     if (!user) return;
@@ -158,8 +158,8 @@ function Subscription() {
           <div className="grid gap-3 sm:grid-cols-3">
             {PLANS.map((p) => {
               const selected = plan === p.key;
-              const ngn = pay ? Number(pay.amount_ngn) * p.months : 0;
-              const usd = pay ? Number(pay.amount_usd) * p.months : 0;
+              const ngn = planPrice(pay, p.key, "ngn");
+              const usd = planPrice(pay, p.key, "usd");
               return (
                 <button
                   key={p.key}

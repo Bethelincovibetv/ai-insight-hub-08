@@ -937,6 +937,12 @@ export type Database = {
           bank_name: string | null
           id: string
           instructions: string | null
+          price_2month_ngn: number | null
+          price_2month_usd: number | null
+          price_annual_ngn: number | null
+          price_annual_usd: number | null
+          price_monthly_ngn: number | null
+          price_monthly_usd: number | null
           updated_at: string
           updated_by: string | null
         }
@@ -948,6 +954,12 @@ export type Database = {
           bank_name?: string | null
           id?: string
           instructions?: string | null
+          price_2month_ngn?: number | null
+          price_2month_usd?: number | null
+          price_annual_ngn?: number | null
+          price_annual_usd?: number | null
+          price_monthly_ngn?: number | null
+          price_monthly_usd?: number | null
           updated_at?: string
           updated_by?: string | null
         }
@@ -959,6 +971,12 @@ export type Database = {
           bank_name?: string | null
           id?: string
           instructions?: string | null
+          price_2month_ngn?: number | null
+          price_2month_usd?: number | null
+          price_annual_ngn?: number | null
+          price_annual_usd?: number | null
+          price_monthly_ngn?: number | null
+          price_monthly_usd?: number | null
           updated_at?: string
           updated_by?: string | null
         }

@@ -21,3 +21,19 @@ export function planByKey(key: string | null | undefined): PlanDef {
 export function planMonths(key: string | null | undefined): number {
   return planByKey(key).months;
 }
+
+/** Price settings row shape (only the price fields). */
+export interface PriceSettings {
+  amount_ngn?: number | null; amount_usd?: number | null;
+  price_monthly_ngn?: number | null; price_2month_ngn?: number | null; price_annual_ngn?: number | null;
+  price_monthly_usd?: number | null; price_2month_usd?: number | null; price_annual_usd?: number | null;
+}
+
+/** Admin-set plan price; falls back to monthly rate × months when a plan price is blank. */
+export function planPrice(s: PriceSettings | null | undefined, key: string, currency: "ngn" | "usd"): number {
+  if (!s) return 0;
+  const k = (key === "2month" || key === "annual" ? key : "monthly") as "monthly" | "2month" | "annual";
+  const explicit = s[`price_${k}_${currency}` as keyof PriceSettings];
+  if (explicit !== null && explicit !== undefined && Number(explicit) > 0) return Number(explicit);
+  return Number(s[`amount_${currency}`] ?? 0) * planMonths(k);
+}

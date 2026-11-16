@@ -14,14 +14,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "sonner";
 import { CreditCard, CheckCircle2, XCircle } from "lucide-react";
 import { format as formatDate } from "date-fns";
-import { planByKey, planMonths } from "@/lib/plans";
+import { PLANS, planByKey, planMonths, planPrice, type PriceSettings } from "@/lib/plans";
 
 export const Route = createFileRoute("/admin/subscriptions")({ component: AdminSubs });
 
 interface Claim { id: string; user_id: string; reference: string | null; amount_paid: number | null; currency: string; payer_name: string | null; note: string | null; status: string; created_at: string; requested_plan: string | null; proof_url: string | null; biz?: string }
 
 interface Sub { user_id: string; status: string; active_until: string | null; biz?: string }
-interface Settings { id?: string; bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null }
+type Settings = { id?: string; bank_name: string | null; account_number: string | null; account_name: string | null; amount_ngn: number; amount_usd: number; instructions: string | null } & PriceSettings
 
 function AdminSubs() {
   const { user } = useAuth();
@@ -73,7 +73,7 @@ function AdminSubs() {
     const { data: existing } = await supabase.from("subscriptions").select("id, active_until").eq("user_id", c.user_id).maybeSingle();
     const base = existing?.active_until && new Date(existing.active_until) > now ? new Date(existing.active_until) : now;
     const newUntil = new Date(base); newUntil.setMonth(newUntil.getMonth() + months);
-    const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: planKey, amount_usd: Number(settings.amount_usd) * months };
+    const subPayload = { user_id: c.user_id, status: "active", active_until: newUntil.toISOString(), activated_by: user.id, activated_at: now.toISOString(), plan: planKey, amount_usd: planPrice(settings, planKey, "usd") };
     const { error: subErr } = existing
       ? await supabase.from("subscriptions").update(subPayload).eq("user_id", c.user_id)
       : await supabase.from("subscriptions").insert(subPayload);
@@ -122,6 +122,7 @@ function AdminSubs() {
           <TabsList>
             <TabsTrigger value="claims">Pending claims ({claims.filter((c) => c.status === "pending").length})</TabsTrigger>
             <TabsTrigger value="active">Subscriptions</TabsTrigger>
+            <TabsTrigger value="plans">Plans & prices</TabsTrigger>
             <TabsTrigger value="settings">Bank settings</TabsTrigger>
           </TabsList>
 
@@ -204,6 +205,37 @@ function AdminSubs() {
                     ))}
                   </TableBody>
                 </Table>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="plans">
+            <Card>
+              <CardHeader><CardTitle>Plan prices</CardTitle><CardDescription>Set the monthly rate, then optionally set a special price per plan. Leave a plan blank to use monthly rate × months. Prices update everywhere instantly.</CardDescription></CardHeader>
+              <CardContent>
+                <form onSubmit={saveSettings} className="space-y-4">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1"><Label>Monthly rate (NGN)</Label><Input type="number" step="0.01" value={settings.amount_ngn} onChange={(e) => setSettings({ ...settings, amount_ngn: Number(e.target.value) })} /></div>
+                    <div className="space-y-1"><Label>Monthly rate (USD)</Label><Input type="number" step="0.01" value={settings.amount_usd} onChange={(e) => setSettings({ ...settings, amount_usd: Number(e.target.value) })} /></div>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-3">
+                    {PLANS.map((p) => {
+                      const nk = `price_${p.key}_ngn` as keyof PriceSettings;
+                      const uk = `price_${p.key}_usd` as keyof PriceSettings;
+                      const val = (k: keyof PriceSettings) => (settings[k] ?? "") as number | "";
+                      const set = (k: keyof PriceSettings, v: string) => setSettings({ ...settings, [k]: v === "" ? null : Number(v) });
+                      return (
+                        <div key={p.key} className="space-y-2 rounded-lg border p-3">
+                          <p className="font-semibold">{p.name} <span className="text-xs font-normal text-muted-foreground">({p.months} month{p.months > 1 ? "s" : ""})</span></p>
+                          <div className="space-y-1"><Label>Price (NGN)</Label><Input type="number" step="0.01" placeholder={String(Number(settings.amount_ngn) * p.months)} value={val(nk)} onChange={(e) => set(nk, e.target.value)} /></div>
+                          <div className="space-y-1"><Label>Price (USD)</Label><Input type="number" step="0.01" placeholder={String(Number(settings.amount_usd) * p.months)} value={val(uk)} onChange={(e) => set(uk, e.target.value)} /></div>
+                          <p className="text-sm text-muted-foreground">Users pay: <span className="font-semibold text-foreground">₦{Math.round(planPrice(settings, p.key, "ngn")).toLocaleString()}</span> / ${planPrice(settings, p.key, "usd")}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <Button type="submit" disabled={savingSettings}>{savingSettings ? "Saving…" : "Save prices"}</Button>
+                </form>
               </CardContent>
             </Card>
           </TabsContent>

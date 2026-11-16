@@ -4,6 +4,7 @@ import { Check, Sparkles, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { LandingNav } from "@/components/LandingNav";
+import { planPrice, type PriceSettings } from "@/lib/plans";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -29,18 +30,16 @@ const FEATURES = [
 ];
 
 function PricingPage() {
-  const [usd, setUsd] = useState<number>(1);
-  const [ngn, setNgn] = useState<number>(0);
+  const [ps, setPs] = useState<PriceSettings | null>({ amount_usd: 1, amount_ngn: 0 });
 
   useEffect(() => {
     supabase
       .from("payment_settings")
-      .select("amount_usd, amount_ngn")
+      .select("*")
       .limit(1)
       .maybeSingle()
       .then(({ data }) => {
-        if (data?.amount_usd) setUsd(Number(data.amount_usd));
-        if (data?.amount_ngn) setNgn(Number(data.amount_ngn));
+        if (data) setPs(data as PriceSettings);
       });
   }, []);
 
@@ -63,8 +62,8 @@ function PricingPage() {
       key: "monthly",
       name: "Monthly",
       tagline: "Flexible, pay as you go",
-      priceUsd: usd,
-      priceNgn: ngn,
+      priceUsd: planPrice(ps, "monthly", "usd"),
+      priceNgn: planPrice(ps, "monthly", "ngn"),
       period: "per month",
       cta: "Choose monthly",
       highlight: false,
@@ -73,8 +72,8 @@ function PricingPage() {
       key: "2month",
       name: "2 Months",
       tagline: "Stay covered for 2 months",
-      priceUsd: usd * 2,
-      priceNgn: ngn * 2,
+      priceUsd: planPrice(ps, "2month", "usd"),
+      priceNgn: planPrice(ps, "2month", "ngn"),
       period: "every 2 months",
       cta: "Choose 2 months",
       highlight: true,
@@ -84,8 +83,8 @@ function PricingPage() {
       key: "annual",
       name: "Annual",
       tagline: "Best value for committed hustlers",
-      priceUsd: usd * 12,
-      priceNgn: ngn * 12,
+      priceUsd: planPrice(ps, "annual", "usd"),
+      priceNgn: planPrice(ps, "annual", "ngn"),
       period: "per year",
       cta: "Choose Annual",
       highlight: false,
