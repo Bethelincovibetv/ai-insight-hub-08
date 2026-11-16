@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/PasswordInput";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -62,9 +63,9 @@ function ResetPasswordPage() {
         <form onSubmit={onSubmit} className="mt-6 space-y-4">
           <div className="space-y-2">
             <Label htmlFor="pw">New password</Label>
-            <Input
+            <PasswordInput
               id="pw"
-              type="password"
+              
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               minLength={6}
@@ -75,9 +76,9 @@ function ResetPasswordPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="pw2">Confirm password</Label>
-            <Input
+            <PasswordInput
               id="pw2"
-              type="password"
+              
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               minLength={6}

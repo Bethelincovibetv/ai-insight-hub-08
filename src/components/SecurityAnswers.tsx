@@ -1,3 +1,4 @@
+import { PasswordInput } from "@/components/PasswordInput";
 // Save / recover flow for the three security questions.
 // - SaveSecurityAnswers: authenticated user sets or updates their answers.
 //   Old plaintext answers (owner-readable) are shown so users can review
@@ -261,7 +262,7 @@ export function RecoverWithSecurityAnswers({ onDone }: { onDone?: () => void }) 
       )}
       <div className="space-y-1.5">
         <Label>New password</Label>
-        <Input type="password" value={pwd} onChange={(e) => setPwd(e.target.value)} minLength={6} required />
+        <PasswordInput  value={pwd} onChange={(e) => setPwd(e.target.value)} minLength={6} required />
       </div>
       <Button type="submit" className="w-full" disabled={busy}>
         {busy ? "Verifying..." : "Set new password"}
