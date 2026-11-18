@@ -30,17 +30,20 @@ const FEATURES = [
 ];
 
 function PricingPage() {
-  const [ps, setPs] = useState<PriceSettings | null>({ amount_usd: 1, amount_ngn: 0 });
+  const [ps, setPs] = useState<PriceSettings | null>(null);
 
   useEffect(() => {
-    supabase
-      .from("payment_settings")
-      .select("*")
-      .limit(1)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data) setPs(data as PriceSettings);
-      });
+    let alive = true;
+    const load = async () => {
+      const { data } = await supabase.rpc("get_public_plan_prices");
+      const row = Array.isArray(data) ? data[0] : data;
+      if (alive && row) setPs(row as PriceSettings);
+    };
+    load();
+    const t = setInterval(load, 30000);
+    const onFocus = () => load();
+    window.addEventListener("focus", onFocus);
+    return () => { alive = false; clearInterval(t); window.removeEventListener("focus", onFocus); };
   }, []);
 
   const fmtUsd = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
@@ -134,7 +137,9 @@ function PricingPage() {
               <p className="mt-1 text-sm text-muted-foreground">{p.tagline}</p>
 
               <div className="mt-5">
-                {p.priceUsd === 0 ? (
+                {p.key !== "trial" && !ps ? (
+                  <div className="h-10 w-28 animate-pulse rounded-md bg-muted" />
+                ) : p.priceUsd === 0 ? (
                   <div className="text-4xl font-bold">Free</div>
                 ) : (
                   <div className="flex items-baseline gap-1">
@@ -170,8 +175,7 @@ function PricingPage() {
         </div>
 
         <p className="mx-auto mt-10 max-w-2xl text-center text-xs text-muted-foreground">
-          Prices shown reflect the current admin-set monthly rate. Multi-month and yearly plans are
-          calculated automatically. You can cancel anytime — your data stays yours.
+          Prices shown are live and match exactly what you pay inside your account. You can cancel anytime — your data stays yours.
         </p>
 
         <div className="mx-auto mt-12 max-w-3xl text-center">

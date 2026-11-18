@@ -1787,6 +1787,19 @@ export type Database = {
           status: string
         }[]
       }
+      get_public_plan_prices: {
+        Args: never
+        Returns: {
+          amount_ngn: number
+          amount_usd: number
+          price_2month_ngn: number
+          price_2month_usd: number
+          price_annual_ngn: number
+          price_annual_usd: number
+          price_monthly_ngn: number
+          price_monthly_usd: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

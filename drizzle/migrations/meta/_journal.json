@@ -50,6 +50,13 @@
       "when": 1795012179136,
       "tag": "0006_restrict_selected_public_data_access",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795013422706,
+      "tag": "0007_public_plan_prices",
+      "breakpoints": true
     }
   ]
 }
