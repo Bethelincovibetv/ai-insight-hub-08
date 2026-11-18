@@ -31,6 +31,23 @@ const FEATURES = [
 
 function PricingPage() {
   const [ps, setPs] = useState<PriceSettings | null>(null);
+  const [cur, setCur] = useState<"NGN" | "USD">("NGN");
+  const [usdRate, setUsdRate] = useState<number | null>(null);
+
+  // Live NGN→USD rate, refreshed every 10 minutes.
+  useEffect(() => {
+    let alive = true;
+    const loadRate = async () => {
+      try {
+        const res = await fetch("https://open.er-api.com/v6/latest/NGN");
+        const j = (await res.json()) as { result?: string; rates?: Record<string, number> };
+        if (alive && j.result === "success" && j.rates?.USD) setUsdRate(j.rates.USD);
+      } catch { /* keep last rate */ }
+    };
+    loadRate();
+    const t = setInterval(loadRate, 600000);
+    return () => { alive = false; clearInterval(t); };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -46,7 +63,8 @@ function PricingPage() {
     return () => { alive = false; clearInterval(t); window.removeEventListener("focus", onFocus); };
   }, []);
 
-  const fmtUsd = (n: number) => `$${n.toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+  const fmtUsd = (n: number) => `$${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const toUsd = (ngn: number) => (usdRate ? ngn * usdRate : 0);
   const fmtNgn = (n: number) => (n > 0 ? `₦${Math.round(n).toLocaleString()}` : null);
 
   const plans = [
@@ -113,7 +131,26 @@ function PricingPage() {
           </p>
         </div>
 
-        <div className="mx-auto mt-12 grid max-w-6xl gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto mt-8 flex flex-col items-center gap-2">
+          <div className="inline-flex rounded-full border bg-card p-1" role="group" aria-label="Currency">
+            {(["NGN", "USD"] as const).map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setCur(c)}
+                aria-pressed={cur === c}
+                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${cur === c ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+              >
+                {c === "NGN" ? "₦ NGN" : "$ USD"}
+              </button>
+            ))}
+          </div>
+          {usdRate && (
+            <p className="text-xs text-muted-foreground">Live rate: $1 = ₦{(1 / usdRate).toLocaleString(undefined, { maximumFractionDigits: 2 })}</p>
+          )}
+        </div>
+
+        <div className="mx-auto mt-8 grid max-w-6xl gap-5 md:grid-cols-2 lg:grid-cols-4">
           {plans.map((p) => (
             <div
               key={p.key}
@@ -139,16 +176,20 @@ function PricingPage() {
               <div className="mt-5">
                 {p.key !== "trial" && !ps ? (
                   <div className="h-10 w-28 animate-pulse rounded-md bg-muted" />
-                ) : p.priceUsd === 0 ? (
+                ) : p.priceNgn === 0 ? (
                   <div className="text-4xl font-bold">Free</div>
                 ) : (
                   <div className="flex items-baseline gap-1">
-                    <span className="text-4xl font-bold">{fmtUsd(p.priceUsd)}</span>
+                    <span className="text-4xl font-bold">
+                      {cur === "NGN" ? fmtNgn(p.priceNgn) : usdRate ? fmtUsd(toUsd(p.priceNgn)) : "…"}
+                    </span>
                   </div>
                 )}
                 <div className="mt-1 text-xs text-muted-foreground">{p.period}</div>
-                {p.priceNgn > 0 && fmtNgn(p.priceNgn) && (
-                  <div className="mt-1 text-xs text-muted-foreground">≈ {fmtNgn(p.priceNgn)}</div>
+                {p.priceNgn > 0 && usdRate && (
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    ≈ {cur === "NGN" ? fmtUsd(toUsd(p.priceNgn)) : fmtNgn(p.priceNgn)}
+                  </div>
                 )}
               </div>
 
