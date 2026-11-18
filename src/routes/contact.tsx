@@ -52,7 +52,7 @@ function ContactPage() {
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2">
-            <img src={logo} alt="Track Sales AI logo" className="h-8 w-8 rounded-lg object-contain" />
+            <img src={logo} alt="Track Sales AI logo" className="h-11 w-11 rounded-lg object-contain sm:h-12 sm:w-12" />
             <span className="text-lg font-semibold">Track Sales AI</span>
           </Link>
           <Button asChild variant="ghost" size="sm">
