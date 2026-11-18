@@ -327,7 +327,12 @@ function Storefront() {
     if (!profile || cartList.length === 0) return;
     if (!form.name.trim()) return toast.error("Please enter your name");
     setSubmitting(true);
-    const { data: order, error } = await supabase.from("orders").insert({
+    // Storefront guests may create orders, but must not read customer order rows back.
+    const orderId = crypto.randomUUID();
+    const orderNumber = `ORD-${new Date().toISOString().slice(2, 10).replace(/-/g, "")}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+    const { error } = await supabase.from("orders").insert({
+      id: orderId,
+      order_number: orderNumber,
       owner_id: profile.id,
       customer_name: form.name,
       customer_phone: form.phone || null,
@@ -335,8 +340,9 @@ function Storefront() {
       notes: form.notes || null,
       total,
       status: "new",
-    }).select("id, order_number, total").single();
-    if (error || !order) { setSubmitting(false); return toast.error(error?.message || "Failed to place order"); }
+    });
+    if (error) { setSubmitting(false); return toast.error(error.message || "Failed to place order"); }
+    const order = { id: orderId, order_number: orderNumber, total };
     const itemRows = cartList.map(i => ({
       order_id: order.id, product_id: i.id, name: i.name,
       unit_price: Number(i.price), quantity: i.qty, total: i.total,

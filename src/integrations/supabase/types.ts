@@ -1758,6 +1758,10 @@ export type Database = {
         Returns: number
       }
       business_owner_for: { Args: { _user_id: string }; Returns: string }
+      can_add_storefront_order_item: {
+        Args: { _order_id: string; _product_id: string }
+        Returns: boolean
+      }
       confirm_wallet_funding: { Args: { p_reference: string }; Returns: string }
       create_wallet_funding: {
         Args: { p_amount: number }

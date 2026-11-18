@@ -19,7 +19,8 @@ function getVisitorId(): string {
     }
     return id;
   } catch {
-    return "no-storage";
+    // Keep the insert policy's session-id validation satisfied when browser storage is blocked.
+    return crypto.randomUUID();
   }
 }
 
